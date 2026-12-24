@@ -7,7 +7,9 @@ pub fn emit_plan_json(rows : Array[PinRow], nets : ExpectNets) -> String {
   buf.push("{\"rev\":\"A\",\"source\":\"pinplan\",\"rows\":[")
   let row_strs : Array[String] = []
   for r in rows {
-    row_strs.push("{\"pin\":\{r.pin},\"name\":\"\{r.name}\",\"net\":\"\{r.net}\",\"note\":\"\{r.note}\"}")
+    row_strs.push(
+      "{\"pin\":\{r.pin},\"name\":\"\{r.name}\",\"net\":\"\{r.net}\",\"note\":\"\{r.note}\"}",
+    )
   }
   buf.push(row_strs.join(","))
   buf.push("],\"expect-nets\":{")

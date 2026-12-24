@@ -10,20 +10,25 @@ pub fn check_semantics(rows : Array[PinRow]) -> Array[String] {
       Some(allowed) => {
         // 势查: 电源/固定功能脚 net 必填
         if r.net.length() == 0 {
-          errs.push("势查红: 脚 \{r.pin} \{r.name} net 空(电源/固定功能脚必填)")
+          errs.push(
+            "势查红: 脚 \{r.pin} \{r.name} net 空(电源/固定功能脚必填)",
+          )
           continue
         }
         // 类型查: net 在脚型允许集
         if !allowed.contains(r.net) {
-          errs.push("类型查红: 脚 \{r.pin} \{r.name} net=\{r.net} 不在允许集 [\{allowed.join(",")}]")
+          errs.push(
+            "类型查红: 脚 \{r.pin} \{r.name} net=\{r.net} 不在允许集 [\{allowed.join(",")}]",
+          )
         }
       }
-      None => {
+      None =>
         // 词表查: GPIO 脚 net=针位形
         if !valid_pin_net(r.net) {
-          errs.push("词表查红: 脚 \{r.pin} \{r.name} net=\{r.net} 非 J[12]-01..22 针位形")
+          errs.push(
+            "词表查红: 脚 \{r.pin} \{r.name} net=\{r.net} 非 J[12]-01..22 针位形",
+          )
         }
-      }
     }
   }
   errs
@@ -33,7 +38,7 @@ pub fn check_semantics(rows : Array[PinRow]) -> Array[String] {
 /// 期望网络推导: net 列聚合——net 名序稳定(首见序), 成员=脚号列表。
 pub fn derive_expect_nets(rows : Array[PinRow]) -> ExpectNets {
   let names : Array[String] = []
-  let members : Map[String, Array[Int]] = Map([])
+  let members : Map[String, Array[Int32]] = Map([])
   for r in rows {
     if r.net.length() == 0 {
       continue
@@ -46,7 +51,7 @@ pub fn derive_expect_nets(rows : Array[PinRow]) -> ExpectNets {
       }
     }
   }
-  { names, members }
+  { names, members, }
 }
 
 ///|

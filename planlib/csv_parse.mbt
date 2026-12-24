@@ -42,7 +42,9 @@ pub fn parse_pinplan(text : String) -> Result[Array[PinRow], String] {
     }
     if !seen_header {
       if line != "pin,name,function,net,note" {
-        return Err("行 \{lineno}: 表头非 pin,name,function,net,note 形: \{line}")
+        return Err(
+          "行 \{lineno}: 表头非 pin,name,function,net,note 形: \{line}",
+        )
       }
       seen_header = true
       continue
@@ -55,7 +57,13 @@ pub fn parse_pinplan(text : String) -> Result[Array[PinRow], String] {
       Ok(n) => n
       Err(msg) => return Err("行 \{lineno}: 脚号 \{fields[0]} \{msg}")
     }
-    rows.push({ pin, name: fields[1], function: fields[2], net: fields[3], note: fields[4] })
+    rows.push({
+      pin,
+      name: fields[1],
+      function: fields[2],
+      net: fields[3],
+      note: fields[4],
+    })
   }
   if !seen_header {
     return Err("无表头行(pin,name,function,net,note)")
@@ -85,7 +93,7 @@ fn split4(line : String) -> Array[String] {
 
 ///|
 /// 小整数解析(1..999 域——脚号); 精确报错词。
-fn parse_int_small(s : String) -> Result[Int, String] {
+fn parse_int_small(s : String) -> Result[Int32, String] {
   if s.length() == 0 || s.length() > 3 {
     return Err("非 1..999 域")
   }
@@ -101,11 +109,11 @@ fn parse_int_small(s : String) -> Result[Int, String] {
 
 ///|
 /// 完备查: 行数=期望总数 + 脚号 1..N 全覆盖无重。
-pub fn check_complete(rows : Array[PinRow], expect_total : Int) -> Option[String] {
+pub fn check_complete(rows : Array[PinRow], expect_total : Int32) -> String? {
   if rows.length() != expect_total {
     return Some("完备查红: 行数 \{rows.length()} != \{expect_total}")
   }
-  let seen : Array[Int] = []
+  let seen : Array[Int32] = []
   for r in rows {
     if r.pin < 1 || r.pin > expect_total {
       return Some("完备查红: 脚号越域 \{r.pin}")

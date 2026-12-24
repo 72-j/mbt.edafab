@@ -1,12 +1,10 @@
 ///|
-/// 命令分派: edafab <plan|scaffold|audit> [args] —— 无参/未知命令
-/// 打用法退出 2; plan 真实现, scaffold/audit 役 2 落码(占位退出 2)。
-pub fn edafab_main(args : Array[String]) -> Int {
+/// 命令分派: edafab <plan|audit|netdiff|scaffold> [args] —— 无参/
+/// 未知命令打用法退 2; 判词行走 stderr, 产物走 stdout(REGEN 形
+/// 不破: stdout 恒可重定向即产物)。
+pub fn edafab_main(args : Array[String]) -> Int32 {
   if args.length() == 0 {
-    eprintln("usage: edafab <plan|scaffold|audit> [args]")
-    eprintln("  plan <pinplan.csv>              编译计划, JSON 产物->stdout, 判词->stderr")
-    eprintln("  scaffold <name> [--pages ..]    .eprj3 骨架计划 (役 2)")
-    eprintln("  audit <netlist> --pinplan <csv>  网表四查 (役 2)")
+    print_usage()
     return 2
   }
   match args[0] {
@@ -17,28 +15,45 @@ pub fn edafab_main(args : Array[String]) -> Int {
       }
       run_plan(args[1])
     }
+    "audit" => run_audit_args(args)
+    "netdiff" => run_netdiff_args(args)
     "scaffold" => {
-      eprintln("scaffold: 役 2 落码(占位)")
-      2
-    }
-    "audit" => {
-      eprintln("audit: 役 2 落码(占位)")
-      2
+      if args.length() < 2 {
+        eprintln("scaffold: 缺 <工程名> 参数")
+        return 2
+      }
+      run_scaffold(args[1])
     }
     cmd => {
       eprintln("edafab: 未知命令 \{cmd}")
+      print_usage()
       2
     }
   }
 }
 
 ///|
+fn print_usage() -> Unit {
+  eprintln("usage: edafab <plan|audit|netdiff|scaffold> [args]")
+  eprintln(
+    "  plan <pinplan.csv>                   编译计划, JSON 产物->stdout, 判词->stderr",
+  )
+  eprintln(
+    "  audit <netlist> --pinplan <csv>      网表四查, 报告 JSON->stdout",
+  )
+  eprintln(
+    "  netdiff <old.protel2> <new.protel2>  两版网表对拍, 差异 JSON->stdout",
+  )
+  eprintln(
+    "  scaffold <工程名>                    .eprj3 骨架计划(四页命名形), JSON->stdout",
+  )
+}
+
+///|
 /// plan 命令体: 读 CSV -> 解析+完备查 -> 语义三查 -> 期望网络推导
 /// -> JSON 产物(stdout) + EDAFAB-PLAN 判词(stderr)。
-fn run_plan(path : String) -> Int {
-  let text = try {
-    @fs.read_file_to_string(path)
-  } catch {
+fn run_plan(path : String) -> Int32 {
+  let text = @fs.read_file_to_string(path) catch {
     _err => {
       eprintln("plan: 读文件失败 \{path}")
       return 2
@@ -73,10 +88,155 @@ fn run_plan(path : String) -> Int {
   println(@planlib.emit_plan_json(rows, nets))
   let sem_ok = rows.length() - sem_errs.length()
   let verdict = if total == 0 { "PASS" } else { "FAIL" }
-  eprintln("EDAFAB-PLAN: \{verdict} rev=A rows=\{rows.length()} nets=\{nets.count()} sem=\{sem_ok}/\{rows.length()} errors=\{total}")
+  eprintln(
+    "EDAFAB-PLAN: \{verdict} rev=A rows=\{rows.length()} nets=\{nets.count()} sem=\{sem_ok}/\{rows.length()} errors=\{total}",
+  )
   if total == 0 {
     0
   } else {
     1
+  }
+}
+
+///|
+/// audit 命令体: 读 pinplan+网表 -> 期望网络推导 -> 四查 -> 报告
+/// JSON(stdout) + EDAFAB-AUDIT 判词(stderr)。判词红=exit 1。
+fn run_audit_args(args : Array[String]) -> Int32 {
+  let mut netlist = ""
+  let mut pinplan = ""
+  let mut i = 1
+  while i < args.length() {
+    let a = args[i]
+    if a == "--pinplan" {
+      if i + 1 >= args.length() {
+        eprintln("audit: --pinplan 缺路径")
+        return 2
+      }
+      pinplan = args[i + 1]
+      i = i + 2
+    } else {
+      if netlist.length() != 0 {
+        eprintln("audit: 多余参数 \{a}")
+        return 2
+      }
+      netlist = a
+      i = i + 1
+    }
+  }
+  if netlist.length() == 0 {
+    eprintln("audit: 缺 <netlist.protel2>")
+    return 2
+  }
+  if pinplan.length() == 0 {
+    eprintln("audit: 缺 --pinplan <csv>")
+    return 2
+  }
+  let csv_text = @fs.read_file_to_string(pinplan) catch {
+    _err => {
+      eprintln("audit: 读 pinplan 失败 \{pinplan}")
+      return 2
+    }
+  }
+  let rows = match @planlib.parse_pinplan(csv_text) {
+    Ok(rows) => rows
+    Err(msg) => {
+      eprintln("audit: pinplan 解析红: \{msg}")
+      return 1
+    }
+  }
+  let nets = @planlib.derive_expect_nets(rows)
+  let net_text = @fs.read_file_to_string(netlist) catch {
+    _err => {
+      eprintln("audit: 读网表失败 \{netlist}")
+      return 2
+    }
+  }
+  let blocks = match @auditlib.parse_protel2(net_text) {
+    Ok(bs) => bs
+    Err(msg) => {
+      eprintln("audit: 网表解析红: \{msg}")
+      return 1
+    }
+  }
+  let rep = @auditlib.audit_netlist(blocks, nets.pairs())
+  for e in rep.errors {
+    eprintln("EDAFAB-AUDIT-ERR: \{e}")
+  }
+  println(@auditlib.emit_audit_json(rep))
+  let n_err = rep.errors.length()
+  let verdict = if n_err == 0 { "PASS" } else { "FAIL" }
+  eprintln(
+    "EDAFAB-AUDIT: \{verdict} nets=\{rep.nets_total} exp=\{rep.exp_total} extra=\{rep.extra} single=\{rep.singles} errors=\{n_err}",
+  )
+  if n_err == 0 {
+    0
+  } else {
+    1
+  }
+}
+
+///|
+/// netdiff 命令体: 两版网表对拍 -> 差异 JSON(stdout) + 判词(stderr)。
+/// 零差异=PASS exit 0; 有差异=FAIL exit 1(改版审计面: 差异本身即供词)。
+fn run_netdiff_args(args : Array[String]) -> Int32 {
+  if args.length() != 3 {
+    eprintln("netdiff: 用法 netdiff <old.protel2> <new.protel2>")
+    return 2
+  }
+  let old_text = @fs.read_file_to_string(args[1]) catch {
+    _err => {
+      eprintln("netdiff: 读旧网表失败 \{args[1]}")
+      return 2
+    }
+  }
+  let new_text = @fs.read_file_to_string(args[2]) catch {
+    _err => {
+      eprintln("netdiff: 读新网表失败 \{args[2]}")
+      return 2
+    }
+  }
+  let old_blocks = match @auditlib.parse_protel2(old_text) {
+    Ok(bs) => bs
+    Err(msg) => {
+      eprintln("netdiff: 旧网表解析红: \{msg}")
+      return 1
+    }
+  }
+  let new_blocks = match @auditlib.parse_protel2(new_text) {
+    Ok(bs) => bs
+    Err(msg) => {
+      eprintln("netdiff: 新网表解析红: \{msg}")
+      return 1
+    }
+  }
+  let d = @auditlib.diff_netlists(old_blocks, new_blocks)
+  println(@auditlib.emit_netdiff_json(d))
+  let verdict = if d.is_identical() { "PASS" } else { "FAIL" }
+  eprintln(
+    "EDAFAB-NETDIFF: \{verdict} old=\{old_blocks.length()} new=\{new_blocks.length()} added=\{d.added.length()} removed=\{d.removed.length()} changed=\{d.changed.length()}",
+  )
+  if d.is_identical() {
+    0
+  } else {
+    1
+  }
+}
+
+///|
+/// scaffold 命令体: 工程名 -> 骨架 JSON(stdout) + 判词(stderr)。
+/// 工程名违章=exit 2(用法面)。
+fn run_scaffold(name : String) -> Int32 {
+  match @planlib.make_scaffold(name) {
+    Err(msg) => {
+      eprintln("scaffold: \{msg}")
+      2
+    }
+    Ok(plan) => {
+      println(@planlib.emit_scaffold_json(plan))
+      eprintln(
+        "EDAFAB-SCAFFOLD: PASS project=\{plan.project} rev=\{plan.rev} pages=\{plan.pages.length()}",
+      )
+      0
+    }
   }
 }

@@ -1,3 +1,39 @@
 #!/bin/sh
-# EDAFAB e2e 台(役 2): native 件 + moonrun wasm 双运行时对拍。
-echo "EDAFAB-E2E: TODO(役 2)"
+# EDAFAB e2e 台: native 件 + moonrun wasm 双运行时对拍——四命令
+# 产物(stdout)逐字节相等, 判词行绿面四连。
+# 工具缺席显形律: moonrun/wasm 产物缺席必须显形报错, 不得静默跳。
+set -e
+cd "$(dirname "$0")/.."
+
+run_native() {
+  moon run . -- "$@" > "/tmp/edafab-e2e-native-$1.json" 2>/dev/null
+}
+
+run_wasm() {
+  moonrun "$EDAFAB_WASM" -- "$@" > "/tmp/edafab-e2e-wasm-$1.json" 2>/dev/null
+}
+
+run_native plan examples/pinplan-A.csv
+run_native audit examples/netlist-A.protel2 --pinplan examples/pinplan-A.csv
+run_native netdiff examples/netlist-A.protel2 examples/netlist-A.protel2
+run_native scaffold hpm5361-core
+
+moon build --target wasm >/dev/null 2>&1
+# 主件路径钉死(moon 产物形: build/<模块名>.wasm)——find 通配会咬中
+# test 件(edafab.internal_test.wasm, 空 main=静默假上膛, 首航实证)
+EDAFAB_WASM="_build/wasm/debug/build/edafab.wasm"
+if [ ! -f "$EDAFAB_WASM" ]; then
+  echo "EDAFAB-E2E: FAIL (wasm 主件缺席: $EDAFAB_WASM)"; exit 1
+fi
+
+run_wasm plan examples/pinplan-A.csv
+run_wasm audit examples/netlist-A.protel2 --pinplan examples/pinplan-A.csv
+run_wasm netdiff examples/netlist-A.protel2 examples/netlist-A.protel2
+run_wasm scaffold hpm5361-core
+
+for c in plan audit netdiff scaffold; do
+  if ! cmp -s "/tmp/edafab-e2e-native-$c.json" "/tmp/edafab-e2e-wasm-$c.json"; then
+    echo "EDAFAB-E2E: FAIL ($c 双运行时产物漂移)"; exit 1
+  fi
+done
+echo "EDAFAB-E2E: PASS plan+audit+netdiff+scaffold 双运行时同字节"

@@ -1,10 +1,12 @@
-// command: 三命令解析分派层——plan(计划编译)/scaffold(工程骨架
-// 计划)/audit(网表四查); 判词行走 stderr, 产物走 stdout(REGEN 形
-// 不破: stdout 恒可重定向即产物)。
+// command: 四命令解析分派层——plan(计划编译)/audit(网表四查)/
+// netdiff(两版对拍)/scaffold(工程骨架计划); 判词行走 stderr,
+// 产物走 stdout(REGEN 形不破: stdout 恒可重定向即产物)。
 import {
   "thy1016/edafab/planlib",
+  "thy1016/edafab/auditlib",
   "moonbitlang/x/fs",
 }
 
 // target 律(bitbang3 家法): wasm 发行面双钉。
+
 supported_targets = "native+wasm"

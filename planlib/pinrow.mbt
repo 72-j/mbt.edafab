@@ -2,7 +2,7 @@
 /// pinplan 一行: 脚号/脚名/复用功能/net/note(pinplan CSV 真源形)。
 #derive(Debug)
 pub struct PinRow {
-  pin : Int
+  pin : Int32
   name : String
   function : String
   net : String
@@ -13,17 +13,31 @@ pub struct PinRow {
 /// 期望网络表: net 名 -> 成员脚号列表(CSV 侧推导)。
 pub struct ExpectNets {
   names : Array[String]
-  members : Map[String, Array[Int]]
+  members : Map[String, Array[Int32]]
 }
 
 ///|
-pub fn ExpectNets::count(self : ExpectNets) -> Int {
+pub fn ExpectNets::count(self : ExpectNets) -> Int32 {
   self.names.length()
 }
 
 ///|
+/// 只读视图: (net 名, U1 成员脚号表) 序对表(首见序)——audit 桥接面
+/// (字段包内私有, auditlib 叶子零 import, 走本刀交数据)。
+pub fn ExpectNets::pairs(self : ExpectNets) -> Array[(String, Array[Int32])] {
+  let out : Array[(String, Array[Int32])] = []
+  for n in self.names {
+    match self.members.get(n) {
+      Some(m) => out.push((n, m))
+      None => out.push((n, []))
+    }
+  }
+  out
+}
+
+///|
 /// 字节转数字值('0'..'9' -> 0..9, 其外 None)。
-fn digit_val(b : UInt16) -> Option[Int] {
+fn digit_val(b : UInt16) -> Int32? {
   let v = b.to_int()
   if v >= 48 && v <= 57 {
     Some(v - 48)
@@ -36,7 +50,7 @@ fn digit_val(b : UInt16) -> Option[Int] {
 /// 脚型语义: 非 GPIO 脚的 net 允许集由脚名唯一决定(芯片 profile
 /// 表驱动——HPM5361 LQFP64 内置 profile; 通用化日抽 profiles/)。
 /// None = GPIO 脚(net 走 J[12]-NN 针位词表)。
-pub fn pin_kind(name : String) -> Option[Array[String]] {
+pub fn pin_kind(name : String) -> Array[String]? {
   match name {
     "VDD_SOC" => Some(["VDD_SOC"])
     "VSS" => Some(["GND"])
