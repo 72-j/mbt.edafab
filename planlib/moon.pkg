@@ -1,0 +1,4 @@
+// planlib: 计划编译器纯件(零外部依赖, 测试主战场)——pinplan CSV
+// 解析 / 芯片 profile 脚型表 / 语义三查 / 期望网络推导 / JSON 发射。
+import {
+}

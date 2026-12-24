@@ -1,0 +1,4 @@
+// auditlib: 网表审计纯件(Protel2 逐行解析+四查)——役 2 落码。
+// 纯件零依赖, 判词锚 EDAFAB-AUDIT。
+import {
+}

@@ -1,0 +1,11 @@
+// edafab 根包: moonx 薄启动器(air 形)——argv 交 command 库解析分派,
+// 本件只管进程出口(moonbitlang/x/sys 可移植 exit)。
+import {
+  "thy1016/edafab/command",
+  "moonbitlang/core/env",
+  "moonbitlang/x/sys",
+}
+
+supported_targets = "native+wasm"
+
+pkgtype(kind: "executable")

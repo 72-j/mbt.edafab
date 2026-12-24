@@ -1,0 +1,8 @@
+# _build/
+.mooncakes/
+# moon.work(发版前不建; 建时 gitignore——bitbang3 家法)
+moon.work
+# 本地卷(bitbang2 文档规格: ctx/todo/.mingspace 不入仓)
+ctx.md
+todo.md
+.mingspace/
