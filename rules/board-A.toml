@@ -40,5 +40,13 @@ threshold_farad = 0.000001
 power_page = "01-power"
 mcu_page = "02-mcu"
 
-# 例外表(用户显式拍板=最优先; 当前空)
+# 例外表(用户显式拍板=最优先)——2026-12-25 拍①落笔(五件二义红页归属,
+# 用户拍): LED1/LED2→02-mcu(LED 接 GPIO 候定的去处); R9/SW2→02-mcu
+# (跳线/按钮贴芯片); J4→04-headers(排针族)。布点 54/54 全 resolved,
+# 二义红清零。
 [exception]
+LED1 = "02-mcu"
+LED2 = "02-mcu"
+R9 = "02-mcu"
+SW2 = "02-mcu"
+J4 = "04-headers"

@@ -176,9 +176,10 @@ test "golden 全链: 三面零违例+对照面读数钉(52/60/238/0)" {
     "rules/packs",
     shapes_path="rules/net_shapes-A.ttl",
   )
-  // 二义红 5 件(LED1/LED2 零网挂账+R9/SW2 跳线钮+J4 网名非自前缀)
-  // =设计拍板面物化——advisory FAIL 如实显形(exit 0 分账)
-  assert_true(!r.conforms)
+  // 拍①落笔(2026-12-25 用户拍): 五件二义红例外入表(LED1/LED2/R9/
+  // SW2→02-mcu, J4→04-headers)→布点 54/54 全 resolved, 二义红清零
+  // ——advisory PASS(拍板前形: FAIL+viol=5, r5 罐史在案)
+  assert_true(r.conforms)
   assert_eq(r.placements.length(), 54)
   assert_eq(r.comps, 52)
   assert_eq(r.nets, 60)
@@ -202,7 +203,7 @@ test "golden 全链: 三面零违例+对照面读数钉(52/60/238/0)" {
     }
   }
   assert_eq(pack_hits, 0)
-  assert_eq(viol, 5)
+  assert_eq(viol, 0)
   // 政策面: allow 八件(auditlib 白名单同源)吞单成员 → info=0;
   // 证据面: bgp_singles=2 在案——两账分立
   assert_eq(info, 0)
@@ -216,16 +217,15 @@ test "golden 全链: 三面零违例+对照面读数钉(52/60/238/0)" {
   assert_eq(pl_of(r.placements, "C9").basis, "value")
   assert_eq(pl_of(r.placements, "C2").page, "01-power")
   assert_eq(pl_of(r.placements, "C2").basis, "value")
-  match pl_of(r.placements, "LED1") {
-    p => {
-      assert_true(!p.resolved)
-      assert_eq(p.page, "")
-    }
-  }
+  // 拍①真值: LED1 例外页 02-mcu(basis=exception——例外最优先面)
+  let led1 = pl_of(r.placements, "LED1")
+  assert_true(led1.resolved)
+  assert_eq(led1.page, "02-mcu")
+  assert_eq(led1.basis, "exception")
   let a = emit_anchor(r)
-  assert_true(a.has_prefix("RULES-REPORT: FAIL"))
-  assert_true(a.contains("board_hits=5"))
-  assert_true(a.contains("place_unresolved=5"))
+  assert_true(a.has_prefix("RULES-REPORT: PASS"))
+  assert_true(a.contains("board_hits=0"))
+  assert_true(a.contains("place_unresolved=0"))
   assert_true(a.contains("sparql_ok=4/4"))
   // netshapes 面(r6): 五必需网全在位=零咬
   let mut ns_hits = 0

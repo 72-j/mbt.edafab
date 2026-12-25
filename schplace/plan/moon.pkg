@@ -1,4 +1,9 @@
 // plan: 摆位计划器纯件（规则表→目标坐标表）——零外部依赖（叶子纪律；
-// 不 import 主树/moonspace/rtgen——四护栏①）。
+// 不 import 主树/moonspace/rtgen——四护栏①）。罐面黑盒走 for "test"
+// 授亲 fs(读布点 handoff——文件拷贝律 artifacts)。
 import {
 }
+
+import {
+  "moonbitlang/x/fs",
+} for "test"

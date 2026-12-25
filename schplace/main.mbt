@@ -2,6 +2,7 @@
 /// schplace —— 摆位执行循环（moonspace 解空间形）：placement_space.toml
 /// 合同=数据面真源；typed/ 为 moonx 再生产物（禁手写，REGEN≡DISK）。
 /// p1 立卷面：合同装载门绿+typed 三件+版本账；runner 装配候 p3/p4。
+
 ///|
 /// schplace 命令面: plan <现态.csv>(p2)/run|trace(p4 候)——判词 stderr,
 /// 产物 stdout(宪法形)。合同: placement_space.toml(moonspace 2.0,
@@ -14,7 +15,16 @@ fn main {
     args.push(argv[i])
   }
   if args.length() >= 2 && args[0] == "plan" {
-    let code = run_plan(args[1])
+    // --suggest <path>(planner v2 布点面, 可选; 缺席=v1 规则表 fallback)
+    let mut suggest = ""
+    let mut i = 2
+    while i + 1 < args.length() {
+      if args[i] == "--suggest" {
+        suggest = args[i + 1]
+      }
+      i = i + 2
+    }
+    let code = run_plan(args[1], suggest)
     if code != 0 {
       abort("")
     }
@@ -31,16 +41,17 @@ fn main {
     println("schplace 0.1 (p4: 装配+回放砧台)")
     return
   }
-  println("usage: moon run schplace -- plan <state.csv> | trace <state.csv>")
+  println(
+    "usage: moon run schplace -- plan <state.csv> [--suggest <report.json>] | trace <state.csv>",
+  )
   println("contract: placement_space.toml (space_version=1.1)")
 }
 
 ///|
-/// plan 命令体: 读现态 CSV→规则计划→JSON 产物(stdout)+判词(stderr)。
-fn run_plan(path : String) -> Int {
-  let text = try {
-    @fs.read_file_to_string(path)
-  } catch {
+/// plan 命令体: 读现态 CSV→计划( suggest 给定=布点 v2/缺席=v1 规则表)
+/// →JSON 产物(stdout)+判词(stderr)。
+fn run_plan(path : String, suggest : String) -> Int32 {
+  let text = @fs.read_file_to_string(path) catch {
     _err => {
       eprintln("schplace plan: 读现态失败 \{path}")
       return 2
@@ -53,16 +64,41 @@ fn run_plan(path : String) -> Int {
       return 1
     }
   }
-  let rep = match @plan.plan(parts) {
-    Ok(rep) => rep
-    Err(msg) => {
-      eprintln("schplace plan: 计划红: \{msg}")
-      return 1
+  let rep = if suggest != "" {
+    let stext = @fs.read_file_to_string(suggest) catch {
+      _err => {
+        eprintln("schplace plan: 读布点失败 \{suggest}")
+        return 2
+      }
+    }
+    let sp = match @plan.parse_suggest(stext) {
+      Ok(sp) => sp
+      Err(msg) => {
+        eprintln("schplace plan: 布点解析红: \{msg}")
+        return 1
+      }
+    }
+    match @plan.plan_with_suggest(parts, sp) {
+      Ok(rep) => rep
+      Err(msg) => {
+        eprintln("schplace plan: 计划红: \{msg}")
+        return 1
+      }
+    }
+  } else {
+    match @plan.plan(parts) {
+      Ok(rep) => rep
+      Err(msg) => {
+        eprintln("schplace plan: 计划红: \{msg}")
+        return 1
+      }
     }
   }
   println(@plan.emit_plan_json(rep))
   let verdict = if rep.conflicts == 0 { "PASS" } else { "FAIL" }
-  eprintln("SCHPLACE-PLAN: \{verdict} parts=\{rep.parts_total} batches=\{rep.batches.length()} conflicts=\{rep.conflicts}")
+  eprintln(
+    "SCHPLACE-PLAN: \{verdict} parts=\{rep.parts_total} batches=\{rep.batches.length()} conflicts=\{rep.conflicts}",
+  )
   if rep.conflicts == 0 {
     0
   } else {
@@ -73,10 +109,8 @@ fn run_plan(path : String) -> Int {
 ///|
 /// trace 命令体: fixture 现态→计划→批表→stub 全循环→轨迹 JSON 产物
 /// (stdout)+差分判词(stderr)——同脚本两跑逐字节等=PASS(回放砧台)。
-fn run_trace(path : String) -> Int {
-  let text = try {
-    @fs.read_file_to_string(path)
-  } catch {
+fn run_trace(path : String) -> Int32 {
+  let text = @fs.read_file_to_string(path) catch {
     _err => {
       eprintln("schplace trace: 读现态失败 \{path}")
       return 2
@@ -139,7 +173,9 @@ fn run_trace(path : String) -> Int {
   let identical = @replay.replay_identical(lines_a, lines_b)
   println(@replay.emit_trace_json(lines_a))
   let verdict = if identical { "PASS" } else { "FAIL" }
-  eprintln("SCHPLACE-TRACE: \{verdict} replay identical beats=\{events.length()} lines=\{lines_a.length()}")
+  eprintln(
+    "SCHPLACE-TRACE: \{verdict} replay identical beats=\{events.length()} lines=\{lines_a.length()}",
+  )
   if identical {
     0
   } else {
