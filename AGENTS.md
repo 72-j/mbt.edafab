@@ -29,3 +29,22 @@ MoonBit 工程：EDA 计划编译器与审计器（plan/audit/netdiff/scaffold �
    `assert` 保留字；`String[i]` 产 UInt16；切片 `str[a:b]` 是
    StringView 须 `.to_owned()`；`try?` 已移除；Map 写 `m[k]=v`；
    `#derive(Debug)` 紧贴 struct；`assert_eq`/`assert_true` 非 Rust 宏形。
+9. **moonrun argv 形**——`@env.args()` 返回 `[wasm路径, 参数…]`，
+   argv[0]=产物路径非用户参：入口剥首参交分派（主树薄启动器同款，
+   schplace main 案）。
+10. **跨包 struct 字面量推断不达**——`pub(all)` struct 跨包用字面量
+    构造，推断不达即 [4033] "no record definition"：显式注型
+    `let ops : Array[@machine.MoveOp] = [...]` 正形（stub 罐案）。
+11. **mut 字段律**——重绑字段须 `mut`（[4087] record field is
+    immutable）；只 push 不重绑的 Array 字段**勿 mut**（[0015]
+    unused_mut 反向咬——RunState `mut state/idx`+`lines` 无 mut 形）。
+12. **方法 vs fn 字段调用形**——方法（`pub fn T::m`）直调
+    `port.run_move(...)`；fn 字段才括号形 `(port.f)(...)`——括号形
+    咬方法=「has no field run_move」（runner 首航案）。
+13. **跨包枚举构造子须限定**——`@typed.StateLoaded(0)` 形；裸名
+    unbound（replay 罐案）；regex 全局加前缀会**误伤字符串面**
+    （断言 needle 被加前缀=假红）——改面用扫描式断言。
+14. **Result 无 unwrap_error**——Err 面拆用 match 形
+    `match r { Err(msg) => ..., Ok(_) => ... }`；黑盒罐依赖走
+    moon.pkg `for "test"` 块+包名限定（test_unqualified_package
+    警告=漏限定）。
