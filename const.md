@@ -2,7 +2,8 @@
 
 版本:v0.1(立卷起,2026-12-25)
 血统:建仓役+役 2(audit/netdiff/scaffold)→M0 勘定→seam 三幕评审
-     (15/16/17);评审卷=xiaozu-hpm/.mingspace/ming_edacli.md(本地卷);
+     (15/16/17);评审卷=.mingspace/ming_edacli.md(本地卷,2026-12-25
+     自 xiaozu-hpm 迁居,幕 1~17 全卷 edafab 谱系);
      坑账卷=AGENTS.md(随役回灌);本卷=宪法级定谳,改动=改卷明记。
 
 ---
@@ -93,7 +94,7 @@
 
 - **口头卷/役默认零落盘**——评审/小憩/盘点=纯对话输出文字;
   只有用户明示(「回灌茗篇」「落茗篇」或同义令词)才升茗篇
-  (xiaozu-hpm/.mingspace/ming_edacli.md,本地卷)。
+  (本仓 .mingspace/ming_edacli.md,本地卷)。
 - 评审役产出的口头态也零落盘,回灌令才入——两律合读:
   评审产出**默认口头**,落盘=明示触发。
 - 本仓宪法=本文件(const.md)+坑账(AGENTS.md);茗篇=跨役方法论卷,
