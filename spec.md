@@ -1,0 +1,114 @@
+# edafab spec —— 结构事实与契约
+
+版本:v0.2(2026-12-25 立卷;特性自 AGENTS.md 抽离,用户令)
+分工:**本卷=特性/契约面(现在是什么)**;const.md=宪法级定谳(为什么
+这么定,带日期血统);AGENTS.md=坑账卷(怎么不踩,随役回灌)。
+
+---
+
+## 一、范围
+
+### 做
+
+- **四命令+判词链三门**:plan(计划编译:完备查/语义三查/期望网络
+  推导)/audit(网表四查:期望网对表+U1 脚重连/针位网合并/$3N 残留/
+  单成员白名单)/netdiff(两版网表对拍)/scaffold(四页命名形骨架)。
+- **seam 面**(seamgate/,仓内家):AI 辅助解析缝协议+RLCR 方言机
+  (rtgen 消费方)+stub 砧台——默认关,增强开。
+- **wasm 分发面**:moonx 拉取即跑(native 派发缝另走)。
+
+### 暂不做(结构性禁入)
+
+- 判词链内 AI/循环(§四 纯度契约);
+- 内置 LLM SDK/联网面(默认 build 零依赖);
+- 编辑器/嘉立创EDA 进程依赖(纯计算判词链,Source API 面归 invoke
+  侧工具带,不入本仓);
+- 嵌套 moon.mod(根构建静默跳过);edafab 主树 import seamgate。
+
+## 二、命令面契约
+
+| 命令 | 形 | 判词锚(stdout=产物/stderr=判词) |
+|---|---|---|
+| `edafab plan <pinplan.csv>` | 64 行完备查+脚型语义三查+期望网络推导 | `EDAFAB-PLAN: PASS rev=A rows=64 nets=51 sem=64/64 errors=0` |
+| `edafab audit <netlist> --pinplan <csv>` | 网表四查(金样本 nets=60 exp=51 extra=9 single=2) | `EDAFAB-AUDIT: PASS nets=… exp=… extra=… single=… errors=0` |
+| `edafab netdiff <old> <new>` | 网名集差+成员集差(序不敏感) | `EDAFAB-NETDIFF: PASS old=… new=… added=0 removed=0 changed=0` |
+| `edafab scaffold <工程名>` | 四页命名形(01-power/02-mcu/03-ifaces/04-headers)+版本尾 -A | `EDAFAB-SCAFFOLD: PASS project=… rev=A pages=4` |
+| `seam run/trace/audit`(候码) | 协议装载/stub 回放/轨迹审计 | `SEAM-PROTOCOL/SEAM-RUN/SEAM-TRACE: …` |
+
+- **exit 码**:判词红=1(数据红脸);用法违章=2(缺参/未知命令)。
+- **红脸律**:每命令至少一红(人为漂移件);红脸未红=门 FAIL。
+  现行五连:plan 词表错/audit 断线删行/audit $3N 注入/netdiff 漂移/
+  scaffold 空名。
+
+## 三、判词链规范
+
+- **判词走 stderr**(EDAFAB-*: PASS/FAIL 单行锚,grep 形;错误清单
+  EDAFAB-*-ERR 逐行),**产物走 stdout**(重定向即 REGEN 件)——两账
+  不混。
+- **REGEN≡DISK**:workflow/*.json(plan/audit/netdiff/scaffold 五件)
+  门内逐字节 cmp,漂移即红;生成物勿手编。
+- **版本钉罐**:EDAFAB_VERSION(planlib/version.mbt)与 moon.mod
+  version 同笔升。
+- **一令门**:`driver/gate.sh`=双目标 check+test(27 罐)+REGEN 五件
+  +红脸五连+e2e(native+moonrun wasm 产物字节恒等);seam 门分家
+  住 seamgate/driver/(候码)。
+
+## 四、纯度契约(AI 缝三条)
+
+1. **缝位律**:缝在门外(候选生成段),判词链内零 AI;AI 只做提案者,
+   门永远是复核者——候选过同一套不变量,判词锚一字不改。
+2. **默认零依赖律**:默认 build 零 LLM SDK 零联网;增强面另立判词
+   锚,产物带 provenance——隐性 AI=违章。
+3. **协议缝律**:edafab 不内置 AI,只定义缝协议(adapter=cmd://外部
+   命令/MCP 端点;stdin 原文+候选→stdout 候选 JSON);外发确认律=
+   真身 adapter 配置即数据出机闸,默认关兼做此闸。
+
+## 五、seamgate 架构契约
+
+- **仓内家**(独立仓案作废);四护栏:①零 import 边(主树
+  main/command/planlib/auditlib ↔ seamgate 双向都零;seam 消费门只
+  走子进程+判词行锚)②无嵌套 moon.mod ③moonx 面不变(moonx 跑主件;
+  seam 入口=moon run seamgate)④门分家(根 gate.sh 快门不动)。
+- **RLCR 方言六态**:propose→gate→review→human→accept/abandon;
+  链序=提案→门(免费先筛)→独立审查→人类终审;机器永不自批
+  (approve 只能人侧回注);结算槽在方言表侧(rtgen 纪律)。
+- **回放输入全量落盘律**:AI 原文回话/审查文本/注入时间戳全进
+  Trace;特化族先行(数据-only 方言消费者实锤前不解释族)。
+
+## 六、包结构与依赖面
+
+```
+main(薄启动器) → command(四命令分派, supported_targets="native+wasm")
+                  ├─→ planlib(纯件: CSV 解析/脚型表/语义三查/期望推导/scaffold)
+                  └─→ auditlib(纯件: Protel2 解析/四查/netdiff/JSON 发射)
+seamgate/(仓内家, 候码): protocol/runner/gate/adapters/replay/cmd
+                          runner 唯一机制上游=thy1016/rtgen(黄金不 fork)
+```
+
+- **叶子纪律**:planlib/auditlib 零外部 import;跨包交数据走 pub
+  方法面(ExpectNets::pairs 形)。
+- **字段可见性**:跨包读字段须 `pub(all)`,不改结构走 pub 方法。
+- **Map 迭代序不稳定**:输出序敏感面用首见序数组留列(uniq_names 形)。
+- **JSON 发射**:手拼保守形;错误消息内嵌外来网名走 json_escape。
+
+## 七、真源链(单向)
+
+```
+数据手册 PDF → pinout CSV(机器抽取,双读数对照门)
+  → pinplan CSV(人编真源, 住 xiaozu-hpm)
+  → examples/(发行拷贝, md5 对账, 只读——手改=破门)
+  → workflow/(REGEN 产物, 勿手编)
+```
+
+金样本三件:pinplan-A.csv/header-pinout-A.md/netlist-A.protel2
+(连线役终账,audit/netdiff 案例面)。改版流向=改真源→过门→同笔
+拷贝→gate 全绿→commit。
+
+## 八、分发面
+
+- 双目标:native(moon run/子进程派发缝)+wasm(moonrun/moonx);
+  双目标产物字节恒等=e2e 判据;wasm 主件路径钉死
+  `_build/wasm/debug/build/edafab.wasm`(find 通配咬 test 件=假上膛,
+  AGENTS.md 坑账 2)。
+- moonx 发版候令孵化(moon publish --dry-run 需 registry 登录;
+  package --list 预检过 36 件干净+repository 字段)。

@@ -2,31 +2,9 @@
 
 MoonBit 工程：EDA 计划编译器与审计器（plan/audit/netdiff/scaffold 四命令
 + EDAFAB 判词链三门）。参赛：嘉立创EDA AI生态热身赛（工具生态赛道）。
-本文=本仓坑账与纪律的真源，动工前先读。
-
-## Project Structure
-
-- 四包：`main`(薄启动器, argv 交 command) → `command`(四命令分派) →
-  `planlib`/`auditlib`(纯件叶子)。
-- **叶子纪律**：planlib/auditlib 零外部 import（测试主战场）；跨包交
-  数据走 pub 方法面（`ExpectNets::pairs` 桥接形），不引上游。
-- `workflow/*.json` = REGEN 产物入库（stdout 重定向即产物）；生成物
-  勿手编——手编补丁会被下一次再生静默吞（REGEN≡DISK 门锁）。
-- `examples/` = 金样本自含律：pinplan-A.csv / header-pinout-A.md /
-  netlist-A.protel2 是 xiaozu-hpm 真源的发行拷贝（md5 对账），**只读，
-  手改=破门**；netlist 是嘉立创EDA 导出件（连线役终账）。
-- `driver/gate.sh` = 一令门（双目标 check + test + REGEN≡DISK 五件 +
-  红脸五连 + e2e）；`driver/e2e.sh` = native+moonrun wasm 产物字节对拍。
-
-## 判词链文化（本仓宪法）
-
-- **判词走 stderr**：`EDAFAB-*: PASS/FAIL …` 单行锚（grep 形，CI 可
-  咬）；错误清单 `EDAFAB-*-ERR:` 逐行。
-- **产物走 stdout**：恒可重定向即 REGEN 件；判词与产物分账不混。
-- **红脸律**：门内每命令至少一红（人为漂移件），红脸未红=门 FAIL。
-- **版本钉罐**：`planlib/version.mbt` 的 `EDAFAB_VERSION` 与 moon.mod
-  version **同笔升**（air 发版链坑账 6：升版忘钉罐=moonx 拉到旧版）。
-- **exit 码**：判词红=1（数据红脸）；用法违章=2（缺参/未知命令）。
+**本文=坑账卷**（怎么不踩，随役回灌）。卷面分工：特性/契约面住
+`spec.md`；宪法级定谳住 `const.md`；茗篇方法论住 `.mingspace/`
+（本地卷）。动工前三卷先读。
 
 ## Tooling
 
