@@ -1,0 +1,245 @@
+# ==========================================================
+# moonspace 2.0 单文件合同 —— PlacementSpace（摆位执行循环）
+#
+# 姿用法：cwd=schplace/ 跑 moonx thy1016/space placement_space.toml
+# （产物落 cwd 的 typed/——p0 坑账 1；账 version_ledger.txt 落本文件
+#   同居目录。禁手写 typed/——REGEN≡DISK 门锁。）
+#
+# 五化映射（ming_wenhua；叙事层注释，工程词不动）：
+#   生 = survey/planned 候选萌发（现态+计划→拍板）
+#   长 = move_batch 批循环真长（批律 20-25；里程碑=批完成刻度）
+#   化 = verify 运化（几何粗料→网表零漂移精微判词）
+#   收 = planned 人工拍板门+役讫验收（user_approve 只在刻度态可达）
+#   藏 = Trace/typed 归档（hooks 全量落盘——回放输入全量落盘律）
+# ==========================================================
+
+[meta]
+schema_version = "2.0"
+space_version = "1.1"
+name = "placement_space"
+dialect = "moonspace"
+prefix = "Placement"
+
+[space]
+strategy = "Mealy"
+interpretation = "cps"
+
+# ---- 五化补强（长的刻度进合同）----
+[space.hooks]
+snapshot = true
+points = ["step", "effect", "finish"]
+
+# ---- Context ----
+[[space.context]]
+name = "batch_id"
+type = "String?"
+semantics = "slot"
+
+[[space.context]]
+name = "coverage"
+type = "Int?"
+semantics = "slot"
+doc = "moved-to-target 计数（203 件守恒读数——O-2 长的证据件）"
+
+[[space.context]]
+name = "note"
+type = "String?"
+semantics = "slot"
+
+# ---- 事件 ----
+[[space.events]]
+name = "StateLoaded"
+payload = [{ name = "coverage", type = "Int" }]
+
+[[space.events]]
+name = "UserApprove"
+payload = [{ name = "batch_id", type = "String" }]
+doc = "计划拍板（携首批批号）——只在 planned 刻度态可达（收；火克金机制化）"
+
+[[space.events]]
+name = "BatchOk"
+payload = [{ name = "batch_id", type = "String" }, { name = "coverage", type = "Int" }]
+
+[[space.events]]
+name = "BatchRetry"
+payload = [{ name = "batch_id", type = "String" }]
+doc = "幂等重试（host 计数≤3——invariants.retry_cap；携重发批号）"
+
+[[space.events]]
+name = "BatchDead"
+doc = "重试穷尽（≤3 用尽）——停手"
+
+[[space.events]]
+name = "PersistOk"
+
+[[space.events]]
+name = "PersistTimeout"
+doc = "落盘屏障超时——停手"
+
+[[space.events]]
+name = "NetlistDrift"
+doc = "网表漂移——停手判据机制化（漂移=halted）"
+
+[[space.events]]
+name = "NextBatch"
+payload = [{ name = "batch_id", type = "String" }]
+doc = "本批零漂移且仍有批（host 持批游标，携下批批号）"
+
+[[space.events]]
+name = "AllDone"
+doc = "批尽（coverage 守恒）——入 Drc"
+
+[[space.events]]
+name = "DrcGreen"
+payload = [{ name = "note", type = "String" }]
+doc = "DRC errors=0（warn 清单随 note 出——清单清人工）"
+
+[[space.events]]
+name = "DrcErrors"
+doc = "DRC errors>0——停手"
+
+# ---- 效应（command 语义：EDA 会话面，须审计；单实例律=串行槽）----
+[[space.effects]]
+name = "EdaMove"
+semantics = "command"
+payload = [{ name = "batch_id", type = "String" }]
+
+[[space.effects]]
+name = "EdaPersist"
+semantics = "command"
+
+[[space.effects]]
+name = "EdaNetlist"
+semantics = "command"
+
+[[space.effects]]
+name = "EdaDrc"
+semantics = "command"
+
+# ---- 状态（八态）----
+[[space.states]]
+name = "Survey"
+is_initial = true
+
+[[space.states]]
+name = "Planned"
+doc = "计划已成待拍板（收门）"
+
+[[space.states]]
+name = "MoveBatch"
+
+[[space.states]]
+name = "Barrier"
+
+[[space.states]]
+name = "Verify"
+
+[[space.states]]
+name = "Drc"
+
+[[space.states]]
+name = "Done"
+
+[[space.states]]
+name = "Halted"
+doc = "停手（漂移/超时/重试穷尽/DRC 红——四入因）"
+
+# ---- 转移 ----
+[[space.transitions]]
+from = "Survey"
+on = "StateLoaded"
+to = "Planned"
+assign = ["coverage"]
+assign_from = [{ slot = "coverage", from_field = "coverage" }]
+
+[[space.transitions]]
+from = "Planned"
+on = "UserApprove"
+to = "MoveBatch"
+effect = "EdaMove"
+args = ["batch_id"]
+assign = ["batch_id"]
+assign_from = [{ slot = "batch_id", from_field = "batch_id" }]
+
+[[space.transitions]]
+from = "MoveBatch"
+on = "BatchOk"
+to = "Barrier"
+effect = "EdaPersist"
+assign = ["batch_id", "coverage"]
+assign_from = [{ slot = "batch_id", from_field = "batch_id" }, { slot = "coverage", from_field = "coverage" }]
+
+[[space.transitions]]
+from = "MoveBatch"
+on = "BatchRetry"
+to = "MoveBatch"
+effect = "EdaMove"
+args = ["batch_id"]
+assign = ["batch_id"]
+assign_from = [{ slot = "batch_id", from_field = "batch_id" }]
+
+[[space.transitions]]
+from = "MoveBatch"
+on = "BatchDead"
+to = "Halted"
+
+[[space.transitions]]
+from = "Barrier"
+on = "PersistOk"
+to = "Verify"
+effect = "EdaNetlist"
+
+[[space.transitions]]
+from = "Barrier"
+on = "PersistTimeout"
+to = "Halted"
+
+[[space.transitions]]
+from = "Verify"
+on = "NetlistDrift"
+to = "Halted"
+
+[[space.transitions]]
+from = "Verify"
+on = "NextBatch"
+to = "MoveBatch"
+effect = "EdaMove"
+args = ["batch_id"]
+assign = ["batch_id"]
+assign_from = [{ slot = "batch_id", from_field = "batch_id" }]
+
+[[space.transitions]]
+from = "Verify"
+on = "AllDone"
+to = "Drc"
+effect = "EdaDrc"
+doc = "批尽入 Drc（host 逐批自验零漂移后发 AllDone）"
+
+[[space.transitions]]
+from = "Drc"
+on = "DrcGreen"
+to = "Done"
+assign = ["note"]
+assign_from = [{ slot = "note", from_field = "note" }]
+
+[[space.transitions]]
+from = "Drc"
+on = "DrcErrors"
+to = "Halted"
+
+# ---- invariants（合同声明面——机制由 host/guards 承）----
+[[space.invariants]]
+name = "netlist_zero_drift"
+doc = "网表零漂移是 verify→非 halted 的前提；漂移=halted（停手判据机制化）"
+
+[[space.invariants]]
+name = "serial_slot"
+doc = "单实例律——一次一批在途；EDA 会话串行（双实例覆盖案在案）"
+
+[[space.invariants]]
+name = "retry_cap"
+doc = "幂等重试≤3（host 计数；BatchDead 收口——焦点竞态案）"
+
+[[space.invariants]]
+name = "approve_gate"
+doc = "user_approve 只在 planned 刻度态可达（收；火克金）"

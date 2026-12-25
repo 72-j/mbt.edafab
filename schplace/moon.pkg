@@ -1,0 +1,8 @@
+// schplace: 摆位执行循环（moonspace 解空间形）——零 import 边护栏：
+// 本包树不 import 主树（main/command/planlib/auditlib），主树不 import
+// 本包；外部依赖面仅 core/env（typed 产物自含词面零 import）。
+import {
+  "moonbitlang/core/env"
+}
+
+pkgtype(kind: "executable")
