@@ -90,3 +90,25 @@ MoonBit 工程：EDA 计划编译器与审计器（plan/audit/netdiff/scaffold �
     SPARQL，投影行数=绑定数（n1/n2 交换两行，投影同 pin 不去重）
     ——对账面（BGP 折叠 a<b）必差一倍；查询形与折叠语义对齐=
     `SELECT DISTINCT`。
+
+## EDA Source API 语义面坑账（p5b 真打+事故实录，2026-12-25）
+
+27. **dmt_/sch_/canvas 三族解包分账**——`dmt_*` 返裸值（`.uuid` 直取）；
+    `sch_Source*` 返信封 `{ok,value}`；canvas 面返**活把手**（带
+    `getState_*/setState_*` 原型）。混用即 `reading 'ok' of undefined`。
+28. **invoke 代码=异步函数体**——定义壳不执行（1ms 空转 value:null 案）；
+    大码走 `--code-file`（Windows 盘径 `D:/…` 形）；WSL 调 exe 先
+    `cd /mnt/d` 免 UNC cwd 咬。
+29. **Source 字面写实**——update 不带线不联动（move 后四脚全脱网实锤）；
+    wire 段横平竖直（斜线=WIRE_GEOMETRY_INVALID）；跨页 update=
+    PRIMITIVE_NOT_FOUND（identity pageName=现页语义）。
+30. **addNetFlag type=camelCase**——'Ground'/'Power'/'AnalogGround'/
+    'ProtectGround'；枚举名 'GROUND' 全拒（"不支持的网络符号类型"）。
+    removeNetFlag 按 primitiveId；**拔旗标前必查共锚引用面**（一旗
+    多线共锚时拔锚塌全网——p5b 短接事故主根因）。
+31. **canvas 写面弃用**——modify 返把手须 setState_*/done 两拍，done
+    改动拒+剥 net 字段；canvas 读亦须 Source/netlist 对账后才可信
+    （页视图切换瞬间 part/netflag 计数假象）。
+32. **netlist 门读数**——`getNetlist('Protel2')` 裸串直出；双 barrier
+    （persist+docsConsistent）+1.5s 稳窗后读；**写面操作一律先副本
+    预演再上真身**（本次事故最大流程缺口）。
