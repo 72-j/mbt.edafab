@@ -109,6 +109,6 @@ seamgate/(仓内家, 候码): protocol/runner/gate/adapters/replay/cmd
 - 双目标:native(moon run/子进程派发缝)+wasm(moonrun/moonx);
   双目标产物字节恒等=e2e 判据;wasm 主件路径钉死
   `_build/wasm/debug/build/edafab.wasm`(find 通配咬 test 件=假上膛,
-  AGENTS.md 坑账 2)。
+  const.md §5b 工具纪律)。
 - moonx 发版候令孵化(moon publish --dry-run 需 registry 登录;
   package --list 预检过 36 件干净+repository 字段)。

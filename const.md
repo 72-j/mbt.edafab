@@ -79,6 +79,26 @@
 - **Map 迭代序不稳定**——输出序敏感面用首见序数组留列
   (uniq_names 形),REGEN 判词不吃 Map 序。
 
+## 5b. 工具与测试纪律(自 AGENTS.md 抽离,2026-12-25 用户令)
+
+- **moon info && moon fmt 最后一步**;核 .mbti diff 是否本轮接口变更;
+  pkg.generated.mbti 不入仓(沿役 1 形,registry 打包面自动带)。
+- **双目标**:moon check --no-mbti --target native + --target wasm;
+  supported_targets="native+wasm" 双钉在 command 包。
+- **wasm 主件路径钉死** `_build/wasm/debug/build/edafab.wasm`+缺席
+  显形报错——find 通配咬 test 件(edafab.internal_test.wasm,空 main
+  stdout 零字节 exit 0)=静默假上膛(e2e 首航案,AGENTS 坑账原案)。
+- **moonrun 传参**:moonrun <wasm> -- args,exit 码直通——e2e 对拍
+  成立的前提。
+- **async 分发面**:moonrun 宿主 async 栈与 native 同 API
+  (moonbitlang/async import 保留在 moon.mod);文件读走
+  moonbitlang/x/fs 同步 read_file_to_string(全链去 async 是役 1
+  resolve 定案,勿回改)。
+- **测试纪律**:wbtest 白盒同包可见私件(auditlib 罐全白盒形);
+  assert_eq/assert_true 非 Rust 宏形;assert_eq 数组形可用(Array
+  Eq/Show 内建);罐不跨包共享 helper,本地重定义(has_sub/has_prefix
+  形)。
+
 ## 6. 工作流纪律
 
 - **commit 家法**:【范围】行+判词行锚;**commit≠push**——R-1:
