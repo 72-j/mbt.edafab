@@ -128,6 +128,11 @@
   本仓 push 由参赛令激活;PAT 脱敏三验=输出零 token/.git/config
   无残留/远端 ref 对账。
 - **每役毕**:todo 回灌+坑账回灌 AGENTS.md(新坑随收随灌)。
+- **抽卡律**（2026-12-25 用户拍）：用户喊「抽卡」=.workspace/templates/
+  抽模板一张填形成卡（SOW 开工卡/ACC 验收卡，卡族随役扩）——卡号=
+  域-类-序号（SCHPLACE-SOW-001 形），卡面落 .workspace/（本地卷，
+  gitignore 在罩，不入仓，索引住 .workspace/README.md）；签署三角色
+  =立卡 agent/复核 gate（判词行即签）/终拍用户（收）。
 - **在途件不代改**:git status 未跟踪/mtime 落会话窗口内/内容半截
   ——不代改不提交,只报告现象指认坐标。
 - **fab.bak=用户演进参考件**(参赛两赛道方向清单),*.bak gitignore,
