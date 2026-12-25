@@ -1,0 +1,108 @@
+# edafab 常卷(宪法级常量与定谳)
+
+版本:v0.1(立卷起,2026-12-25)
+血统:建仓役+役 2(audit/netdiff/scaffold)→M0 勘定→seam 三幕评审
+     (15/16/17);评审卷=xiaozu-hpm/.mingspace/ming_edacli.md(本地卷);
+     坑账卷=AGENTS.md(随役回灌);本卷=宪法级定谳,改动=改卷明记。
+
+---
+
+## 1. 身份四条(定谳)
+
+1. **工具本体=门(verifier)**:plan/audit/netdiff/scaffold 四命令+
+   判词链三门(EDAFAB-PLAN/AUDIT/NETDIFF)+seam 面——纯确定性纯函数,
+   零 AI 零循环;同输入必同产物(REGEN≡DISK 的存在前提)。
+2. **wasm=分发面非后端**:preferred_target=wasm,moonx 拉取即跑;
+   native=派发缝(子进程/cmd://)。双目标产物字节恒等=e2e 判据。
+3. **参赛**:嘉立创EDA AI生态热身赛(工具生态赛道)——一项目一仓,
+   仓=github.com/72-j/mbt.edafab,README 话题 #嘉立创EDA AI生态热身赛。
+4. **真源链单向**:数据手册 PDF→pinout CSV(机器抽取)→pinplan CSV
+   (人编真源,住 xiaozu-hpm)→examples/(发行拷贝,md5 对账,**只读**,
+   手改=破门)→workflow/(REGEN 产物,**勿手编**)。改版流向=改真源→
+   过门→同笔拷贝→gate 全绿→commit。
+
+## 2. 判词链宪法(役 1/2 定谳)
+
+- **判词走 stderr**(EDAFAB-*: PASS/FAIL 单行锚,grep 形;错误清单
+  EDAFAB-*-ERR 逐行),**产物走 stdout**(重定向即 REGEN 件)——两账
+  不混。
+- **REGEN≡DISK**:workflow/*.json 门内逐字节 cmp,漂移即红;生成物
+  勿手编——手编补丁被下次再生静默吞。
+- **红脸律**:每命令至少一红(人为漂移件);红脸未红=门 FAIL。
+- **exit 码**:判词红=1(数据红脸);用法违章=2(缺参/未知命令)。
+- **版本钉罐**:EDAFAB_VERSION(planlib/version.mbt)与 moon.mod
+  version 同笔升(air 发版链坑账 6)。
+
+## 3. 纯度边界三条(AI 缝定谳,幕 15)
+
+1. **缝位律**:缝在门外(候选生成段),判词链内零 AI;AI 只做提案者,
+   门永远是复核者——AI 候选过同一套不变量(完备查/词表查/语义三查),
+   判词锚一字不改。
+2. **默认零依赖律**:默认 build 零 LLM SDK 零联网(工具生态赛道
+   「不强制接入大模型」原文对齐);增强面另立判词锚,产物带
+   provenance(ai-assisted+逐行出处)——**隐性 AI=违章**。
+3. **协议缝律**:edafab 不内置 AI,只定义缝协议(adapter 走 cmd://
+   外部命令/MCP 端点型面,stdin 原文+候选→stdout 候选 JSON);
+   外发确认律=真身 adapter 配置即数据出机闸,默认关兼做此闸。
+
+## 4. seam 落位定谳(幕 16 改判+用户拍 2026-12-25)
+
+- **seam 的家=本仓 seamgate/ 文件夹**;独立仓案作废(工具生态第 3 件
+  改判=edafab 项目的 seam 面,一项目两表面对齐参赛一项目一赛道);
+  拆仓候拍账挂 moonmat 律(长大才拆,拆仓日=行为对齐日)。
+- **四护栏**(缺一即回独立仓):①零 import 边——主树(main/command/
+  planlib/auditlib)禁 import seamgate,seamgate 亦不 import 主树,
+  seam 消费门只走子进程+判词行锚;②无嵌套 moon.mod(嵌套=根构建
+  静默跳过,xiaoge M1-2 坑账);③moonx 面不变——moonx 跑主件四命令,
+  seam 入口=moon run seamgate(envgen_cmd 独立 executable 先例);
+  ④门分家——根 driver/gate.sh 快门不动,SEAM-GATE 住 seamgate/driver/。
+- **RLCR 方言纪律**:循环控制=rtgen 方言机(效应即消息 Outbox/
+  DeadlineBoard 结算槽在表侧/PendingBoard 无在途即弃——迟回旧响应
+  不得结算本轮/Ensemble 到场序=派发序);六态=propose→gate→review→
+  human→accept/abandon;链序=提案→门(免费先筛)→独立审查→人类终审。
+- **机器永不自批**:human gate 是效应目标,approve/reject 只能人侧
+  回注(R-1/停手判据的机制化)。
+- **回放输入全量落盘律**:AI 原文回话/审查文本/注入时间戳全进
+  Trace——只录判词不录输入=复算断粮。
+- **特化族先行**:数据-only 方言消费者实锤前不解释族(rtgen 消费形
+  两族判据)。
+
+## 5. 叶子纪律与依赖面
+
+- **planlib/auditlib 纯件零外部 import**(测试主战场);跨包交数据走
+  pub 方法面(ExpectNets::pairs 形)。
+- **runner 唯一机制上游=thy1016/rtgen**(黄金不 fork——机制手写一次
+  被引用不被发射);rtsim 回放砧台消费候拍。
+- **pub struct 字段跨包不可见**——跨包读字段须 pub(all)(AuditReport/
+  NetDiff 案),不改结构走 pub 方法交数据。
+- **Map 迭代序不稳定**——输出序敏感面用首见序数组留列
+  (uniq_names 形),REGEN 判词不吃 Map 序。
+
+## 6. 工作流纪律
+
+- **commit 家法**:【范围】行+判词行锚;**commit≠push**——R-1:
+  本仓 push 由参赛令激活;PAT 脱敏三验=输出零 token/.git/config
+  无残留/远端 ref 对账。
+- **每役毕**:todo 回灌+坑账回灌 AGENTS.md(新坑随收随灌)。
+- **在途件不代改**:git status 未跟踪/mtime 落会话窗口内/内容半截
+  ——不代改不提交,只报告现象指认坐标。
+- **fab.bak=用户演进参考件**(参赛两赛道方向清单),*.bak gitignore,
+  本地卷不入仓。
+
+## 7. 茗篇收录纪律(对齐 moonanthos §6b,2026-12-25 用户拍)
+
+- **口头卷/役默认零落盘**——评审/小憩/盘点=纯对话输出文字;
+  只有用户明示(「回灌茗篇」「落茗篇」或同义令词)才升茗篇
+  (xiaozu-hpm/.mingspace/ming_edacli.md,本地卷)。
+- 评审役产出的口头态也零落盘,回灌令才入——两律合读:
+  评审产出**默认口头**,落盘=明示触发。
+- 本仓宪法=本文件(const.md)+坑账(AGENTS.md);茗篇=跨役方法论卷,
+  非本仓资产。
+
+## 8. 发版面(候令孵化,2026-12-24 用户拍)
+
+- **moonx 发版不着急再孵化**——moon publish --dry-run 需 registry
+  登录;moon package --list 预检 36 件干净+repository 字段已补;
+  真发候用户明令。
+- **升版走抽卡**——moon.mod bump+发版链不自主升版;改动版本语义
+  走 git commit(判词链转移)。
