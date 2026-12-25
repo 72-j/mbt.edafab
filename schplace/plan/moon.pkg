@@ -1,0 +1,4 @@
+// plan: 摆位计划器纯件（规则表→目标坐标表）——零外部依赖（叶子纪律；
+// 不 import 主树/moonspace/rtgen——四护栏①）。
+import {
+}

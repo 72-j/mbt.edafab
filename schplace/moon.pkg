@@ -2,7 +2,9 @@
 // 本包树不 import 主树（main/command/planlib/auditlib），主树不 import
 // 本包；外部依赖面仅 core/env（typed 产物自含词面零 import）。
 import {
-  "moonbitlang/core/env"
+  "moonbitlang/core/env",
+  "moonbitlang/x/fs",
+  "thy1016/edafab/schplace/plan",
 }
 
 pkgtype(kind: "executable")

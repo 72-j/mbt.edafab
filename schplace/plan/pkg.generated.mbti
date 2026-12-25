@@ -1,0 +1,45 @@
+// Generated file, DON'T EDIT IT
+package "thy1016/edafab/schplace/plan"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn emit_plan_json(PlanReport) -> String
+
+pub fn parse_state(String) -> Result[Array[PartPos], String]
+
+pub fn plan(Array[PartPos]) -> Result[PlanReport, String]
+
+// Errors
+
+// Types and methods
+#derive(@debug.Debug)
+pub(all) struct PartPos {
+  designator : String
+  page : String
+  x : Int32
+  y : Int32
+}
+
+pub(all) struct PlanMove {
+  designator : String
+  from_page : String
+  from_x : Int32
+  from_y : Int32
+  to_page : String
+  to_x : Int32
+  to_y : Int32
+}
+
+pub(all) struct PlanReport {
+  moves : Array[PlanMove]
+  batches : Array[Array[String]]
+  conflicts : Int32
+  parts_total : Int32
+}
+
+// Type aliases
+
+// Traits
