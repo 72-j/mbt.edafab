@@ -4,10 +4,14 @@
 ///|
 pub fn emit_plan_json(report : PlanReport) -> String {
   let buf : Array[String] = []
-  buf.push("{\"rev\":\"A\",\"parts\":\{report.parts_total},\"batches\":\{report.batches.length()},\"conflicts\":\{report.conflicts},\"moves\":[")
+  buf.push(
+    "{\"rev\":\"A\",\"parts\":\{report.parts_total},\"batches\":\{report.batches.length()},\"conflicts\":\{report.conflicts},\"moves\":[",
+  )
   let mv_strs : Array[String] = []
   for m in report.moves {
-    mv_strs.push("{\"d\":\"\{m.designator}\",\"from\":\"\{m.from_page},\{m.from_x},\{m.from_y}\",\"to\":\"\{m.to_page},\{m.to_x},\{m.to_y}\"}")
+    mv_strs.push(
+      "{\"d\":\"\{m.designator}\",\"from\":\"\{m.from_page},\{m.from_x},\{m.from_y}\",\"to\":\"\{m.to_page},\{m.to_x},\{m.to_y}\"}",
+    )
   }
   buf.push(mv_strs.join(","))
   buf.push("],\"batches\":[")

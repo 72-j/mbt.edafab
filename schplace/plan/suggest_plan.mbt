@@ -12,6 +12,9 @@ pub(all) struct SuggestPlace {
   page : String
   basis : String
   resolved : Bool
+  // 件网成员表(2026-12-25 p-v3: rules JSON 可选键, 旧报告缺键=空表
+  // ——契约兼容演化, zone 投票真源)
+  nets : Array[String]
 }
 
 ///|
@@ -83,6 +86,40 @@ fn bool_field(line : String, key : String) -> Bool? {
 }
 
 ///|
+/// 行内字符串数组字段提取: "key": ["a", "b"] 形(值域词表 ASCII——
+/// nets/zone 名; 缺键=None, 消费面定缺省)。
+fn str_array_field(line : String, key : String) -> Array[String]? {
+  let needle = "\"" + key + "\": ["
+  match find_sub(line, needle, 0) {
+    Some(start) => {
+      let out : Array[String] = []
+      let n = line.length()
+      let mut i = start + needle.length()
+      while i < n {
+        let c = line[i].to_int()
+        if c == 93 {
+          // ']' 收数组
+          return Some(out)
+        } else if c == 34 {
+          // '"' 词元起
+          let vstart = i + 1
+          let mut j = vstart
+          while j < n && line[j].to_int() != 34 {
+            j = j + 1
+          }
+          out.push(line[vstart:j].to_owned())
+          i = j + 1
+        } else {
+          i = i + 1
+        }
+      }
+      Some(out)
+    }
+    None => None
+  }
+}
+
+///|
 /// 布点报告解析: placement[] 每件一行形(rules emit_plan 行结构)。
 /// 红形=行字段缺(designator/page)。
 pub fn parse_suggest(text : String) -> Result[Array[SuggestPlace], String] {
@@ -108,7 +145,11 @@ pub fn parse_suggest(text : String) -> Result[Array[SuggestPlace], String] {
       Some(v) => v
       None => return Err("布点行 resolved 缺: \{line}")
     }
-    out.push({ designator: d, page: pg, basis, resolved, })
+    let nets = match str_array_field(line, "nets") {
+      Some(a) => a
+      None => []
+    }
+    out.push({ designator: d, page: pg, basis, resolved, nets, })
   }
   Ok(out)
 }

@@ -156,6 +156,7 @@ test "plan_v2_red: 缺席/未解红必咬(conflicts 计=verdict FAIL)" {
         page: s.page,
         basis: s.basis,
         resolved: false,
+        nets: s.nets,
       })
     } else {
       sp_bad.push(s)

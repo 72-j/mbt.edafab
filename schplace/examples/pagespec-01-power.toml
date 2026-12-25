@@ -1,0 +1,52 @@
+# pagespec-01-power.toml —— 01-power 页内布局规格(拍板 2026-12-25):
+# 方案甲四层确定性+三区(左=输入为主/中=芯片区大锚件区/右=输出为主)
+# +美学层不做。坐标 10mil 单位; zone 框/说明栏矩形=目读可调面。
+# 兼容演化: 新键可选, 未知键忽略; 红形=必需键缺/型不符。
+
+[meta]
+page = "01-power"
+
+[frame]
+w = 1160
+h = 820
+margin = 40
+title = [860, 40, 1160, 180] # 说明栏矩形(避让红判据, 目读可调)
+
+[grid]
+dx = 110
+dy = 60
+
+[attrs] # 属性归一偏移(C8, page-polish 经验): 值标签上/位号下
+value = [0, 30]
+designator = [0, -30]
+
+[size.default] # bbox 类默认(10mil 单位保守形; 真源=sizes-A.toml 冻结)
+C = [60, 30]
+R = [60, 30]
+FB = [60, 30]
+U = [300, 200]
+J = [120, 160]
+LED = [60, 30]
+SW = [80, 60]
+Y = [120, 80]
+
+[anchor]
+zone = "center"
+prefix = "U"
+
+# zone 锚网表(投票真源; 轨网 GND/3V3 不入表=不投票——r5 机器同源):
+# 输入巷=DCDC 输入系+模拟地; 中区=芯片锚件+基准; 输出巷=5V/3V3A 系。
+[zone.input]
+box = [40, 180, 400, 780]
+nets = ["DCDC_IN", "DCDC_GND", "DCDC_LP", "GNDA"]
+
+[zone.center]
+box = [400, 180, 760, 780]
+nets = ["VREFH", "VREFL"]
+
+[zone.output]
+box = [760, 180, 1120, 780]
+nets = ["5V", "3V3A"]
+
+# 例外表(件→zone, 拍板面最优先; 二义红解歧落笔处)——试点先空,
+# 实跑二义红逐件拍板后回填。

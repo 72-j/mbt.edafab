@@ -6,15 +6,72 @@ import {
 }
 
 // Values
+pub fn emit_page_anchor(PagePlan) -> String
+
+pub fn emit_page_plan_json(PagePlan, PageSpec) -> String
+
 pub fn emit_plan_json(PlanReport) -> String
+
+pub fn parse_pagespec(String) -> Result[PageSpec, String]
+
+pub fn parse_sizes(String) -> Result[Array[SizeRow], String]
 
 pub fn parse_state(String) -> Result[Array[PartPos], String]
 
+pub fn parse_suggest(String) -> Result[Array[SuggestPlace], String]
+
 pub fn plan(Array[PartPos]) -> Result[PlanReport, String]
+
+pub fn plan_page(Array[PartPos], Array[SuggestPlace], PageSpec, Array[SizeRow]) -> Result[PagePlan, String]
+
+pub fn plan_with_suggest(Array[PartPos], Array[SuggestPlace]) -> Result[PlanReport, String]
 
 // Errors
 
 // Types and methods
+pub(all) struct PageMove {
+  designator : String
+  zone : String
+  from_page : String
+  from_x : Int32
+  from_y : Int32
+  to_x : Int32
+  to_y : Int32
+}
+
+pub(all) struct PagePlan {
+  page : String
+  parts_total : Int32
+  anchor : String
+  anchor_x : Int32
+  anchor_y : Int32
+  anchor_cx : Int32
+  anchor_cy : Int32
+  moves : Array[PageMove]
+  zone_parts : Array[(String, Array[String])]
+  batches : Array[Array[String]]
+  conflicts : Int32
+}
+
+pub(all) struct PageSpec {
+  page : String
+  frame_w : Int32
+  frame_h : Int32
+  margin : Int32
+  title : Rect
+  zones : Array[ZoneSpec]
+  anchor_zone : String
+  anchor_prefix : String
+  grid_dx : Int32
+  grid_dy : Int32
+  attrs_value_dx : Int32
+  attrs_value_dy : Int32
+  attrs_des_dx : Int32
+  attrs_des_dy : Int32
+  size_defaults : Array[(String, Int32, Int32)]
+  exceptions : Map[String, String]
+}
+
 #derive(@debug.Debug)
 pub(all) struct PartPos {
   designator : String
@@ -38,6 +95,33 @@ pub(all) struct PlanReport {
   batches : Array[Array[String]]
   conflicts : Int32
   parts_total : Int32
+}
+
+pub(all) struct Rect {
+  x0 : Int32
+  y0 : Int32
+  x1 : Int32
+  y1 : Int32
+}
+
+pub(all) struct SizeRow {
+  designator : String
+  w : Int32
+  h : Int32
+}
+
+pub(all) struct SuggestPlace {
+  designator : String
+  page : String
+  basis : String
+  resolved : Bool
+  nets : Array[String]
+}
+
+pub(all) struct ZoneSpec {
+  name : String
+  box : Rect
+  nets : Array[String]
 }
 
 // Type aliases

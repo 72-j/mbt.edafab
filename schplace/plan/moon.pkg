@@ -1,7 +1,9 @@
-// plan: 摆位计划器纯件（规则表→目标坐标表）——零外部依赖（叶子纪律；
-// 不 import 主树/moonspace/rtgen——四护栏①）。罐面黑盒走 for "test"
-// 授亲 fs(读布点 handoff——文件拷贝律 artifacts)。
+// plan: 摆位计划器纯件（规则表→目标坐标表）——不 import 主树/
+// moonspace/rtgen（四护栏①）；生态依赖=toml(p-v3 pagespec+sizes
+// 装载, rules 面同款上游钉)+fs(罐面)。罐面黑盒走 for "test" 授亲
+// fs(读布点 handoff——文件拷贝律 artifacts)。
 import {
+  "moonbit-community/toml",
 }
 
 import {

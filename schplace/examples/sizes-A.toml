@@ -1,0 +1,8 @@
+# sizes-A.toml —— 件 bbox 冻结表(拍板 2026-12-25: 冻结形=TOML)。
+# 真源=EDA probe(getGeometry)一次性导出, 候弹; 缺席件走 pagespec
+# [size.default] 类默认(保守形)。单位 10mil。
+# 行形:
+#   [[part]]
+#   designator = "U2"
+#   w = 300
+#   h = 200

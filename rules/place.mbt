@@ -14,6 +14,9 @@ pub(all) struct Placement {
   basis : String // exception / vote / value / unresolved
   reason : String // 证据面(投票明细/值/例外)
   resolved : Bool // false=二义红(待拍板)
+  // 件网成员表(2026-12-25 p-v3 扩形: schplace place-page zone 投票
+  // 真源——文件拷贝律, 零 import 边; JSON 契约可选键, 旧消费面兼容)
+  nets : Array[String]
 }
 
 ///|
@@ -66,6 +69,10 @@ fn place_one(
         basis: "exception",
         reason: "exception table",
         resolved: true,
+        nets: match comp_nets.get(d) {
+          Some(a) => a
+          None => []
+        },
       }
     None => ()
   }
@@ -111,6 +118,7 @@ fn place_one(
       basis: "vote",
       reason: "votes " + vote_detail(vote_order, tally),
       resolved: true,
+      nets,
     }
   }
   match (b.value_threshold, parts.values.get(d)) {
@@ -129,6 +137,7 @@ fn place_one(
             basis: "value",
             reason: "value \{v} \{rel} threshold (\{thr.to_string()})",
             resolved: true,
+            nets,
           }
         }
         None => ()
@@ -141,6 +150,7 @@ fn place_one(
     basis: "unresolved",
     reason: "nets=\{nets.join(",")} unanchored (no exception/vote/value)",
     resolved: false,
+    nets,
   }
 }
 

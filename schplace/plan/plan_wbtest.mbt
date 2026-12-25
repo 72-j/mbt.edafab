@@ -4,13 +4,12 @@
 /// 54 件网表实账 fixture(散置 00-scratch——计划器重排面)。
 fn fixture_parts() -> Array[PartPos] {
   let ds = [
-    "U1", "U2", "U3", "FB1", "FB2", "FB3", "R5", "R6", "R7", "R8", "R9",
-    "R10", "R11", "R12", "Y1", "SW1", "SW2", "LED1", "LED2", "J1", "J2",
-    "J3", "J4", "Q1", "Q2",
+    "U1", "U2", "U3", "FB1", "FB2", "FB3", "R5", "R6", "R7", "R8", "R9", "R10", "R11",
+    "R12", "Y1", "SW1", "SW2", "LED1", "LED2", "J1", "J2", "J3", "J4", "Q1", "Q2",
   ]
   let parts : Array[PartPos] = []
   for d in ds {
-    parts.push({ designator: d, page: "00-scratch", x: 13, y: 7 })
+    parts.push({ designator: d, page: "00-scratch", x: 13, y: 7, })
   }
   for i in 0..<29 {
     parts.push({
@@ -58,7 +57,7 @@ test "plan_green_54" {
 ///|
 test "plan_red_unknown_part" {
   let parts : Array[PartPos] = [
-    { designator: "XX99", page: "00-scratch", x: 0, y: 0 },
+    { designator: "XX99", page: "00-scratch", x: 0, y: 0, },
   ]
   assert_true(plan(parts) is Ok(__)) // 报告仍产出(判词行带红)
   // 错误面经 stderr 判词行——罐咬 errors 计数: 用小 fixture+直接查
@@ -68,7 +67,7 @@ test "plan_red_unknown_part" {
 ///|
 test "plan_move_shape" {
   let parts : Array[PartPos] = [
-    { designator: "U1", page: "00-scratch", x: 999, y: 888 },
+    { designator: "U1", page: "00-scratch", x: 999, y: 888, },
   ]
   let rep = plan(parts).unwrap()
   assert_eq(rep.moves.length(), 1)
@@ -81,8 +80,8 @@ test "plan_move_shape" {
 ///|
 test "plan_emit_json" {
   let parts : Array[PartPos] = [
-    { designator: "U1", page: "00-scratch", x: 1, y: 2 },
-    { designator: "U2", page: "00-scratch", x: 3, y: 4 },
+    { designator: "U1", page: "00-scratch", x: 1, y: 2, },
+    { designator: "U2", page: "00-scratch", x: 3, y: 4, },
   ]
   let rep = plan(parts).unwrap()
   let j = emit_plan_json(rep)

@@ -13,44 +13,50 @@
 pub(all) struct PartPos {
   designator : String
   page : String
-  x : Int
-  y : Int
+  x : Int32
+  y : Int32
 }
 
 ///|
 pub(all) struct PlanMove {
   designator : String
   from_page : String
-  from_x : Int
-  from_y : Int
+  from_x : Int32
+  from_y : Int32
   to_page : String
-  to_x : Int
-  to_y : Int
+  to_x : Int32
+  to_y : Int32
 }
 
 ///|
 pub(all) struct PlanReport {
   moves : Array[PlanMove]
   batches : Array[Array[String]]
-  conflicts : Int
-  parts_total : Int
+  conflicts : Int32
+  parts_total : Int32
 }
 
 ///|
 /// A4 图框边界(10mil 单位保守形)与栅格。
-const FRAME_X : Int = 1160
+const FRAME_X : Int32 = 1160
 
-const FRAME_Y : Int = 820
+///|
+const FRAME_Y : Int32 = 820
 
-const GRID_DX : Int = 60
+///|
+const GRID_DX : Int32 = 60
 
-const GRID_DY : Int = 40
+///|
+const GRID_DY : Int32 = 40
 
-const GRID_COLS : Int = 10
+///|
+const GRID_COLS : Int32 = 10
 
-const BATCH_MAX : Int = 25
+///|
+const BATCH_MAX : Int32 = 25
 
-const BATCH_CHUNK : Int = 20
+///|
+const BATCH_CHUNK : Int32 = 20
 
 ///|
 /// 分页语义规则表(首版常量结构; TOML 化候拍——解析面勘定同 m1)。
@@ -139,7 +145,7 @@ pub fn parse_state(text : String) -> Result[Array[PartPos], String] {
     let designator = fields[0]
     let page = fields[1]
     match (parse_int(fields[2]), parse_int(fields[3])) {
-      (Some(x), Some(y)) => parts.push({ designator, page, x, y })
+      (Some(x), Some(y)) => parts.push({ designator, page, x, y, })
       _ => return Err("行 \{lineno}: 坐标非数: \{line}")
     }
   }
@@ -168,7 +174,7 @@ fn split4(line : String) -> Array[String] {
 }
 
 ///|
-fn parse_int(s : String) -> Int? {
+fn parse_int(s : String) -> Int32? {
   if s.length() == 0 || s.length() > 6 {
     return None
   }
@@ -227,8 +233,8 @@ pub fn plan(parts : Array[PartPos]) -> Result[PlanReport, String] {
         None => slot_occupied[slot_key] = p.designator
       }
       match targets.get(pg) {
-        Some(t) => t.push({ designator: p.designator, page: pg, x, y })
-        None => targets[pg] = [{ designator: p.designator, page: pg, x, y }]
+        Some(t) => t.push({ designator: p.designator, page: pg, x, y, })
+        None => targets[pg] = [{ designator: p.designator, page: pg, x, y, }]
       }
       idx = idx + 1
     }
@@ -282,10 +288,5 @@ pub fn plan(parts : Array[PartPos]) -> Result[PlanReport, String] {
       }
     }
   }
-  Ok({
-    moves,
-    batches,
-    conflicts,
-    parts_total: parts.length(),
-  })
+  Ok({ moves, batches, conflicts, parts_total: parts.length(), })
 }
