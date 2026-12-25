@@ -48,3 +48,19 @@ MoonBit 工程：EDA 计划编译器与审计器（plan/audit/netdiff/scaffold �
     `match r { Err(msg) => ..., Ok(_) => ... }`；黑盒罐依赖走
     moon.pkg `for "test"` 块+包名限定（test_unqualified_package
     警告=漏限定）。
+15. **`member` 也是保留字**——形参/变量避用（[0035] reserved_keyword，
+    sem 役 component_of_member 案，改 `pin`）；保留字族再扩员：
+    is/impl/derive/priv/method/type/local/module/guard + member。
+16. **String::compare 长度优先非纯字典序**——`compare("ab","b")=1`、
+    `compare("U1-6","U1-13")=-1`（cwdprobe 六探，2026-12-25）：等长
+    才逐位比。Array::sort() 随之——输出序敏感面（判词/REGEN）不吃
+    工具链比较器，自持 lex_cmp（码位逐位+短串先尽）定形（sem 出口）。
+17. **moon test CWD=module root**——@fs 相对径按模块根解析非包目录
+    （/tmp/cwdprobe 实勘 root-read=ROOTFILE 决证）；罐读 examples/
+    直写 `"examples/…"` 形。
+18. **registry 包布局两形，import 照抄已证形勿推演**——moonttl/
+    moonowl 系缓存树带 src/（thy1016/moonttl/src/gen_trig）而
+    import 写 `"thy1016/moonttl/gen_trig"`（probe 全绿实证）；
+    moonrdfs 系又是平铺（store/core 顶层）。struct 字面量跟 probe
+    形一律 `@Type::` 限定（`@core.Bgp::{ patterns: … }`——单字段
+    [0022] 歧义预防）。

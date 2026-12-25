@@ -1,0 +1,15 @@
+// sem: 语义数据面(r3 正卷化)——auditlib 网块 → RDF 三元组图 →
+// moonrdfs MemoryDataset + BGP 查询帮手(rules 规则面数据源)。
+// 主面零 IO(发射刀纯字符串); 叶子例外定谳候拍(const §5): 本包
+// 生态上游钉 moonrdfs@0.0.5(+仓内上游 auditlib 单一解析真源),
+// 罐面 moonttl@0.5.0 供 Turtle 回环验。
+import {
+  "thy1016/edafab/auditlib",
+  "thy1016/moonrdfs/store",
+  "thy1016/moonrdfs/core",
+}
+
+import {
+  "thy1016/moonttl/gen_trig",
+  "moonbitlang/x/fs",
+} for "test"
