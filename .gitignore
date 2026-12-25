@@ -6,4 +6,7 @@ moon.work
 ctx.md
 todo.md
 .mingspace/
+.workspace/
+.playground/
+
 *.bak
