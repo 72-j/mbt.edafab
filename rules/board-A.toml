@@ -16,3 +16,29 @@ severity = "violation"
 [rule.single_member]
 allow = ["WAKEUP", "DCDC_LP", "VREFL", "VREFH", "DCDC_GND", "DCDC_IN", "VDD_OTPCAP", "VDD_PMCCAP"]
 severity = "info"
+
+# ---- r5 放置建议面(2026-12-25; 真值面=用户拍, 候拍) ----
+# 页锚网表: 网名→页(锚表分簇); 未列网不投票(引出总线不拉票)。
+[anchor]
+"01-power" = ["5V", "3V3A", "DCDC_IN", "DCDC_GND", "DCDC_LP", "GNDA", "VREFH", "VREFL"]
+"02-mcu" = ["VDD_SOC", "XTALI", "XTALO", "RESET", "WAKEUP", "VDD_OTPCAP", "VDD_PMCCAP"]
+"03-ifaces" = ["DTR", "RTS", "CH340_V3", "USB_DM", "USB_DP", "Q1_B", "Q2_B"]
+
+# 全局轨: 不投票(接一切, 投票即全票糊)
+[anchor.rails]
+nets = ["GND", "3V3"]
+
+# 网名前缀→页(自前缀宿主票: J1 件的 J1-* 网投 headers; 他件不吃)
+[anchor.prefix]
+"J1-" = "04-headers"
+"J2-" = "04-headers"
+
+# 值信号: 电容法拉阈值——bulk>=1uF→power 锚页, <→mcu 锚页
+# (解歧 C1-C24 候拍面: 22uF bulk→power / 100nF 退耦→mcu)
+[rule.value_signal]
+threshold_farad = 0.000001
+power_page = "01-power"
+mcu_page = "02-mcu"
+
+# 例外表(用户显式拍板=最优先; 当前空)
+[exception]

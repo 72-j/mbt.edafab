@@ -13,6 +13,7 @@ pub(all) struct RulesReport {
   hits : Array[RuleHit]
   bgp_reconnect : Int32
   bgp_singles : Array[String]
+  placements : Array[Placement]
   conforms : Bool
 }
 
@@ -77,6 +78,19 @@ pub fn build_report(
   for h in board_hits(blocks, board) {
     hits.push(h)
   }
+  // 放置建议面(r5): 值信号+锚网分簇+例外表; 二义红入 hits
+  let parts = parts_of(text)
+  let placements = place_suggestions(blocks, parts, board)
+  for pl in placements {
+    if !pl.resolved {
+      hits.push({
+        rule: "board:placement_ambiguous",
+        severity: "violation",
+        focus: pl.designator,
+        message: "ambiguous placement: \{pl.designator} (\{pl.reason})",
+      })
+    }
+  }
   // 对照面: BGP 两读数(sem 数据面)
   let ds = @sem.build_dataset(blocks)
   let reconnect = @sem.reconnect_pairs(ds)
@@ -111,6 +125,7 @@ pub fn build_report(
     hits,
     bgp_reconnect: reconnect.length(),
     bgp_singles: singles,
+    placements,
     conforms: viol == 0,
   }
 }
@@ -159,6 +174,23 @@ pub fn emit_rules_json(r : RulesReport) -> String {
     singles_parts.join(", ") +
     "] },",
   )
+  let pl_parts : Array[String] = []
+  for p in r.placements {
+    pl_parts.push(
+      "    { \"designator\": \"" +
+      json_escape(p.designator) +
+      "\", \"page\": \"" +
+      json_escape(p.page) +
+      "\", \"basis\": \"" +
+      p.basis +
+      "\", \"resolved\": " +
+      (if p.resolved { "true" } else { "false" }) +
+      ", \"reason\": \"" +
+      json_escape(p.reason) +
+      "\" }",
+    )
+  }
+  buf.push("  \"placement\": [\n" + pl_parts.join(",\n") + "\n  ],")
   buf.push("  \"conforms\": " + (if r.conforms { "true" } else { "false" }))
   buf.push("}")
   buf.join("\n")
@@ -184,8 +216,14 @@ pub fn emit_anchor(r : RulesReport) -> String {
       info = info + 1
     }
   }
+  let mut unres = 0
+  for p in r.placements {
+    if !p.resolved {
+      unres = unres + 1
+    }
+  }
   let verdict = if viol == 0 { "PASS" } else { "FAIL" }
-  "RULES-REPORT: \{verdict} pack_hits=\{pack_hits} board_hits=\{board_hits} violations=\{viol} info=\{info} bgp_reconnect=\{r.bgp_reconnect}"
+  "RULES-REPORT: \{verdict} pack_hits=\{pack_hits} board_hits=\{board_hits} violations=\{viol} info=\{info} bgp_reconnect=\{r.bgp_reconnect} place_unresolved=\{unres}"
 }
 
 ///|

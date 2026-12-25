@@ -77,3 +77,9 @@ MoonBit 工程：EDA 计划编译器与审计器（plan/audit/netdiff/scaffold �
     （`IOError(String)`）可 match 拆。
 22. **TOML root 恒为表**——moonbit-community/toml parse 出根必是
     table，「root 非表」分支不可达；装载红脸用坏语法（parse 红）。
+23. **TOML 裸键数字开头咬**——toml@0.5.0 拒 `01-power = …`（parse
+    红 "Expected '='"——裸键数字起头不吞）；正形=键加引号
+    `"01-power" = …`。
+24. **浮点小数组装 off-by-one**——手拼 double 的 frac 权重起点是
+    0.1 非 1.0（"0.1uF" 曾算成 1.0uF，罐咬实钉）；int/frac 单循环
+    组装正形：遇 `.` 置 div=0.1，每 digit `acc+=d*div; div*=0.1`。

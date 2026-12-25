@@ -2,7 +2,7 @@
 // TOML 面=moonbit-community/toml@0.5.0(moonrdfs store 同款上游钉)。
 
 ///|
-/// 板级规则面(装载产物)。
+/// 板级规则面(装载产物)。r5 放置面新键可选(契约律: 旧件缺节=默认空)。
 pub(all) struct BoardRules {
   board : String
   revision : String
@@ -10,6 +10,13 @@ pub(all) struct BoardRules {
   required_severity : String
   singles_allow : Array[String]
   singles_severity : String
+  anchor_pages : Map[String, String] // 网名→页(锚表分簇真值)
+  rail_nets : Array[String] // 全局轨(不投票)
+  prefix_rules : Array[(String, String)] // 网名前缀→页(自前缀宿主票)
+  value_threshold : Double? // 法拉阈值(None=无值信号)
+  value_power_page : String
+  value_mcu_page : String
+  exceptions : Map[String, String] // designator→页(最优先)
 }
 
 ///|
@@ -87,6 +94,105 @@ fn need_strings(
 }
 
 ///|
+/// r5 放置面装载: [anchor](页网表+rails+prefix)+[rule.value_signal]+
+/// [exception]——全部可选(缺=空/None, 契约律)。返回七元组
+/// (anchor_pages, rail_nets, prefix_rules, value_threshold,
+/// power_page, mcu_page, exceptions)。
+fn load_place_sections(
+  t : Map[String, @toml.TomlValue],
+) -> (
+  Map[String, String],
+  Array[String],
+  Array[(String, String)],
+  Double?,
+  String,
+  String,
+  Map[String, String],
+) {
+  let anchor_pages : Map[String, String] = Map([])
+  let rail_nets : Array[String] = []
+  let prefix_rules : Array[(String, String)] = []
+  let mut value_threshold : Double? = None
+  let mut power_page = ""
+  let mut mcu_page = ""
+  let exceptions : Map[String, String] = Map([])
+  match t.get("anchor") {
+    Some(TomlTable(a)) =>
+      for key in a.keys() {
+        match a.get(key) {
+          Some(TomlArray(arr)) =>
+            for v in arr {
+              match v {
+                TomlString(n) => anchor_pages[n] = key
+                _ => ()
+              }
+            }
+          Some(TomlTable(sub)) =>
+            if key == "rails" {
+              match sub.get("nets") {
+                Some(TomlArray(arr)) =>
+                  for v in arr {
+                    match v {
+                      TomlString(s) => rail_nets.push(s)
+                      _ => ()
+                    }
+                  }
+                _ => ()
+              }
+            } else if key == "prefix" {
+              for pk in sub.keys() {
+                match sub.get(pk) {
+                  Some(TomlString(pg)) => prefix_rules.push((pk, pg))
+                  _ => ()
+                }
+              }
+            } else {
+              // 未知子表键忽略(契约律)
+            }
+          _ => ()
+        }
+      }
+    _ => ()
+  }
+  match t.get("rule") {
+    Some(TomlTable(r)) =>
+      match r.get("value_signal") {
+        Some(TomlTable(vs)) => {
+          match vs.get("threshold_farad") {
+            Some(TomlFloat(f)) => value_threshold = Some(f)
+            Some(TomlInteger(i)) => value_threshold = Some(i.to_double())
+            _ => ()
+          }
+          match vs.get("power_page") {
+            Some(TomlString(s)) => power_page = s
+            _ => ()
+          }
+          match vs.get("mcu_page") {
+            Some(TomlString(s)) => mcu_page = s
+            _ => ()
+          }
+        }
+        _ => ()
+      }
+    _ => ()
+  }
+  match t.get("exception") {
+    Some(TomlTable(x)) =>
+      for k in x.keys() {
+        match x.get(k) {
+          Some(TomlString(pg)) => exceptions[k] = pg
+          _ => ()
+        }
+      }
+    _ => ()
+  }
+  (
+    anchor_pages, rail_nets, prefix_rules, value_threshold, power_page, mcu_page,
+    exceptions,
+  )
+}
+
+///|
 /// 板级 TOML 文本装载(型不符红=Err 显形带键名)。
 pub fn load_board_text(text : String) -> Result[BoardRules, String] {
   let root = @toml.parse(text) catch {
@@ -136,6 +242,15 @@ pub fn load_board_text(text : String) -> Result[BoardRules, String] {
     Ok(s) => s
     Err(e) => return Err("rule.single_member.\{e}")
   }
+  let (
+    anchor_pages,
+    rail_nets,
+    prefix_rules,
+    value_threshold,
+    power_page,
+    mcu_page,
+    exceptions,
+  ) = load_place_sections(t)
   Ok({
     board,
     revision,
@@ -143,6 +258,13 @@ pub fn load_board_text(text : String) -> Result[BoardRules, String] {
     required_severity: req_sev,
     singles_allow: allow,
     singles_severity: sm_sev,
+    anchor_pages,
+    rail_nets,
+    prefix_rules,
+    value_threshold,
+    value_power_page: power_page,
+    value_mcu_page: mcu_page,
+    exceptions,
   })
 }
 

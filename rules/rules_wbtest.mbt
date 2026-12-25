@@ -112,6 +112,7 @@ test "emit_anchor+emit_rules_json: 形面(PASS/FAIL 两态+JSON 键)" {
     hits: hits1,
     bgp_reconnect: 0,
     bgp_singles: ["W"],
+    placements: [],
     conforms: true,
   }
   assert_true(emit_anchor(rep1).has_prefix("RULES-REPORT: PASS"))
@@ -150,6 +151,17 @@ test "board 文件装载: fixture 真值钉" {
       assert_eq(b.revision, "A")
       assert_eq(b.required_nets.length(), 5)
       assert_eq(b.singles_allow.length(), 8)
+      // r5 放置面(fixture 真值钉)
+      assert_eq(b.rail_nets.length(), 2)
+      assert_eq(b.prefix_rules.length(), 2)
+      match b.value_threshold {
+        Some(f) => assert_true(f == 0.000001)
+        None => fail("value_threshold 缺席")
+      }
+      match b.anchor_pages.get("XTALI") {
+        Some(pg) => assert_eq(pg, "02-mcu")
+        None => fail("XTALI 锚缺席")
+      }
     }
     Err(msg) => fail(msg)
   }
@@ -160,7 +172,10 @@ test "golden 全链: 三面零违例+对照面读数钉(52/60/238/0)" {
   let r = build_report(
     "examples/netlist-A.protel2", "rules/board-A.toml", "rules/packs",
   )
-  assert_true(r.conforms)
+  // 二义红 5 件(LED1/LED2 零网挂账+R9/SW2 跳线钮+J4 网名非自前缀)
+  // =设计拍板面物化——advisory FAIL 如实显形(exit 0 分账)
+  assert_true(!r.conforms)
+  assert_eq(r.placements.length(), 54)
   assert_eq(r.comps, 52)
   assert_eq(r.nets, 60)
   assert_eq(r.pins, 238)
@@ -183,12 +198,41 @@ test "golden 全链: 三面零违例+对照面读数钉(52/60/238/0)" {
     }
   }
   assert_eq(pack_hits, 0)
-  assert_eq(viol, 0)
+  assert_eq(viol, 5)
   // 政策面: allow 八件(auditlib 白名单同源)吞单成员 → info=0;
   // 证据面: bgp_singles=2 在案——两账分立
   assert_eq(info, 0)
-  assert_true(emit_anchor(r).has_prefix("RULES-REPORT: PASS"))
-  assert_true(emit_anchor(r).contains("board_hits=0"))
+  // 布点钉(r5 实弹): U1 票胜 mcu 签名网 7>6(排针不拉票病灶规避)/
+  // J1 自前缀票 18/C9 值信号 mcu/C2 值信号 power
+  assert_eq(pl_of(r.placements, "U1").page, "02-mcu")
+  assert_eq(pl_of(r.placements, "U1").basis, "vote")
+  assert_eq(pl_of(r.placements, "J1").page, "04-headers")
+  assert_eq(pl_of(r.placements, "J1").basis, "vote")
+  assert_eq(pl_of(r.placements, "C9").page, "02-mcu")
+  assert_eq(pl_of(r.placements, "C9").basis, "value")
+  assert_eq(pl_of(r.placements, "C2").page, "01-power")
+  assert_eq(pl_of(r.placements, "C2").basis, "value")
+  match pl_of(r.placements, "LED1") {
+    p => {
+      assert_true(!p.resolved)
+      assert_eq(p.page, "")
+    }
+  }
+  let a = emit_anchor(r)
+  assert_true(a.has_prefix("RULES-REPORT: FAIL"))
+  assert_true(a.contains("board_hits=5"))
+  assert_true(a.contains("place_unresolved=5"))
+}
+
+///|
+/// 布点查找器(罐面 helper)。
+fn pl_of(placements : Array[Placement], d : String) -> Placement raise {
+  for p in placements {
+    if p.designator == d {
+      return p
+    }
+  }
+  fail("placement 缺席: \{d}")
 }
 
 ///|
@@ -250,4 +294,99 @@ test "红脸: required_nets 缺席必咬(board 直算面)" {
     }
   }
   assert_eq(req, 1)
+}
+
+///|
+test "farad_of: 电容值面(阈值比较域)" {
+  match farad_of("1uF") {
+    Some(f) => assert_true(f == 0.000001)
+    None => fail("1uF 未解")
+  }
+  match farad_of("22uF") {
+    Some(f) => assert_true(f > 0.000001)
+    None => fail("22uF 未解")
+  }
+  match farad_of("100nF") {
+    Some(f) => assert_true(f < 0.000001)
+    None => fail("100nF 未解")
+  }
+  match farad_of("0.1uF") {
+    Some(f) => assert_true(f < 0.000001)
+    None => fail("0.1uF 未解")
+  }
+  match farad_of("10k") {
+    Some(_) => fail("电阻形误解")
+    None => ()
+  }
+  match farad_of("Red") {
+    Some(_) => fail("非值形误解")
+    None => ()
+  }
+}
+
+///|
+test "parts_of: 器件块域+Value 键面(金样本钉)" {
+  let text = @fs.read_file_to_string("examples/netlist-A.protel2")
+  let parts = parts_of(text)
+  assert_eq(parts.designators.length(), 54)
+  match parts.values.get("C1") {
+    Some(v) => assert_eq(v, "22uF")
+    None => fail("C1 Value 缺席")
+  }
+  match parts.values.get("R6") {
+    Some(v) => assert_eq(v, "0Ω")
+    None => fail("R6 Value 缺席")
+  }
+  assert_eq(parts.values.get("U2"), None)
+}
+
+///|
+test "放置建议: 例外表最优先(覆盖值信号)+值信号解歧" {
+  let text = "[\nDESIGNATOR\nC1\nValue\n22uF\n]\n(\n3V3\nC1-1 P\n)\n(\nGND\nC1-2 P\n)\n"
+  let blocks = match @auditlib.parse_protel2(text) {
+    Ok(b) => b
+    Err(msg) => fail(msg)
+  }
+  let parts = parts_of(text)
+  let board_text = "[meta]\nboard = \"B\"\nrevision = \"A\"\n\n[rule.required_nets]\nnets = []\nseverity = \"violation\"\n\n[rule.single_member]\nallow = []\nseverity = \"info\"\n\n[anchor]\n\"01-power\" = [\"3V3A\"]\n\n[anchor.rails]\nnets = [\"GND\", \"3V3\"]\n\n[rule.value_signal]\nthreshold_farad = 0.000001\npower_page = \"01-power\"\nmcu_page = \"02-mcu\"\n"
+  let b1 = match load_board_text(board_text) {
+    Ok(b) => b
+    Err(msg) => fail(msg)
+  }
+  let p1 = place_suggestions(blocks, parts, b1)
+  assert_eq(p1.length(), 1)
+  assert_eq(p1[0].page, "01-power")
+  assert_eq(p1[0].basis, "value")
+  let b2 = match
+    load_board_text(board_text + "\n[exception]\nC1 = \"02-mcu\"\n") {
+    Ok(b) => b
+    Err(msg) => fail(msg)
+  }
+  let p2 = place_suggestions(blocks, parts, b2)
+  assert_eq(p2[0].page, "02-mcu")
+  assert_eq(p2[0].basis, "exception")
+}
+
+///|
+test "旧形兼容: r4 板件(无放置节)装载+放置面降级(无锚无值信号)" {
+  let text = "[meta]\nboard = \"B\"\nrevision = \"A\"\n\n[rule.required_nets]\nnets = []\nseverity = \"violation\"\n\n[rule.single_member]\nallow = []\nseverity = \"info\"\n"
+  match load_board_text(text) {
+    Ok(b) => {
+      assert_eq(b.rail_nets.length(), 0)
+      match b.value_threshold {
+        None => ()
+        Some(_) => fail("应缺省 None")
+      }
+      let mini = "[\nDESIGNATOR\nC9\nValue\n100nF\n]\n(\n3V3\nC9-1 P\n)\n(\nGND\nC9-2 P\n)\n"
+      let blocks = match @auditlib.parse_protel2(mini) {
+        Ok(x) => x
+        Err(msg) => fail(msg)
+      }
+      let parts = parts_of(mini)
+      let p = place_suggestions(blocks, parts, b)
+      assert_eq(p.length(), 1)
+      assert_true(!p[0].resolved)
+    }
+    Err(msg) => fail(msg)
+  }
 }
