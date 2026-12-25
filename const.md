@@ -68,6 +68,29 @@
 - **特化族先行**:数据-only 方言消费者实锤前不解释族(rtgen 消费形
   两族判据)。
 
+## 4b. pdfx 落位定谳(2026-12-25 用户拍)
+
+- **PDF 解析落位本仓 pdfx/ 文件夹**(独立仓案不作;seamgate 四护栏
+  原样移植):①零 import 边——主树(main/command/planlib/auditlib)↔
+  pdfx 双向零 import,pdfx 产物走文件拷贝律入 examples,不走包依赖;
+  ②无嵌套 moon.mod(同 module 子包树);③moonx 面不变(moonx 跑主件,
+  pdfx 入口=moon run pdfx);④门分家(PDFX-GATE 住 pdfx/driver/,
+  根 gate.sh 快门不动)。
+- **定名 pdfx**(三候选拍定):域直读全覆盖(词表/保真/MD 真源/表格
+  带皆 PDF 域投影)+家族形(moonx/edafab 同款短名小写)+无撞名;
+  dspeek 退役——"peek"动词已被七件套 pdf_peek.py(查看器)占用且
+  语义相反(翻阅≠真源生成),其 ds 真义收编为 crosscheck 对照子命令;
+  tablite 退役——覆盖面窄(词表/保真两役与 table 无涉)。
+- **moon.mod 依赖面**:bobzhang/mbtpdf(同步子集——io 层 async 面绕
+  行,M0 勘定卷在案)+m5 日加 moonbit-community/NyaCSV(出面)。
+- **render 目读面不入仓依赖(AGPL)**:pymupdf 是 AGPL-3.0(MuPDF
+  商业双授权),与本仓 Apache-2.0 单向传染(AGPL 码入 Apache 项目=
+  整体转 AGPL);且 render=人工目读仪非机器链——m 系六役纯文本层
+  零渲染依赖。本机用时自装(pip install pymupdf),仓内依赖清单
+  不收;若将来要渲染,进程外调系统 poppler-utils 候拍(系统依赖≠
+  仓依赖,严格边界归法务)。
+- m 系役序六格(m0 已讫+m1~m6)住 todo.md(本地卷)。
+
 ## 5. 叶子纪律与依赖面
 
 - **planlib/auditlib 纯件零外部 import**(测试主战场);跨包交数据走
