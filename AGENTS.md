@@ -64,3 +64,16 @@ MoonBit 工程：EDA 计划编译器与审计器（plan/audit/netdiff/scaffold �
     moonrdfs 系又是平铺（store/core 顶层）。struct 字面量跟 probe
     形一律 `@Type::` 限定（`@core.Bgp::{ patterns: … }`——单字段
     [0022] 歧义预防）。
+19. **[0024] executable 包黑盒罐弃用**——main package 目录取
+    `_test.mbt` 即 [0024] 警告（未来版停生成）；正形=罐白盒化——
+    **主面 import 白盒直用**（fs 无需 for-test 授亲；与坑账
+    「wbtest 无 for test 授亲」分账：那条管仅 test 授亲面）。
+20. **unused_error_type**——就地转 Result 的 fn 签名残留 `raise`
+    →「The error type of this function is never used」警告；去
+    raise 即净。
+21. **x/fs IOError 无 to_string**——catch 绑定 `e : IOError` 直接
+    `e.to_string()` 即 [4015] no method；正形=command 同款弃绑定
+    （`_err => 自带上下文消息`）；IOError 变体自带 payload
+    （`IOError(String)`）可 match 拆。
+22. **TOML root 恒为表**——moonbit-community/toml parse 出根必是
+    table，「root 非表」分支不可达；装载红脸用坏语法（parse 红）。

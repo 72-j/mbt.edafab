@@ -24,6 +24,9 @@ preferred_target = "wasm"
 import {
   "moonbitlang/async@0.22.7",
   "moonbitlang/x@0.5.6",
+  "moonbit-community/toml@0.5.0",
   "thy1016/moonttl@0.5.0",
+  "thy1016/moonowl-core@0.0.8",
+  "thy1016/moonowl-shacl@0.0.2",
   "thy1016/moonrdfs@0.0.5",
 }
