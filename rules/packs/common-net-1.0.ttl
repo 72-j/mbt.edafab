@@ -1,0 +1,41 @@
+# common-net-1.0 —— edafab 共性规则包(网表层)
+# 出处: 连线役/审计面议定规则(xiaozu-hpm 真源链)——SHACL Core 形
+# (moonowl-shacl@0.0.2 Core 28 约束件全谱;探针验证: golden 0 违例/
+#  重连漂移 1 咬——edafab/.playground/probe 勘定卷 2026-12-25)。
+# severity: sh:Violation(门级)——装载序=packs 合并+板级 TOML 直算。
+# 治理: 改语义=升版本号(文件名尾)+commit 判词行明记(版本钉精神)。
+
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix ex: <http://edafab.example/#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+
+# 规则 1(重连查): 一脚一网——pin 的 inNet 至多 1
+# (moonbit 对位: auditlib U1 脚重连全局查/BGP q2)
+ex:PinSingleNetShape a sh:NodeShape ;
+  sh:targetSubjectsOf ex:inNet ;
+  sh:property [
+    sh:path ex:inNet ;
+    sh:maxCount 1 ;
+    sh:message "reconnect: pin in more than one net" ;
+  ] .
+
+# 规则 2(未声明网查): inNet 对象必须声明为 Net
+# (moonbit 对位: auditlib 期望网在位查/BGP q1)
+ex:NetDeclaredShape a sh:NodeShape ;
+  sh:targetObjectsOf ex:inNet ;
+  sh:property [
+    sh:path rdf:type ;
+    sh:hasValue ex:Net ;
+    sh:minCount 1 ;
+    sh:message "undeclared net: inNet target without Net declaration" ;
+  ] .
+
+# 规则 3(悬空脚查): 被器件持有的 pin 必须有网
+# (moonbit 对位: auditlib 悬空面/LED 悬空案——TP 挂网前形态)
+ex:PinNotDanglingShape a sh:NodeShape ;
+  sh:targetObjectsOf ex:hasPin ;
+  sh:property [
+    sh:path ex:inNet ;
+    sh:minCount 1 ;
+    sh:message "dangling pin: no net" ;
+  ] .
