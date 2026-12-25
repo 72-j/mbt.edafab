@@ -81,12 +81,15 @@
 main(薄启动器) → command(四命令分派, supported_targets="native+wasm")
                   ├─→ planlib(纯件: CSV 解析/脚型表/语义三查/期望推导/scaffold)
                   └─→ auditlib(纯件: Protel2 解析/四查/netdiff/JSON 发射)
+sem/(语义数据面, r3): auditlib 网块→RDF 三元组→moonrdfs MemoryDataset
+                      +BGP 帮手五件+Turtle 发射刀; 上游钉 moonrdfs@
+                      0.0.5+moonttl@0.5.0(罐面)+auditlib(const §5 叶例外)
 seamgate/(仓内家, 候码): protocol/runner/gate/adapters/replay/cmd
                           runner 唯一机制上游=thy1016/rtgen(黄金不 fork)
 ```
 
-- **叶子纪律**:planlib/auditlib 零外部 import;跨包交数据走 pub
-  方法面(ExpectNets::pairs 形)。
+- **叶子纪律**:planlib/auditlib 零外部 import;sem/ 叶例外见
+  const §5;跨包交数据走 pub 方法面(ExpectNets::pairs 形)。
 - **字段可见性**:跨包读字段须 `pub(all)`,不改结构走 pub 方法。
 - **Map 迭代序不稳定**:输出序敏感面用首见序数组留列(uniq_names 形)。
 - **JSON 发射**:手拼保守形;错误消息内嵌外来网名走 json_escape。

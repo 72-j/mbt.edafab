@@ -95,6 +95,10 @@
 
 - **planlib/auditlib 纯件零外部 import**(测试主战场);跨包交数据走
   pub 方法面(ExpectNets::pairs 形)。
+- **sem/ 叶例外**(r3 定谳,2026-12-25 用户拍):语义数据面叶——生态
+  上游钉 thy1016/moonrdfs@0.0.5(store/core 主面)+thy1016/moonttl@
+  0.5.0(罐面回环验);仓内上游钉 auditlib(单一解析真源,parse_protel2
+  不二版);主面零 IO。planlib/auditlib 零 import 纪律不变。
 - **runner 唯一机制上游=thy1016/rtgen**(黄金不 fork——机制手写一次
   被引用不被发射);rtsim 回放砧台消费候拍。
 - **pub struct 字段跨包不可见**——跨包读字段须 pub(all)(AuditReport/
@@ -139,7 +143,6 @@
   签署三角色=立卡 agent/复核 gate（判词行即签）/终拍用户（收）。
 - **在途件不代改**:git status 未跟踪/mtime 落会话窗口内/内容半截
   ——不代改不提交,只报告现象指认坐标。
-- **fab.bak=用户演进参考件**(参赛两赛道方向清单),*.bak gitignore,
   本地卷不入仓。
 
 ## 7. 茗篇收录纪律(对齐 moonanthos §6b,2026-12-25 用户拍)
