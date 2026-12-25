@@ -5,6 +5,10 @@ import {
   "moonbitlang/core/env",
   "moonbitlang/x/fs",
   "thy1016/edafab/schplace/plan",
+  "thy1016/edafab/schplace/machine",
+  "thy1016/edafab/schplace/typed",
+  "thy1016/edafab/schplace/eda",
+  "thy1016/edafab/schplace/replay",
 }
 
 pkgtype(kind: "executable")

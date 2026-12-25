@@ -20,11 +20,18 @@ fn main {
     }
     return
   }
-  if args.length() > 0 && args[0] == "--version" {
-    println("schplace 0.1 (p2: 计划器)")
+  if args.length() >= 2 && args[0] == "trace" {
+    let code = run_trace(args[1])
+    if code != 0 {
+      abort("")
+    }
     return
   }
-  println("usage: moon run schplace -- plan <placement_state.csv>")
+  if args.length() > 0 && args[0] == "--version" {
+    println("schplace 0.1 (p4: 装配+回放砧台)")
+    return
+  }
+  println("usage: moon run schplace -- plan <state.csv> | trace <state.csv>")
   println("contract: placement_space.toml (space_version=1.1)")
 }
 
@@ -61,4 +68,101 @@ fn run_plan(path : String) -> Int {
   } else {
     1
   }
+}
+
+///|
+/// trace 命令体: fixture 现态→计划→批表→stub 全循环→轨迹 JSON 产物
+/// (stdout)+差分判词(stderr)——同脚本两跑逐字节等=PASS(回放砧台)。
+fn run_trace(path : String) -> Int {
+  let text = try {
+    @fs.read_file_to_string(path)
+  } catch {
+    _err => {
+      eprintln("schplace trace: 读现态失败 \{path}")
+      return 2
+    }
+  }
+  let parts = match @plan.parse_state(text) {
+    Ok(parts) => parts
+    Err(msg) => {
+      eprintln("schplace trace: 现态解析红: \{msg}")
+      return 1
+    }
+  }
+  let rep = match @plan.plan(parts) {
+    Ok(rep) => rep
+    Err(msg) => {
+      eprintln("schplace trace: 计划红: \{msg}")
+      return 1
+    }
+  }
+  // 批表+事件流(host 由计划组装; 合同事件形)
+  let moves_by_d : Map[String, @machine.MoveOp] = Map([])
+  for m in rep.moves {
+    moves_by_d[m.designator] = {
+      designator: m.designator,
+      to_page: m.to_page,
+      to_x: m.to_x,
+      to_y: m.to_y,
+    }
+  }
+  let batches : Map[String, Array[@machine.MoveOp]] = Map([])
+  let events : Array[@typed.PlacementEvent] = [@typed.StateLoaded(0)]
+  let mut cum = 0
+  let n = rep.batches.length()
+  for i in 0..<n {
+    let id = "b\{i + 1}"
+    let ops : Array[@machine.MoveOp] = []
+    for d in rep.batches[i] {
+      match moves_by_d.get(d) {
+        Some(m) => ops.push(m)
+        None => ()
+      }
+    }
+    batches[id] = ops
+    // 入批事件形: 首批=UserApprove(计划拍板门, 收); 批 2+=NextBatch
+    // (verify 后 host 发——合同唯一合法入批形)
+    if i == 0 {
+      let _ = events.push(@typed.UserApprove(id))
+    } else {
+      let _ = events.push(@typed.NextBatch(id))
+    }
+    cum = cum + ops.length()
+    let _ = events.push(@typed.BatchOk(id, cum))
+    let _ = events.push(@typed.PersistOk)
+  }
+  let _ = events.push(@typed.AllDone)
+  let _ = events.push(@typed.DrcGreen("warn:0"))
+  // 两跑差分(回放砧台)
+  let lines_a = pump_all(events, batches)
+  let lines_b = pump_all(events, batches)
+  let identical = @replay.replay_identical(lines_a, lines_b)
+  println(@replay.emit_trace_json(lines_a))
+  let verdict = if identical { "PASS" } else { "FAIL" }
+  eprintln("SCHPLACE-TRACE: \{verdict} replay identical beats=\{events.length()} lines=\{lines_a.length()}")
+  if identical {
+    0
+  } else {
+    1
+  }
+}
+
+///|
+/// 泵全脚本(stub 适配器+批表)——轨迹行序列。
+fn pump_all(
+  events : Array[@typed.PlacementEvent],
+  batches : Map[String, Array[@machine.MoveOp]],
+) -> Array[String] {
+  let st = @machine.RunState::new()
+  let port = @eda.stub_port("BASELINE-NETLIST")
+  for ev in events {
+    match st.pump(ev, port, batches) {
+      Ok(_) => ()
+      Err(msg) => {
+        eprintln("SCHPLACE-TRACE-ERR: \{msg}")
+        return st.lines
+      }
+    }
+  }
+  st.lines
 }

@@ -1,4 +1,4 @@
-// machine: typed 机的宿主装配面(p3 起步: AdapterPort 型面; p4 接 typed
-// step——typed/ 为 moonx 再生产物区, 装配日拷入编译包)。
+// machine: typed 机的宿主装配面——串行泵(单实例律)+效应派发+轨迹。
 import {
+  "thy1016/edafab/schplace/typed",
 }

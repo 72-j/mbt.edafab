@@ -1,0 +1,9 @@
+// replay: 回放砧台(自持最小形, rtsim 收编候拍)——Script/Trace/差分。
+// 主面纯发射; 罐面走 for "test"(黑盒)。
+import {
+}
+import {
+  "thy1016/edafab/schplace/machine",
+  "thy1016/edafab/schplace/typed",
+  "thy1016/edafab/schplace/eda",
+} for "test"
