@@ -1,0 +1,31 @@
+// Generated file, DON'T EDIT IT
+package "thy1016/edafab/schplace/machine"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub(all) struct AdapterPort {
+  move_batch : (String, Array[MoveOp]) -> Result[Int32, String]
+  persist : () -> Result[Bool, String]
+  netlist_export : () -> Result[String, String]
+  drc_check : () -> Result[(Int32, String), String]
+}
+pub fn AdapterPort::run_move(Self, String, Array[MoveOp]) -> Result[Int32, String]
+
+#derive(@debug.Debug)
+pub(all) struct MoveOp {
+  designator : String
+  to_page : String
+  to_x : Int32
+  to_y : Int32
+}
+
+// Type aliases
+
+// Traits

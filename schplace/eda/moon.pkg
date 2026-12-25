@@ -1,0 +1,5 @@
+// eda: EDA 适配器缝——stub(回放脚本驱动, 罐测主战场)与真适配器
+// (invoke JS 生成, native 缝, p5 落)。
+import {
+  "thy1016/edafab/schplace/machine"
+}

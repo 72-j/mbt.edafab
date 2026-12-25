@@ -1,0 +1,17 @@
+// Generated file, DON'T EDIT IT
+package "thy1016/edafab/schplace/eda"
+
+import {
+  "thy1016/edafab/schplace/machine",
+}
+
+// Values
+pub fn stub_port(String) -> @machine.AdapterPort
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits
