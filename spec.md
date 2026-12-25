@@ -15,9 +15,10 @@
   单成员白名单)/netdiff(两版网表对拍)/scaffold(四页命名形骨架)。
 - **seam 面**(seamgate/,仓内家):AI 辅助解析缝协议+RLCR 方言机
   (rtgen 消费方)+stub 砧台——默认关,增强开。
-- **规则政策面**(rules/,r4/r5):suggest CLI(moon run rules)——packs TTL
+- **规则政策面**(rules/,r4/r5/r6):suggest CLI(moon run rules)——packs TTL
   装载(SHACL 验证)+板级 TOML 直算+rules_report 合规报告+放置建议
-  (r5:锚网分簇+值信号解歧+例外表,二义红待拍板面);建议与
+  (r5:锚网分簇+值信号解歧+例外表,二义红待拍板面)+SPARQL 证据面
+  (r6:引擎四查询,三引擎对账)+板级 shapes(--shapes);建议与
   执行分账(advisory,零门语义)。
 - **wasm 分发面**:moonx 拉取即跑(native 派发缝另走)。
 
@@ -88,11 +89,12 @@ main(薄启动器) → command(四命令分派, supported_targets="native+wasm")
 sem/(语义数据面, r3): auditlib 网块→RDF 三元组→moonrdfs MemoryDataset
                       +BGP 帮手五件+Turtle 发射刀; 上游钉 moonrdfs@
                       0.0.5+moonttl@0.5.0(罐面)+auditlib(const §5 叶例外)
-rules/(规则政策面, r4/r5): suggest CLI(moon run rules)——packs TTL 装载
+rules/(规则政策面, r4/r5/r6): suggest CLI(moon run rules)——packs TTL 装载
                       (SHACL 验证)+板级 TOML 直算+rules_report 合规
-                      报告+放置建议(r5 值信号+锚网分簇); 上游钉
-                      moonowl-shacl/moonowl-core/moonttl 主面/toml
-                      (const §5); 建议与执行分账
+                      报告+放置建议(r5 值信号+锚网分簇)+SPARQL 证据
+                      面(r6 引擎四查询)+板级 shapes(--shapes); 上游钉
+                      moonowl-shacl/moonowl-core/moonttl 主面/toml/
+                      sparql(const §5); 建议与执行分账
 seamgate/(仓内家, 候码): protocol/runner/gate/adapters/replay/cmd
                           runner 唯一机制上游=thy1016/rtgen(黄金不 fork)
 ```

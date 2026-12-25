@@ -83,3 +83,10 @@ MoonBit 工程：EDA 计划编译器与审计器（plan/audit/netdiff/scaffold �
 24. **浮点小数组装 off-by-one**——手拼 double 的 frac 权重起点是
     0.1 非 1.0（"0.1uF" 曾算成 1.0uF，罐咬实钉）；int/frac 单循环
     组装正形：遇 `.` 置 div=0.1，每 digit `acc+=d*div; div*=0.1`。
+25. **typealias 不存在**——MoonBit 无类型别名关键字（`type` 是
+    newtype 包装非别名，[3002] "unexpected token"）；fn 型内联形
+    正解：`((Map[String, String]) -> Bool)?`。
+26. **SELECT 未 DISTINCT 对称绑定双计**——自连接+FILTER != 的
+    SPARQL，投影行数=绑定数（n1/n2 交换两行，投影同 pin 不去重）
+    ——对账面（BGP 折叠 a<b）必差一倍；查询形与折叠语义对齐=
+    `SELECT DISTINCT`。

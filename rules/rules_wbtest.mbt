@@ -113,6 +113,7 @@ test "emit_anchor+emit_rules_json: 形面(PASS/FAIL 两态+JSON 键)" {
     bgp_reconnect: 0,
     bgp_singles: ["W"],
     placements: [],
+    sparql: [],
     conforms: true,
   }
   assert_true(emit_anchor(rep1).has_prefix("RULES-REPORT: PASS"))
@@ -170,7 +171,10 @@ test "board 文件装载: fixture 真值钉" {
 ///|
 test "golden 全链: 三面零违例+对照面读数钉(52/60/238/0)" {
   let r = build_report(
-    "examples/netlist-A.protel2", "rules/board-A.toml", "rules/packs",
+    "examples/netlist-A.protel2",
+    "rules/board-A.toml",
+    "rules/packs",
+    shapes_path="rules/net_shapes-A.ttl",
   )
   // 二义红 5 件(LED1/LED2 零网挂账+R9/SW2 跳线钮+J4 网名非自前缀)
   // =设计拍板面物化——advisory FAIL 如实显形(exit 0 分账)
@@ -222,6 +226,38 @@ test "golden 全链: 三面零违例+对照面读数钉(52/60/238/0)" {
   assert_true(a.has_prefix("RULES-REPORT: FAIL"))
   assert_true(a.contains("board_hits=5"))
   assert_true(a.contains("place_unresolved=5"))
+  assert_true(a.contains("sparql_ok=4/4"))
+  // netshapes 面(r6): 五必需网全在位=零咬
+  let mut ns_hits = 0
+  for h in r.hits {
+    if h.rule.has_prefix("netshapes:") {
+      ns_hits = ns_hits + 1
+    }
+  }
+  assert_eq(ns_hits, 0)
+  // SPARQL 证据面(r6): 四查询全 ok+三引擎对账读数钉
+  assert_eq(r.sparql.length(), 4)
+  for e in r.sparql {
+    assert_true(e.ok)
+  }
+  assert_eq(ev_of(r.sparql, "nets").rows, 60)
+  assert_eq(ev_of(r.sparql, "reconnect").rows, 0)
+  assert_eq(ev_of(r.sparql, "dangling").rows, 0)
+  assert_eq(ev_of(r.sparql, "singles").rows, 2)
+}
+
+///|
+/// 证据行查找器(罐面 helper)。
+fn ev_of(
+  evidence : Array[SparqlEvidence],
+  name : String,
+) -> SparqlEvidence raise {
+  for e in evidence {
+    if e.query == name {
+      return e
+    }
+  }
+  fail("sparql evidence 缺席: \{name}")
 }
 
 ///|
@@ -268,6 +304,9 @@ test "红脸: 重连漂移两刀同判(SHACL 咬+BGP 咬)" {
   let ds = @sem.build_dataset(blocks)
   let rc = @sem.reconnect_pairs(ds)
   assert_eq(rc.length(), 1)
+  // 第三刀: sparql 引擎同判(r6 三刀同判——四层链全落点)
+  let ev = sparql_evidence(@sem.emit_turtle(blocks))
+  assert_eq(ev_of(ev, "reconnect").rows, 1)
 }
 
 ///|
@@ -387,6 +426,37 @@ test "旧形兼容: r4 板件(无放置节)装载+放置面降级(无锚无值�
       assert_eq(p.length(), 1)
       assert_true(!p[0].resolved)
     }
+    Err(msg) => fail(msg)
+  }
+}
+
+///|
+test "红脸: targetNode 缺席网必咬(能力实测)+板级 shapes 装载钉" {
+  let text = @fs.read_file_to_string("examples/netlist-A.protel2")
+  let blocks = match @auditlib.parse_protel2(text) {
+    Ok(b) => b
+    Err(msg) => fail(msg)
+  }
+  let ghost = "@prefix sh: <http://www.w3.org/ns/shacl#> .\n@prefix ex: <http://edafab.example/#> .\n@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .\nex:RequiredNet_GHOST a sh:NodeShape ;\n  sh:targetNode ex:GHOST-24V ;\n  sh:property [ sh:path rdf:type ; sh:hasValue ex:Net ; sh:minCount 1 ;\n    sh:message \"required net absent: GHOST-24V\" ] .\n"
+  match load_pack_text(ghost) {
+    Ok(shapes) => {
+      let rep = @shacl.validate(shacl_data_of(blocks), shapes)
+      assert_true(!rep.conforms)
+      let mut hits = 0
+      for r in rep.results {
+        for m in r.messages {
+          if m.contains("required net absent: GHOST-24V") {
+            hits = hits + 1
+          }
+        }
+      }
+      assert_true(hits >= 1)
+    }
+    Err(msg) => fail(msg)
+  }
+  let ntext = @fs.read_file_to_string("rules/net_shapes-A.ttl")
+  match load_pack_text(ntext) {
+    Ok(shapes) => assert_eq(shapes.length(), 35)
     Err(msg) => fail(msg)
   }
 }

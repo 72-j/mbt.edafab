@@ -99,10 +99,11 @@
   上游钉 thy1016/moonrdfs@0.0.5(store/core 主面)+thy1016/moonttl@
   0.5.0(罐面回环验);仓内上游钉 auditlib(单一解析真源,parse_protel2
   不二版);主面零 IO。planlib/auditlib 零 import 纪律不变。
-- **rules/ 叶例外**(r4 定谳,2026-12-25 用户拍):规则政策面叶(suggest
+- **rules/ 叶例外**(r4/r6 定谳,2026-12-25 用户拍):规则政策面叶(suggest
   CLI,moon run rules)——上游钉 moonowl-shacl@0.0.2+moonowl-core@
   0.0.8(验证面)+moonttl@0.5.0 主面(pack TTL 装载)+moonbit-community/
-  toml@0.5.0(板级直算)+仓内 sem/auditlib(数据面单一真源);建议与
+  toml@0.5.0(板级直算)+thy1016/sparql@0.1.3(证据查询引擎,r6 四层
+  链落点)+仓内 sem/auditlib(数据面单一真源);建议与
   执行分账(advisory 报告面,违例不抬 exit;读红=1;用法违章=2)。
 - **runner 唯一机制上游=thy1016/rtgen**(黄金不 fork——机制手写一次
   被引用不被发射);rtsim 回放砧台消费候拍。

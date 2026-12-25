@@ -11,6 +11,8 @@ import {
   "thy1016/moonttl/gen_nquads",
   "thy1016/moonowl-shacl/shacl",
   "thy1016/moonowl-core/core" @owlcore,
+  "thy1016/sparql/core" @sparql,
+  "thy1016/sparql/bridge" @sparql_bridge,
   "moonbit-community/toml",
   "moonbitlang/x/fs",
   "moonbitlang/x/sys",

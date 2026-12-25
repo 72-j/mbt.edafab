@@ -1,0 +1,34 @@
+# rules/net_shapes-A.ttl —— 板级 shapes(r6, fixture 候拍 2026-12-25):
+# hpm5361-core-A 必需网 SHACL 形(targetNode 直指——缺席节点仍入
+# 焦点集, 网缺席即 minCount 红)。治理: 板级真值=用户拍; 改动=commit
+# 明记; 与 board-A.toml required_nets 同源(双面对账: TOML 直算面
+# +SHACL 形面同判)。
+
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix ex: <http://edafab.example/#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+
+ex:RequiredNet_GND a sh:NodeShape ;
+  sh:targetNode ex:GND ;
+  sh:property [ sh:path rdf:type ; sh:hasValue ex:Net ; sh:minCount 1 ;
+    sh:message "required net absent: GND" ] .
+
+ex:RequiredNet_3V3 a sh:NodeShape ;
+  sh:targetNode ex:3V3 ;
+  sh:property [ sh:path rdf:type ; sh:hasValue ex:Net ; sh:minCount 1 ;
+    sh:message "required net absent: 3V3" ] .
+
+ex:RequiredNet_5V a sh:NodeShape ;
+  sh:targetNode ex:5V ;
+  sh:property [ sh:path rdf:type ; sh:hasValue ex:Net ; sh:minCount 1 ;
+    sh:message "required net absent: 5V" ] .
+
+ex:RequiredNet_DCDC_IN a sh:NodeShape ;
+  sh:targetNode ex:DCDC_IN ;
+  sh:property [ sh:path rdf:type ; sh:hasValue ex:Net ; sh:minCount 1 ;
+    sh:message "required net absent: DCDC_IN" ] .
+
+ex:RequiredNet_DCDC_GND a sh:NodeShape ;
+  sh:targetNode ex:DCDC_GND ;
+  sh:property [ sh:path rdf:type ; sh:hasValue ex:Net ; sh:minCount 1 ;
+    sh:message "required net absent: DCDC_GND" ] .

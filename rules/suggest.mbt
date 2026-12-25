@@ -14,6 +14,7 @@ pub(all) struct RulesReport {
   bgp_reconnect : Int32
   bgp_singles : Array[String]
   placements : Array[Placement]
+  sparql : Array[SparqlEvidence]
   conforms : Bool
 }
 
@@ -50,6 +51,7 @@ pub fn build_report(
   netlist_path : String,
   board_path : String,
   packs_dir : String,
+  shapes_path? : String,
 ) -> RulesReport raise {
   let text = @fs.read_file_to_string(netlist_path)
   let blocks = match @auditlib.parse_protel2(text) {
@@ -75,6 +77,28 @@ pub fn build_report(
       message: r.messages.join("; "),
     })
   }
+  // 板级 shapes 面(r6): --shapes 给定即装载(SHACL targetNode 形)
+  match shapes_path {
+    Some(p) =>
+      if p != "" {
+        let shapes_text = @fs.read_file_to_string(p)
+        match load_pack_text(shapes_text) {
+          Ok(bshapes) => {
+            let brep = @shacl.validate(data, bshapes)
+            for r in brep.results {
+              hits.push({
+                rule: "netshapes:" + local_of(r.source_shape),
+                severity: norm_sev(r.result_severity),
+                focus: local_of_term(r.focus_node),
+                message: r.messages.join("; "),
+              })
+            }
+          }
+          Err(msg) => fail("shapes load: \{msg}")
+        }
+      }
+    None => ()
+  }
   for h in board_hits(blocks, board) {
     hits.push(h)
   }
@@ -91,6 +115,8 @@ pub fn build_report(
       })
     }
   }
+  // SPARQL 证据面(r6): 四层链落点——emit_turtle→bridge→eval_query
+  let evidence = sparql_evidence(@sem.emit_turtle(blocks))
   // 对照面: BGP 两读数(sem 数据面)
   let ds = @sem.build_dataset(blocks)
   let reconnect = @sem.reconnect_pairs(ds)
@@ -126,6 +152,7 @@ pub fn build_report(
     bgp_reconnect: reconnect.length(),
     bgp_singles: singles,
     placements,
+    sparql: evidence,
     conforms: viol == 0,
   }
 }
@@ -191,6 +218,25 @@ pub fn emit_rules_json(r : RulesReport) -> String {
     )
   }
   buf.push("  \"placement\": [\n" + pl_parts.join(",\n") + "\n  ],")
+  let ev_parts : Array[String] = []
+  for e in r.sparql {
+    let msg_part = if e.message != "" {
+      ", \"message\": \"" + json_escape(e.message) + "\""
+    } else {
+      ""
+    }
+    ev_parts.push(
+      "    { \"query\": \"" +
+      e.query +
+      "\", \"rows\": " +
+      e.rows.to_string() +
+      ", \"ok\": " +
+      (if e.ok { "true" } else { "false" }) +
+      msg_part +
+      " }",
+    )
+  }
+  buf.push("  \"sparql_evidence\": [\n" + ev_parts.join(",\n") + "\n  ],")
   buf.push("  \"conforms\": " + (if r.conforms { "true" } else { "false" }))
   buf.push("}")
   buf.join("\n")
@@ -222,8 +268,14 @@ pub fn emit_anchor(r : RulesReport) -> String {
       unres = unres + 1
     }
   }
+  let mut ev_ok = 0
+  for e in r.sparql {
+    if e.ok {
+      ev_ok = ev_ok + 1
+    }
+  }
   let verdict = if viol == 0 { "PASS" } else { "FAIL" }
-  "RULES-REPORT: \{verdict} pack_hits=\{pack_hits} board_hits=\{board_hits} violations=\{viol} info=\{info} bgp_reconnect=\{r.bgp_reconnect} place_unresolved=\{unres}"
+  "RULES-REPORT: \{verdict} pack_hits=\{pack_hits} board_hits=\{board_hits} violations=\{viol} info=\{info} bgp_reconnect=\{r.bgp_reconnect} place_unresolved=\{unres} sparql_ok=\{ev_ok}/\{r.sparql.length()}"
 }
 
 ///|
@@ -234,6 +286,7 @@ pub fn suggest_main(args : Array[String]) -> Int32 {
   let mut netlist = ""
   let mut board = "rules/board-A.toml"
   let mut packs = "rules/packs"
+  let mut shapes = ""
   let mut i = 0
   while i < args.length() {
     let a = args[i]
@@ -242,6 +295,9 @@ pub fn suggest_main(args : Array[String]) -> Int32 {
       i = i + 2
     } else if a == "--packs" && i + 1 < args.length() {
       packs = args[i + 1]
+      i = i + 2
+    } else if a == "--shapes" && i + 1 < args.length() {
+      shapes = args[i + 1]
       i = i + 2
     } else if a.has_prefix("--") {
       eprintln("RULES-ERR: 未知旗 \{a}")
@@ -260,7 +316,7 @@ pub fn suggest_main(args : Array[String]) -> Int32 {
     )
     return 2
   }
-  let report = build_report(netlist, board, packs) catch {
+  let report = build_report(netlist, board, packs, shapes_path=shapes) catch {
     e => {
       eprintln("RULES-ERR: \{e.to_string()}")
       return 1
