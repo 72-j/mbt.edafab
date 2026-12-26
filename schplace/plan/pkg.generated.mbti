@@ -29,6 +29,16 @@ pub fn plan_with_suggest(Array[PartPos], Array[SuggestPlace]) -> Result[PlanRepo
 // Errors
 
 // Types and methods
+pub(all) struct FlagPlan {
+  number : String
+  net : String
+  flag_type : String
+  rot : Int32
+  spot_x : Int32
+  spot_y : Int32
+  line : Array[(Int32, Int32)]
+}
+
 pub(all) struct PageMove {
   designator : String
   zone : String
@@ -37,11 +47,17 @@ pub(all) struct PageMove {
   from_y : Int32
   to_x : Int32
   to_y : Int32
+  w : Int32
+  h : Int32
+  flags : Array[FlagPlan]
+  attr_des : (Int32, Int32)
+  attr_val : (Int32, Int32)
 }
 
 pub(all) struct PagePlan {
   page : String
   parts_total : Int32
+  suggest_elsewhere : Int32
   anchor : String
   anchor_x : Int32
   anchor_y : Int32
@@ -55,19 +71,27 @@ pub(all) struct PagePlan {
 
 pub(all) struct PageSpec {
   page : String
+  y_up : Bool
   frame_w : Int32
   frame_h : Int32
   margin : Int32
   title : Rect
+  pad : Int32
   zones : Array[ZoneSpec]
   anchor_zone : String
   anchor_prefix : String
   grid_dx : Int32
   grid_dy : Int32
-  attrs_value_dx : Int32
-  attrs_value_dy : Int32
-  attrs_des_dx : Int32
-  attrs_des_dy : Int32
+  ext_x : Int32
+  ext_up : Int32
+  ext_down : Int32
+  stub : Int32
+  stub_char : Int32
+  stub_max : Int32
+  stub_mid : Int32
+  fan_gap : Int32
+  attr_des : (Int32, Int32)
+  attr_val : (Int32, Int32)
   size_defaults : Array[(String, Int32, Int32)]
   exceptions : Map[String, String]
 }
@@ -78,6 +102,13 @@ pub(all) struct PartPos {
   page : String
   x : Int32
   y : Int32
+}
+
+pub(all) struct PinGeo {
+  number : String
+  dx : Int32
+  dy : Int32
+  side : String
 }
 
 pub(all) struct PlanMove {
@@ -108,6 +139,7 @@ pub(all) struct SizeRow {
   designator : String
   w : Int32
   h : Int32
+  pins : Array[PinGeo]
 }
 
 pub(all) struct SuggestPlace {
@@ -116,12 +148,14 @@ pub(all) struct SuggestPlace {
   basis : String
   resolved : Bool
   nets : Array[String]
+  pin_nets : Array[(String, String)]
 }
 
 pub(all) struct ZoneSpec {
   name : String
   box : Rect
   nets : Array[String]
+  origin : (Int32, Int32)?
 }
 
 // Type aliases

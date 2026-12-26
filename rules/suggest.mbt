@@ -207,6 +207,12 @@ pub fn emit_rules_json(r : RulesReport) -> String {
     for n in p.nets {
       net_parts.push("\"" + json_escape(n) + "\"")
     }
+    // 脚级网表对象("1": "5V" 首见序)
+    let pn_parts : Array[String] = []
+    for pair in p.pin_nets {
+      let (pn, net) = pair
+      pn_parts.push("\"" + json_escape(pn) + "\": \"" + json_escape(net) + "\"")
+    }
     pl_parts.push(
       "    { \"designator\": \"" +
       json_escape(p.designator) +
@@ -218,7 +224,9 @@ pub fn emit_rules_json(r : RulesReport) -> String {
       (if p.resolved { "true" } else { "false" }) +
       ", \"nets\": [" +
       net_parts.join(", ") +
-      "], \"reason\": \"" +
+      "], \"pin_nets\": {" +
+      pn_parts.join(", ") +
+      "}, \"reason\": \"" +
       json_escape(p.reason) +
       "\" }",
     )

@@ -17,6 +17,26 @@ pub(all) struct Placement {
   // 件网成员表(2026-12-25 p-v3 扩形: schplace place-page zone 投票
   // 真源——文件拷贝律, 零 import 边; JSON 契约可选键, 旧消费面兼容)
   nets : Array[String]
+  // 脚级网表(2026-12-26 p5d 扩形: 脚号→网名, 金样本成员串直出——
+  // 旗点/引线计划真源; 拍甲事故「幻网吞 GND」病根=执行面自拼脚网表)
+  pin_nets : Array[(String, String)]
+}
+
+///|
+/// 成员串脚号(末'-'后段——component_of_member 对偶; "C2-1"→"1")。
+fn pin_number_of_member(m : String) -> String? {
+  let n = m.length()
+  let mut cut = -1
+  for k in 0..<n {
+    if m[k].to_int() == 45 {
+      cut = k
+    }
+  }
+  if cut >= 0 && cut < n - 1 {
+    Some(m[cut + 1:].to_owned())
+  } else {
+    None
+  }
 }
 
 ///|
@@ -58,9 +78,14 @@ fn vote_page(d : String, net : String, b : BoardRules) -> String? {
 fn place_one(
   d : String,
   comp_nets : Map[String, Array[String]],
+  comp_pin_nets : Map[String, Array[(String, String)]],
   parts : Parts,
   b : BoardRules,
 ) -> Placement {
+  let pin_nets : Array[(String, String)] = match comp_pin_nets.get(d) {
+    Some(a) => a
+    None => []
+  }
   match b.exceptions.get(d) {
     Some(p) =>
       return {
@@ -73,6 +98,7 @@ fn place_one(
           Some(a) => a
           None => []
         },
+        pin_nets,
       }
     None => ()
   }
@@ -119,6 +145,7 @@ fn place_one(
       reason: "votes " + vote_detail(vote_order, tally),
       resolved: true,
       nets,
+      pin_nets,
     }
   }
   match (b.value_threshold, parts.values.get(d)) {
@@ -138,6 +165,7 @@ fn place_one(
             reason: "value \{v} \{rel} threshold (\{thr.to_string()})",
             resolved: true,
             nets,
+            pin_nets,
           }
         }
         None => ()
@@ -151,6 +179,7 @@ fn place_one(
     reason: "nets=\{nets.join(",")} unanchored (no exception/vote/value)",
     resolved: false,
     nets,
+    pin_nets,
   }
 }
 
@@ -175,9 +204,34 @@ pub fn place_suggestions(
       }
     }
   }
+  // 脚级网表(首见序确定性; 同脚多网=重连漂移如实双记)
+  let comp_pin_nets : Map[String, Array[(String, String)]] = Map([])
+  for blk in blocks {
+    for m in blk.members {
+      match (@sem.component_of_member(m), pin_number_of_member(m)) {
+        (Some(c), Some(pn)) =>
+          match comp_pin_nets.get(c) {
+            Some(arr) => {
+              let mut dup = false
+              for pair in arr {
+                let (p0, n0) = pair
+                if p0 == pn && n0 == blk.name {
+                  dup = true
+                }
+              }
+              if !dup {
+                arr.push((pn, blk.name))
+              }
+            }
+            None => comp_pin_nets[c] = [(pn, blk.name)]
+          }
+        _ => ()
+      }
+    }
+  }
   let out : Array[Placement] = []
   for d in parts.designators {
-    out.push(place_one(d, comp_nets, parts, b))
+    out.push(place_one(d, comp_nets, comp_pin_nets, parts, b))
   }
   out
 }

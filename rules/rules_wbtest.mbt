@@ -217,6 +217,20 @@ test "golden 全链: 三面零违例+对照面读数钉(52/60/238/0)" {
   assert_eq(pl_of(r.placements, "C9").basis, "value")
   assert_eq(pl_of(r.placements, "C2").page, "01-power")
   assert_eq(pl_of(r.placements, "C2").basis, "value")
+  // 脚级网表钉(p5d): 金样本成员串直出——拍甲幻网事故的反面钉
+  // (GND 脚必须落 GND, 不得出现幻网)
+  let c2 = pl_of(r.placements, "C2")
+  assert_true(c2.pin_nets.contains(("1", "3V3")))
+  assert_true(c2.pin_nets.contains(("2", "GND")))
+  let u2 = pl_of(r.placements, "U2")
+  assert_true(u2.pin_nets.contains(("3", "5V")))
+  assert_true(u2.pin_nets.contains(("1", "GND")))
+  for pl in r.placements {
+    for pair in pl.pin_nets {
+      let (_pn, net) = pair
+      assert_false(net.has_prefix("PROTEL"))
+    }
+  }
   // 拍①真值: LED1 例外页 02-mcu(basis=exception——例外最优先面)
   let led1 = pl_of(r.placements, "LED1")
   assert_true(led1.resolved)

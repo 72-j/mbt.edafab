@@ -15,6 +15,9 @@ pub(all) struct SuggestPlace {
   // 件网成员表(2026-12-25 p-v3: rules JSON 可选键, 旧报告缺键=空表
   // ——契约兼容演化, zone 投票真源)
   nets : Array[String]
+  // 脚级网表(2026-12-26 v3.1: 脚号→网名, rules JSON 可选键; 旗点/
+  // 引线计划真源——拍甲幻网事故反面: 执行面不再自拼脚网表)
+  pin_nets : Array[(String, String)]
 }
 
 ///|
@@ -120,6 +123,54 @@ fn str_array_field(line : String, key : String) -> Array[String]? {
 }
 
 ///|
+/// 行内脚级网表提取: "pin_nets": {"1": "5V", "2": "GND"} 形(缺键=空表
+/// ——旧报告契约兼容)。
+fn pin_nets_field(line : String, key : String) -> Array[(String, String)] {
+  let needle = "\"" + key + "\": {"
+  match find_sub(line, needle, 0) {
+    Some(start) => {
+      let out : Array[(String, String)] = []
+      let n = line.length()
+      let mut i = start + needle.length()
+      let mut closed = false
+      while i < n && !closed {
+        let c = line[i].to_int()
+        if c == 125 {
+          closed = true
+        } else if c == 34 {
+          let ks = i + 1
+          let mut j = ks
+          while j < n && line[j].to_int() != 34 {
+            j = j + 1
+          }
+          let k = line[ks:j].to_owned()
+          let mut m = j + 1
+          while m < n && line[m].to_int() != 58 {
+            m = m + 1
+          }
+          // 冒号后跳空白到值引号("1": "GND" 形)
+          let mut vs = m + 1
+          while vs < n && line[vs].to_int() != 34 {
+            vs = vs + 1
+          }
+          // 值终点=起点引号的下一字符起搜闭合引号
+          let mut q = vs + 1
+          while q < n && line[q].to_int() != 34 {
+            q = q + 1
+          }
+          out.push((k, line[vs + 1:q].to_owned()))
+          i = q + 1
+        } else {
+          i = i + 1
+        }
+      }
+      out
+    }
+    None => []
+  }
+}
+
+///|
 /// 布点报告解析: placement[] 每件一行形(rules emit_plan 行结构)。
 /// 红形=行字段缺(designator/page)。
 pub fn parse_suggest(text : String) -> Result[Array[SuggestPlace], String] {
@@ -149,7 +200,8 @@ pub fn parse_suggest(text : String) -> Result[Array[SuggestPlace], String] {
       Some(a) => a
       None => []
     }
-    out.push({ designator: d, page: pg, basis, resolved, nets, })
+    let pin_nets = pin_nets_field(line, "pin_nets")
+    out.push({ designator: d, page: pg, basis, resolved, nets, pin_nets, })
   }
   Ok(out)
 }

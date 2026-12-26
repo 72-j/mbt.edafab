@@ -1,8 +1,562 @@
-# sizes-A.toml —— 件 bbox 冻结表(拍板 2026-12-25: 冻结形=TOML)。
-# 真源=EDA probe(getGeometry)一次性导出, 候弹; 缺席件走 pagespec
-# [size.default] 类默认(保守形)。单位 10mil。
-# 行形:
-#   [[part]]
-#   designator = "U2"
-#   w = 300
-#   h = 200
+# sizes-A.toml —— 件几何冻结表(拍板 2026-12-25 冻结形=TOML; 2026-12-26 v3.1
+# 扩形带引脚)。真源=EDA 只读探针 sch_SourcePin.getGeometry 一次性导出
+# (pp-probe, 活工程 01-power 页 32 件), 单位 10mil, 原点=符号原点;
+# pins dx/dy=脚端相对原点偏移, side=脚所在侧。再生命令见 schplace/driver。
+# 席位规则: 计划面据此算旗点/引线/文字位——未冻结件=「几何未冻结红」
+# (执行面拆旧旗后无新旗可挂→脚脱网, 故不许 PASS)。
+
+[[part]]
+designator = "C1"
+w = 21
+h = 17
+
+[[part.pin]]
+n = "1"
+dx = -20
+dy = 0
+side = "left"
+
+[[part.pin]]
+n = "2"
+dx = 20
+dy = 0
+side = "right"
+
+[[part]]
+designator = "C10"
+w = 21
+h = 17
+
+[[part.pin]]
+n = "1"
+dx = -20
+dy = 0
+side = "left"
+
+[[part.pin]]
+n = "2"
+dx = 20
+dy = 0
+side = "right"
+
+[[part]]
+designator = "C11"
+w = 21
+h = 17
+
+[[part.pin]]
+n = "1"
+dx = -20
+dy = 0
+side = "left"
+
+[[part.pin]]
+n = "2"
+dx = 20
+dy = 0
+side = "right"
+
+[[part]]
+designator = "C12"
+w = 21
+h = 17
+
+[[part.pin]]
+n = "1"
+dx = -20
+dy = 0
+side = "left"
+
+[[part.pin]]
+n = "2"
+dx = 20
+dy = 0
+side = "right"
+
+[[part]]
+designator = "C13"
+w = 21
+h = 17
+
+[[part.pin]]
+n = "1"
+dx = -20
+dy = 0
+side = "left"
+
+[[part.pin]]
+n = "2"
+dx = 20
+dy = 0
+side = "right"
+
+[[part]]
+designator = "C14"
+w = 21
+h = 17
+
+[[part.pin]]
+n = "1"
+dx = -20
+dy = 0
+side = "left"
+
+[[part.pin]]
+n = "2"
+dx = 20
+dy = 0
+side = "right"
+
+[[part]]
+designator = "C15"
+w = 21
+h = 17
+
+[[part.pin]]
+n = "1"
+dx = -20
+dy = 0
+side = "left"
+
+[[part.pin]]
+n = "2"
+dx = 20
+dy = 0
+side = "right"
+
+[[part]]
+designator = "C16"
+w = 21
+h = 17
+
+[[part.pin]]
+n = "1"
+dx = -20
+dy = 0
+side = "left"
+
+[[part.pin]]
+n = "2"
+dx = 20
+dy = 0
+side = "right"
+
+[[part]]
+designator = "C17"
+w = 21
+h = 17
+
+[[part.pin]]
+n = "1"
+dx = -20
+dy = 0
+side = "left"
+
+[[part.pin]]
+n = "2"
+dx = 20
+dy = 0
+side = "right"
+
+[[part]]
+designator = "C18"
+w = 21
+h = 17
+
+[[part.pin]]
+n = "1"
+dx = -20
+dy = 0
+side = "left"
+
+[[part.pin]]
+n = "2"
+dx = 20
+dy = 0
+side = "right"
+
+[[part]]
+designator = "C19"
+w = 21
+h = 17
+
+[[part.pin]]
+n = "1"
+dx = -20
+dy = 0
+side = "left"
+
+[[part.pin]]
+n = "2"
+dx = 20
+dy = 0
+side = "right"
+
+[[part]]
+designator = "C2"
+w = 21
+h = 17
+
+[[part.pin]]
+n = "1"
+dx = -20
+dy = 0
+side = "left"
+
+[[part.pin]]
+n = "2"
+dx = 20
+dy = 0
+side = "right"
+
+[[part]]
+designator = "C20"
+w = 21
+h = 17
+
+[[part.pin]]
+n = "1"
+dx = -20
+dy = 0
+side = "left"
+
+[[part.pin]]
+n = "2"
+dx = 20
+dy = 0
+side = "right"
+
+[[part]]
+designator = "C21"
+w = 21
+h = 17
+
+[[part.pin]]
+n = "1"
+dx = -20
+dy = 0
+side = "left"
+
+[[part.pin]]
+n = "2"
+dx = 20
+dy = 0
+side = "right"
+
+[[part]]
+designator = "C22"
+w = 21
+h = 17
+
+[[part.pin]]
+n = "1"
+dx = -20
+dy = 0
+side = "left"
+
+[[part.pin]]
+n = "2"
+dx = 20
+dy = 0
+side = "right"
+
+[[part]]
+designator = "C23"
+w = 21
+h = 17
+
+[[part.pin]]
+n = "1"
+dx = -20
+dy = 0
+side = "left"
+
+[[part.pin]]
+n = "2"
+dx = 20
+dy = 0
+side = "right"
+
+[[part]]
+designator = "C24"
+w = 21
+h = 17
+
+[[part.pin]]
+n = "1"
+dx = -20
+dy = 0
+side = "left"
+
+[[part.pin]]
+n = "2"
+dx = 20
+dy = 0
+side = "right"
+
+[[part]]
+designator = "C3"
+w = 21
+h = 17
+
+[[part.pin]]
+n = "1"
+dx = -20
+dy = 0
+side = "left"
+
+[[part.pin]]
+n = "2"
+dx = 20
+dy = 0
+side = "right"
+
+[[part]]
+designator = "C4"
+w = 21
+h = 17
+
+[[part.pin]]
+n = "1"
+dx = -20
+dy = 0
+side = "left"
+
+[[part.pin]]
+n = "2"
+dx = 20
+dy = 0
+side = "right"
+
+[[part]]
+designator = "C5"
+w = 11
+h = 17
+
+[[part.pin]]
+n = "1"
+dx = -15
+dy = 0
+side = "left"
+
+[[part.pin]]
+n = "2"
+dx = 15
+dy = 0
+side = "right"
+
+[[part]]
+designator = "C6"
+w = 11
+h = 17
+
+[[part.pin]]
+n = "1"
+dx = -15
+dy = 0
+side = "left"
+
+[[part.pin]]
+n = "2"
+dx = 15
+dy = 0
+side = "right"
+
+[[part]]
+designator = "C7"
+w = 11
+h = 17
+
+[[part.pin]]
+n = "1"
+dx = -15
+dy = 0
+side = "left"
+
+[[part.pin]]
+n = "2"
+dx = 15
+dy = 0
+side = "right"
+
+[[part]]
+designator = "C8"
+w = 21
+h = 17
+
+[[part.pin]]
+n = "1"
+dx = -20
+dy = 0
+side = "left"
+
+[[part.pin]]
+n = "2"
+dx = 20
+dy = 0
+side = "right"
+
+[[part]]
+designator = "C9"
+w = 21
+h = 17
+
+[[part.pin]]
+n = "1"
+dx = -20
+dy = 0
+side = "left"
+
+[[part.pin]]
+n = "2"
+dx = 20
+dy = 0
+side = "right"
+
+[[part]]
+designator = "FB1"
+w = 35
+h = 5
+
+[[part.pin]]
+n = "1"
+dx = -20
+dy = 0
+side = "left"
+
+[[part.pin]]
+n = "2"
+dx = 20
+dy = 0
+side = "right"
+
+[[part]]
+designator = "FB2"
+w = 35
+h = 5
+
+[[part.pin]]
+n = "1"
+dx = -20
+dy = 0
+side = "left"
+
+[[part.pin]]
+n = "2"
+dx = 20
+dy = 0
+side = "right"
+
+[[part]]
+designator = "FB3"
+w = 35
+h = 5
+
+[[part.pin]]
+n = "1"
+dx = -20
+dy = 0
+side = "left"
+
+[[part.pin]]
+n = "2"
+dx = 20
+dy = 0
+side = "right"
+
+[[part]]
+designator = "R10"
+w = 20
+h = 10
+
+[[part.pin]]
+n = "1"
+dx = -20
+dy = 0
+side = "left"
+
+[[part.pin]]
+n = "2"
+dx = 20
+dy = 0
+side = "right"
+
+[[part]]
+designator = "R6"
+w = 20
+h = 10
+
+[[part.pin]]
+n = "1"
+dx = -20
+dy = 0
+side = "left"
+
+[[part.pin]]
+n = "2"
+dx = 20
+dy = 0
+side = "right"
+
+[[part]]
+designator = "R7"
+w = 20
+h = 10
+
+[[part.pin]]
+n = "1"
+dx = -20
+dy = 0
+side = "left"
+
+[[part.pin]]
+n = "2"
+dx = 20
+dy = 0
+side = "right"
+
+[[part]]
+designator = "R8"
+w = 20
+h = 10
+
+[[part.pin]]
+n = "1"
+dx = -20
+dy = 0
+side = "left"
+
+[[part.pin]]
+n = "2"
+dx = 20
+dy = 0
+side = "right"
+
+[[part]]
+designator = "U2"
+w = 90
+h = 40
+
+[[part.pin]]
+n = "1"
+dx = -60
+dy = 10
+side = "left"
+
+[[part.pin]]
+n = "2"
+dx = -60
+dy = 0
+side = "left"
+
+[[part.pin]]
+n = "3"
+dx = -60
+dy = -10
+side = "left"
+
+[[part.pin]]
+n = "4"
+dx = 50
+dy = 0
+side = "right"
