@@ -112,3 +112,48 @@ MoonBit 工程：EDA 计划编译器与审计器（plan/audit/netdiff/scaffold �
 32. **netlist 门读数**——`getNetlist('Protel2')` 裸串直出；双 barrier
     （persist+docsConsistent）+1.5s 稳窗后读；**写面操作一律先副本
     预演再上真身**（本次事故最大流程缺口）。
+
+## EDA 放置执行面坑账（p5d power 页实弹，2026-12-26）
+
+33. **页坐标 y 向上+说明栏右下**——EasyEDA Pro 页原点左下、y 向上
+    （API 入/出参同向，Source 内部自换算，调用方不翻）；图框
+    1160×820（10mil），说明栏在**右下** x∈[460,1160] y∈[5,185]（真
+    渲染 PNG+盘面 TABLE 双证；「右上」猜测形作废）；栅格行序自上而
+    下=y 递减。
+34. **渲染模型三律**（PNG 像素量测实证，.workspace/tools/png_map.py）
+    ——①线 NET 标签画在**首段中点**向右延展 6/字（竖线旋 90°）
+    ②电源旗 Name **居中**于锚、在符号外侧 12..19 带、半宽 3/字；地
+    族旗不显名（符号半宽 10、深 19）③属性文字（Designator/Value）
+    自锚**左对齐**向右延展。外延/碰撞模型建错任一条=重叠红假绿
+    （v3.1「自锚向右 6/字」把线标签当旗名案）；目读坐标必须量测不
+    眼估（眼估 15px 偏差险误判居中/左对齐）。
+35. **引线不写 net**——旗引脚落导线端点即赋名 WIRE 组（Source 文档
+    明文），`sch_SourcePrimitiveWire.add` 不传 net=无线标签且网表
+    不变（NETDIFF changed=0，32 件实证）；带 net 的短引线在旗旁=双
+    标+压脚名/脚号/邻标。`sch_SourcePrimitiveAttribute.updateNetLabel`
+    只管独立 NETLABEL 图元，挪不动线的 NET 属性（无可见性开关）。
+36. **API 真源=d.ts**——`Object.keys(eda.sch_*)` 返空（代理对象不可
+    枚举）；方法面 grep `resources/app/assets/pro-api/<ver>/api-types.d.ts`，
+    禁凭名推演（`sch_SourcePin.getPinWire` 不存在案）；canvas
+    `sch_PrimitiveAttribute.getAll()` 不含线的 NET 属性（线标签坐标读
+    盘面 .esch2 ATTR 或 PNG）。
+37. **PNG 导出与帧哈**——`sch_ManufactureData.getPngFile` 多页回 ZIP
+    （base64 过 JSON；无 unzip 用 zipfile），resolution 参数对多页不
+    生效（实 1255×866；px≈u+10、py=835−v，1px=1 单位）；解码
+    `ffmpeg -f rawvideo -pix_fmt rgb24 -` 入 Python 扫像素；「只动了
+    本页」判据=余页 `ffmpeg -f hash -hash md5` 前后 SAME。
+38. **执行安全形制**（place-page 泵）——页锁验环（`@Page Name`+canvas
+    件数）→位号对账（from 位不符即跳）→脚数==旗数→失败即停；旧行/
+    新行错开（新脚点不落未挪件旧脚点）；旧旗按 ID 拔且先
+    removePinWires；同位重排安全（from==to）；每批 netdiff 门+双
+    barrier 稳窗；文件级快照 create/verify/restore（SHA-256 manifest，
+    **空清单即红**——排除集按相对径判，绝对径含 `snapshots` 子串曾
+    致 files=0 真空通过）。
+39. **幻网病根件**——网表解析器 `(` 不开块→幻网「PROTEL NETLIST
+    2.0」吞 GND 全员 24 脚、net 全写错（v23-batches.json）；旗网真源
+    =金样本**脚级**对账（布点报告 pin_nets ↔ 盘面旗网逐脚），件级
+    nets 表挡不住脚级错写。
+40. **shell 小坑**——zsh 裸 `======` 触发等号展开（加引号）；
+    `rm dir/*` 空目录 glob 无匹配=zsh 报错中止（`rm -rf dir &&
+    mkdir` 或 find）；grep .esch2 用紧凑形 `"type":"WIRE"`（拿自己
+    打印的带空格形当模式=读零）；否定性读数先 `grep -a`+模式自证。
