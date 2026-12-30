@@ -1,4 +1,4 @@
-# _build/
+_build/
 .mooncakes/
 # moon.work(发版前不建; 建时 gitignore——bitbang3 家法)
 moon.work
@@ -13,3 +13,5 @@ todo.md
 
 # boards/<板键>/live/(板族现态件, 不入仓——定稿真源= boards/<板键>/ 根)
 boards/*/live/
+# 再生接口件（主树未跟踪面不入仓；schplace 树 4 件 tracked=承诺面另账候拍）
+pkg.generated.mbti
