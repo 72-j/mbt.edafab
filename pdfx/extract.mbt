@@ -93,24 +93,31 @@ fn walk(
   let mut tlm = @pdftransform.TransformMatrix::identity()
   let mut in_text = false
   let mut font_name = ""
-  let emit_fn = (s : String) => {
+  let mut font_size = 0.0
+  let emit_at = (s : String, ox : Double, oy : Double) => {
     if in_text && s != "" {
       let face = face_of(pdf, resources, font_name, depth, cache)
       let decoded = decode_face(face, s)
       if decoded != "" {
         let trm = ctm.compose(tlm)
-        let (x, y) = trm.apply((0.0, 0.0))
         let ay = trm.apply((1.0, 0.0)).1
-        let dyr = ay - y
+        let dyr = ay - oy
         runs.push({
           page: page_no,
-          x,
-          y,
+          x: ox,
+          y: oy,
           text: decoded,
           font: font_name,
           rot: dyr * dyr > 0.0001,
         })
       }
+    }
+  }
+  let emit_fn = (s : String) => {
+    if in_text && s != "" {
+      let trm = ctm.compose(tlm)
+      let (x, y) = trm.apply((0.0, 0.0))
+      emit_at(s, x, y)
     }
   }
   for op in ops {
@@ -153,23 +160,55 @@ fn walk(
             f=ty,
           ),
         )
-      @pdfops.OpTf(name, _) => font_name = name
+      @pdfops.OpTf(name, size) => {
+        font_name = name
+        font_size = size
+      }
       @pdfops.OpTj(s) => emit_fn(s)
-      @pdfops.OpTJ(arr_obj) => {
-        let mut s = ""
+      @pdfops.OpTJ(arr_obj) =>
+        // TJ 串片: |kern|>=250(0.25em)=片界→独立运行, 片位=origin+累计
+        // kern 位移×TRM x 轴向; 微调 kern(|k|<250)并片连写(词内)。
         match arr_obj {
-          @pdf.PdfObject::PdfArray(items) =>
+          @pdf.PdfObject::PdfArray(items) => {
+            let mut pending = ""
+            let mut off = 0.0
+            let trm = ctm.compose(tlm)
+            let (ox0, oy0) = trm.apply((0.0, 0.0))
+            let axp = trm.apply((1.0, 0.0)).0 - ox0
+            let ayp = trm.apply((1.0, 0.0)).1 - oy0
             for item in items {
               match item {
-                @pdf.PdfObject::PdfString(piece) => s = s + piece
+                @pdf.PdfObject::PdfString(piece) => pending = pending + piece
+                @pdf.PdfObject::Integer(n) => {
+                  let kern = n.to_double()
+                  if kern * kern >= 62500.0 {
+                    // 先发旧位(kern 前的片)再进位——序反=两片同位
+                    let px = ox0 + off * axp
+                    let py = oy0 + off * ayp
+                    emit_at(pending, px, py)
+                    pending = ""
+                  }
+                  off = off - kern / 1000.0 * font_size
+                }
+                @pdf.PdfObject::Real(x) => {
+                  if x * x >= 62500.0 {
+                    let px = ox0 + off * axp
+                    let py = oy0 + off * ayp
+                    emit_at(pending, px, py)
+                    pending = ""
+                  }
+                  off = off - x / 1000.0 * font_size
+                }
                 _ => ()
               }
             }
-          @pdf.PdfObject::PdfString(piece) => s = s + piece
+            let px = ox0 + off * axp
+            let py = oy0 + off * ayp
+            emit_at(pending, px, py)
+          }
+          @pdf.PdfObject::PdfString(piece) => emit_fn(piece)
           _ => ()
         }
-        emit_fn(s)
-      }
       @pdfops.OpDo(xname) =>
         // Form XObject 下钻: 自带 /Resources(缺则继承)+/Matrix(缺则
         // 单位), 递归走自身内容流; CTM 入口=ctm∘FormMatrix。

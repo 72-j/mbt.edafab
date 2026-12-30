@@ -136,3 +136,21 @@ test "m3 MD 方言 v1: 页头/同带行/旋转节/确定性双跑" {
   let m2 = build_md(runs, 3)
   assert_eq(m.text, m2.text)
 }
+
+///|
+test "m4 列语义认领: 配对律+序守恒+拒显形" {
+  let sep = "| --- | --- | --- | --- | --- | --- | --- | --- |"
+  let md = "## Page 15\n\n|  |  |  | PA05 |  | 1 |  | 75 | XTALO |\n\{sep}\n|  |  |  | PA04 |  | 2 |  | 74 | XTALI |\n|  |  |  | ??XX |  | zz |  | 74 | XTALI |\n"
+  let sc = scan_tables(md)
+  assert_eq(sc.tables, 1)
+  assert_eq(sc.rows, 3)
+  assert_eq(sc.accepted, 2)
+  assert_eq(sc.pairs.length(), 2)
+  assert_eq(sc.pairs[0].left_name, "PA05")
+  assert_eq(sc.pairs[0].left_num, 1)
+  assert_eq(sc.pairs[0].right_num, 75)
+  assert_eq(sc.pairs[0].right_name, "XTALO")
+  assert_eq(sc.pairs[1].left_num, 2)
+  // 拒面: 乱码行不计 accepted(显形候 AI 缝)
+  assert_true(sc.rows > sc.accepted)
+}

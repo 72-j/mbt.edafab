@@ -7,6 +7,7 @@ fn main {
   let mut ref_path = ""
   let mut floor = -1
   let mut md = false
+  let mut tables = false
   let mut i = 1
   while i < args.length() {
     let a = args[i]
@@ -18,6 +19,9 @@ fn main {
       i = i + 2
     } else if a == "--md" {
       md = true
+      i = i + 1
+    } else if a == "--tables" {
+      tables = true
       i = i + 1
     } else {
       path = a
@@ -57,12 +61,34 @@ fn main {
   eprintln(
     "PDFX: pages=\{nums.length()} words=\{runs.length()} encrypted=\{enc}",
   )
-  if md {
+  if md || tables {
     let m = build_md(runs, nums.length())
+    if md {
+      eprintln(
+        "PDFX-MD: pages=\{nums.length()}/\{nums.length()} lines=\{m.lines} tables=\{m.tables}",
+      )
+      println(m.text)
+      return
+    }
+    let sc = scan_tables(m.text)
     eprintln(
-      "PDFX-MD: pages=\{nums.length()}/\{nums.length()} lines=\{m.lines} tables=\{m.tables}",
+      "PDFX-TABLE: tables=\{sc.tables} rows=\{sc.rows} accepted=\{sc.accepted}",
     )
-    println(m.text)
+    let mut buf = "{\"rows\":["
+    for k in 0..<sc.pairs.length() {
+      let p = sc.pairs[k]
+      if k > 0 {
+        buf = buf + ","
+      }
+      buf = buf + "{\"page\":\{p.page},\"left_name\":\""
+      buf = buf + json_escape(p.left_name)
+      buf = buf +
+        "\",\"left_num\":\{p.left_num},\"right_num\":\{p.right_num},\"right_name\":\""
+      buf = buf + json_escape(p.right_name)
+      buf = buf + "\"}"
+    }
+    buf = buf + "]}"
+    println(buf)
     return
   }
   if ref_path != "" {
