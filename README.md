@@ -38,6 +38,9 @@ moon run . -- scaffold hpm5361-core
 
 # 5. 愿望账本三门（登记/冲突/追溯+覆盖查——wish 生命卷形制见 boards/A/wish-A.md）
 moon run . -- wish boards/A/wish-A.md --pinplan boards/A/pinplan.csv --board boards/A/board.toml
+
+# 6. 愿望回灌（TOML [wish] 真源→MD 生@N delta 节；REGEN 门=批次重放≡TOML）
+moon run . -- wish-fill --board boards/A/board.toml --wish boards/A/wish-A.md
 ```
 
 ## 测试案例（金样本 + 漂移红脸）

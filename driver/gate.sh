@@ -33,6 +33,21 @@ cmp -s /tmp/edafab-wish-draft.md workflow/examples.wish-draft.md
 if moon run . -- wish-draft --pinout /tmp/edafab-absent-xyz.csv 2>/dev/null >/dev/null; then
   echo "EDAFAB-GATE: FAIL (wish-draft read 红脸未红)"; exit 1
 fi
+# wish-fill: 回灌面 REGEN≡DISK(金样本 no-op)+红脸(MD 手编行=漂移 FAIL)+delta 面(TOML 新行→生@N 节)
+moon run . -- wish-fill --board boards/A/board.toml --wish boards/A/wish-A.md 2>/tmp/edafab-wf-stderr.txt > /tmp/edafab-wish-fill.md
+grep -q "^EDAFAB-WISH-FILL: PASS 模式=no-op" /tmp/edafab-wf-stderr.txt
+cmp -s /tmp/edafab-wish-fill.md workflow/examples.wish-fill.md
+cp boards/A/wish-A.md /tmp/edafab-wish-drift.md
+sed -i '/^| W-15 |/a\ | W-99 | X | Y | z | 结构化 | 手编红脸 |' /tmp/edafab-wish-drift.md
+if moon run . -- wish-fill --board boards/A/board.toml --wish /tmp/edafab-wish-drift.md 2>/dev/null >/dev/null; then
+  echo "EDAFAB-GATE: FAIL (wish-fill 漂移红脸未红)"; exit 1
+fi
+cp boards/A/board.toml /tmp/edafab-board-delta.toml
+printf '\n[[wish.rows]]\nid = "W-99"\ncategory = "Pin Assignment"\nattr = "CAN"\nvalue = "CAN 收发候拍"\nkind = "口头"\nsource = "wish-fill delta 演练"\n' >> /tmp/edafab-board-delta.toml
+moon run . -- wish-fill --board /tmp/edafab-board-delta.toml --wish boards/A/wish-A.md 2>/tmp/edafab-wf2-stderr.txt > /tmp/edafab-wf2.md
+grep -q "^EDAFAB-WISH-FILL: PASS 模式=delta" /tmp/edafab-wf2-stderr.txt
+grep -q "## 生@2" /tmp/edafab-wf2.md
+grep -q "W-99" /tmp/edafab-wf2.md
 # audit: 金样本四查绿+REGEN≡DISK
 moon run . -- audit boards/A/netlist.protel2 --pinplan boards/A/pinplan.csv 2>/tmp/edafab-audit-stderr.txt > /tmp/edafab-audit.json
 grep -q "^EDAFAB-AUDIT: PASS" /tmp/edafab-audit-stderr.txt

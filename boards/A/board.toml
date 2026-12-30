@@ -50,3 +50,130 @@ LED2 = "02-mcu"
 R9 = "02-mcu"
 SW2 = "02-mcu"
 J4 = "04-headers"
+
+# ---- wish 生命卷结构化真源(裁定四拍, 2026-12-30 追登记迁移):
+# rows=六列行(id/类目/属性/值/形/出处); 生@N=MD 批次 delta 快照的
+# 现值真源; 修正=同 id 留痕(现值改之, MD 下一批次记旧值→新值);
+# 回灌=wish-fill 命令(TOML→MD delta 节), REGEN 门=MD 批次重放≡本节。
+
+[wish]
+
+[[wish.rows]]
+id = "W-01"
+category = "Board Outline（板框）"
+attr = "Size"
+value = "62×22 mm"
+kind = "结构化"
+source = "评审卷 §4.11 板形定稿"
+
+[[wish.rows]]
+id = "W-02"
+category = "Header（排针 J1/J2）"
+attr = "Count"
+value = "1×22×2@600mil，44 孔，针号 USB 端起"
+kind = "结构化"
+source = "评审卷 §4.11"
+
+[[wish.rows]]
+id = "W-03"
+category = "Header"
+attr = "Power Cluster"
+value = "双排头各起 5V/3V3/GND"
+kind = "口头"
+source = "header-pinout 六原则②（Nano 对照）"
+
+[[wish.rows]]
+id = "W-04"
+category = "Power Tree（电源树）"
+attr = "Source"
+value = "3V3→DCDC→VDD_SOC（非 5V 直供）"
+kind = "结构化"
+source = "pinplan:21 注（DS p40；power-tree §二轨4）"
+
+[[wish.rows]]
+id = "W-05"
+category = "Net Rule（网络规则）"
+attr = "Required Nets"
+value = "GND,3V3,5V,DCDC_IN,DCDC_GND"
+kind = "结构化"
+source = "board.toml [rule.required_nets]"
+
+[[wish.rows]]
+id = "W-06"
+category = "Net Rule"
+attr = "Single-node Allowlist"
+value = "WAKEUP,DCDC_LP,VREFL,VREFH,DCDC_GND,DCDC_IN,VDD_OTPCAP,VDD_PMCCAP"
+kind = "结构化"
+source = "board.toml [rule.single_member]（audit 白名单同源）"
+
+[[wish.rows]]
+id = "W-07"
+category = "Pin Assignment（引脚分配）"
+attr = "UART0"
+value = "console+ROM ISP（ALT2 复用）"
+kind = "结构化"
+source = "pinplan:15-16 注（EVK p7 官方探针落点）"
+
+[[wish.rows]]
+id = "W-08"
+category = "Pin Assignment"
+attr = "JTAG"
+value = "五连专用调试组"
+kind = "结构化"
+source = "pinplan 头注（DS 2.6 专用 JTAG 组）"
+
+[[wish.rows]]
+id = "W-09"
+category = "Pin Assignment"
+attr = "USB0"
+value = "差分专用脚（PHY 白名单）"
+kind = "结构化"
+source = "pinplan:56-57（DS 2.5）"
+
+[[wish.rows]]
+id = "W-10"
+category = "Pin Assignment"
+attr = "BOOT Strap"
+value = "BOOT0/BOOT1 双带上电采样"
+kind = "结构化"
+source = "pinplan:10-11"
+
+[[wish.rows]]
+id = "W-11"
+category = "Crystal（晶振）"
+attr = "Frequency"
+value = "24 MHz"
+kind = "结构化"
+source = "pinplan:48-49"
+
+[[wish.rows]]
+id = "W-12"
+category = "Sheet Plan（分页）"
+attr = "Page Set"
+value = "01-power/02-mcu/03-ifaces/04-headers"
+kind = "结构化"
+source = "scaffold 四页命名形（board.toml [anchor] 同源）"
+
+[[wish.rows]]
+id = "W-13"
+category = "Placement Exception（摆位例外）"
+attr = "Assign"
+value = "LED1,LED2,R9,SW2→02-mcu；J4→04-headers"
+kind = "结构化"
+source = "board.toml [exception]（2026-12-25 拍①）"
+
+[[wish.rows]]
+id = "W-14"
+category = "Region（分区）"
+attr = "Analog Zone"
+value = "模拟段集中 J2 段中；段间 GND 分护"
+kind = "口头"
+source = "header-pinout 六原则③⑤"
+
+[[wish.rows]]
+id = "W-15"
+category = "Reference（基准源）"
+attr = "VREF Source"
+value = "VREFH 自 3V3A（0Ω 直连，DNP 留精密基准径）"
+kind = "口头"
+source = "pinplan:43 注（power-tree §二轨5）"

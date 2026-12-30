@@ -10,6 +10,7 @@ test "wish 解析: 相节/行协议/六列表" {
   assert_eq(d.oral_user, 2)
   assert_eq(d.oral_agent, 1)
   assert_eq(d.table_headers, 2)
+  assert_eq(d.record_rows, 0)
 }
 
 ///|
@@ -85,8 +86,26 @@ test "wish 覆盖查: 板规对账绿+漂移红" {
 }
 
 ///|
-test "wish 解析红: 游离表行/形违章/非六列" {
-  assert_true(parse_wish("| W-01 | A | B | c | 结构化 | x |") is Err(_))
+test "wish 相感知: 生节愿望行/他相记录行" {
+  let md = "## 化@1 —— 评审\n\n| 判据 | 读数 |\n|---|---|\n| 覆盖 | 绿 |\n\n## 生@1 —— 创立\n\n| id | 类目 | 属性 | 值 | 形 | 出处 |\n|---|---|---|---|---|---|\n| W-01 | A | B | c | 结构化 | x |\n| W-01 | A | B | c | 结构化 | x |\n"
+  let d = match parse_wish(md) {
+    Ok(d) => d
+    Err(m) => fail("解析红: \{m}")
+  }
+  assert_eq(d.rows.length(), 2)
+  assert_eq(d.record_rows, 2)
+  let v = check_wish(d, None, None)
+  let mut has_rec = false
+  for x in v.infos {
+    if x.contains("记录行") {
+      has_rec = true
+    }
+  }
+  assert_true(has_rec)
+}
+
+///|
+test "wish 解析红: 形违章/非六列(生节)" {
   let md_kind = "## 生@1\n\n| id | 类目 | 属性 | 值 | 形 | 出处 |\n|---|---|---|---|---|---|\n| W-01 | A | B | c | 结构 | x |\n"
   match parse_wish(md_kind) {
     Err(m) => assert_true(m.contains("形违章"))

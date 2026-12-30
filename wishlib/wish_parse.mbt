@@ -1,9 +1,11 @@
 ///|
-/// wish 生命卷解析(五前缀行协议+相节切+六列愿望表)。
-/// 相节: `## <相>@<N>`(缘起@0+五相, 每相从 1 起; 非相节头忽略——
-/// 兼容演化)。行协议: `: `/`：` 用户口语 / `:: `/`：：` agent 行 /
-/// `| ` 表行(表头行开表, 分隔行/data 行续表) / `<!--` 机器注(整段
-/// 跳过) / 其余=普通行(关表)。
+/// wish 生命卷解析(五前缀行协议+相节切+相感知表行)。
+/// 相节: `## <相>@<N>`(缘起@0+五相, 每相从 1 起; 非相节头忽略且复位
+/// 相态——兼容演化)。行协议: `: `/`：` 用户口语 / `:: `/`：：` agent
+/// 行 / `| ` 表行 / `<!--` 机器注(整段跳过) / 其余=普通行。
+/// **相感知表行语义(裁定四拍)**: 生/长 节内表行=愿望行(六列校验, 进
+/// 登记面); 其余相(缘起口语层/化评审判据表/收交付清单/藏沉淀账)的
+/// 表行=记录行(不校验不登记, 计数显形)。
 
 ///|
 /// 按行切(CRLF/LF 兼容; 拷贝律: planlib/csv_parse.mbt 同款自持)。
@@ -99,6 +101,7 @@ pub(all) struct WishDoc {
   oral_user : Int32
   oral_agent : Int32
   table_headers : Int32
+  record_rows : Int32
 }
 
 ///|
@@ -186,8 +189,9 @@ pub fn parse_wish(text : String) -> Result[WishDoc, String] {
   let mut oral_user = 0
   let mut oral_agent = 0
   let mut table_headers = 0
+  let mut record_rows = 0
   let mut in_comment = false
-  let mut table_open = false
+  let mut cur_phase = ""
   let mut lineno = 0
   for line0 in w_split_lines(text) {
     lineno = lineno + 1
@@ -200,22 +204,22 @@ pub fn parse_wish(text : String) -> Result[WishDoc, String] {
     }
     let line = w_trim_lead(raw)
     if line.length() == 0 {
-      table_open = false
       continue
     }
     if line.contains("<!--") {
       if !line.contains("-->") {
         in_comment = true
       }
-      table_open = false
       continue
     }
     if line.has_prefix("## ") {
-      table_open = false
       let sec = w_parse_section_header(line[3:line.length()].to_owned())
       match sec {
-        Some(sc) => sections.push(sc)
-        None => ()
+        Some(sc) => {
+          sections.push(sc)
+          cur_phase = sc.phase
+        }
+        None => cur_phase = ""
       }
       continue
     }
@@ -236,15 +240,18 @@ pub fn parse_wish(text : String) -> Result[WishDoc, String] {
           break
         }
       }
-      if cells.length() == 6 && cells[0] == "id" {
-        table_open = true
+      if cells.length() == 6 &&
+        cells[0] == "id" &&
+        (cur_phase == "生" || cur_phase == "长") {
         table_headers = table_headers + 1
         continue
       }
-      if !table_open {
-        return Err("行 \{lineno}: 表行游离(表头前)")
-      }
       if sep_only {
+        continue
+      }
+      let is_wish_face = cur_phase == "生" || cur_phase == "长"
+      if !is_wish_face {
+        record_rows = record_rows + 1
         continue
       }
       if cells.length() != 6 {
@@ -268,7 +275,6 @@ pub fn parse_wish(text : String) -> Result[WishDoc, String] {
       })
       continue
     }
-    table_open = false
   }
-  Ok({ sections, rows, oral_user, oral_agent, table_headers, })
+  Ok({ sections, rows, oral_user, oral_agent, table_headers, record_rows, })
 }

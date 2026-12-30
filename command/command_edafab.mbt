@@ -20,6 +20,7 @@ pub fn edafab_main(args : Array[String]) -> Int32 {
     }
     "wish" => run_wish_args(args)
     "wish-draft" => run_wishdraft_args(args)
+    "wish-fill" => run_wishfill_args(args)
     cmd => {
       eprintln("edafab: 未知命令 \{cmd}")
       print_usage()
@@ -48,6 +49,9 @@ fn print_usage() -> Unit {
   )
   eprintln(
     "  wish-draft --pinout <chips-csv>      愿望草案器(建议器: 规则行+证据坐标), md->stdout",
+  )
+  eprintln(
+    "  wish-fill --board <toml> --wish <md> 愿望回灌(TOML 真源→MD delta 节), md->stdout",
   )
 }
 
@@ -421,4 +425,85 @@ fn run_wishdraft_args(args : Array[String]) -> Int32 {
     "EDAFAB-WISH-DRAFT: rows=\{rows1.length()} 待拍=\{rows1.length()} seed=\{@wishlib.draft_seed(text)} deterministic=\{det}",
   )
   0
+}
+
+///|
+/// wish-fill 命令体: TOML [wish] 真源 → MD 批次重放对账(REGEN 门=
+/// replay≡TOML) → delta 节 markdown(stdout, no-op/drift 空) + 锚
+/// (stderr)。三模式=no-op/delta/drift; 追加动作=人触发(--apply 候拍)。
+fn run_wishfill_args(args : Array[String]) -> Int32 {
+  let mut board_path = ""
+  let mut wish_path = ""
+  let mut i = 1
+  while i < args.length() {
+    let a = args[i]
+    if a == "--board" {
+      if i + 1 >= args.length() {
+        eprintln("wish-fill: --board 缺路径")
+        return 2
+      }
+      board_path = args[i + 1]
+      i = i + 2
+    } else if a == "--wish" {
+      if i + 1 >= args.length() {
+        eprintln("wish-fill: --wish 缺路径")
+        return 2
+      }
+      wish_path = args[i + 1]
+      i = i + 2
+    } else {
+      eprintln("wish-fill: 多余参数 \{a}")
+      return 2
+    }
+  }
+  if board_path.length() == 0 {
+    eprintln("wish-fill: 缺 --board <toml>")
+    return 2
+  }
+  if wish_path.length() == 0 {
+    eprintln("wish-fill: 缺 --wish <md>")
+    return 2
+  }
+  let bt = @fs.read_file_to_string(board_path) catch {
+    _err => {
+      eprintln("wish-fill: 读 board 失败 \{board_path}")
+      return 2
+    }
+  }
+  let wt = @fs.read_file_to_string(wish_path) catch {
+    _err => {
+      eprintln("wish-fill: 读 wish 失败 \{wish_path}")
+      return 2
+    }
+  }
+  let doc = match @wishlib.parse_wish(wt) {
+    Ok(d) => d
+    Err(msg) => {
+      eprintln("wish-fill: wish 解析红: \{msg}")
+      return 1
+    }
+  }
+  let truth = @wishlib.parse_wish_toml(bt)
+  let rep = @wishlib.wish_fill_report(doc, truth)
+  for d in rep.drift {
+    eprintln("EDAFAB-WISH-FILL-ERR: \{d}")
+  }
+  for r in rep.delta_new {
+    eprintln("EDAFAB-WISH-FILL-INFO: 新行 \{r.id} \{r.attr}")
+  }
+  for p in rep.delta_fix {
+    eprintln(
+      "EDAFAB-WISH-FILL-INFO: 修正 \{p.0.id} (\{p.1.value} → \{p.0.value})",
+    )
+  }
+  println(@wishlib.emit_fill_section(rep))
+  let verdict = if rep.mode == "drift" { "FAIL" } else { "PASS" }
+  eprintln(
+    "EDAFAB-WISH-FILL: \{verdict} 模式=\{rep.mode} 真源=\{rep.truth} 新=\{rep.delta_new.length()} 修正=\{rep.delta_fix.length()} 漂移=\{rep.drift.length()}",
+  )
+  if rep.mode == "drift" {
+    1
+  } else {
+    0
+  }
 }

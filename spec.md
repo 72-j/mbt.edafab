@@ -40,6 +40,7 @@
 | `edafab scaffold <工程名>` | 四页命名形(01-power/02-mcu/03-ifaces/04-headers)+版本尾 -A | `EDAFAB-SCAFFOLD: PASS project=… rev=A pages=4` |
 | `edafab wish <wish.md> [--pinplan] [--board]` | 愿望账本三门(登记=唯一 id+相号连续/冲突=同键异值/追溯=悬空锚)+覆盖查(属性→值对账板规) | `EDAFAB-WISH: PASS 相=2 愿=15 待转写=0 errors=0` |
 | `edafab wish-draft --pinout <csv>` | 草案器建议器(DS 腿: pinout type 词表→类目映射聚合, 出处=证据坐标; 草案三律=禁随机/种子/双跑 2/2; gpio 不抽) | `EDAFAB-WISH-DRAFT: rows=6 待拍=6 seed=… deterministic=2/2` |
+| `edafab wish-fill --board <toml> --wish <md>` | 回灌面(裁定四拍): TOML [wish] 真源 vs MD 批次重放对账(REGEN 门=重放≡TOML), delta 节生成(新行+同 id 留痕修正) | `EDAFAB-WISH-FILL: PASS 模式=no-op 真源=15 新=0 修正=0 漂移=0` |
 | `seam run/trace/audit`(候码) | 协议装载/stub 回放/轨迹审计 | `SEAM-PROTOCOL/SEAM-RUN/SEAM-TRACE: …` |
 
 - **exit 码**:判词红=1(数据红脸);用法违章=2(缺参/未知命令)。

@@ -267,6 +267,11 @@ pub fn check_wish(
   infos.push(
     "待转写口语行: 用户 \{doc.oral_user} / agent \{doc.oral_agent}",
   )
+  if doc.record_rows > 0 {
+    infos.push(
+      "记录行(非生/长表): \{doc.record_rows}——不进登记面",
+    )
+  }
   {
     errors,
     infos,
