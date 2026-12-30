@@ -6,6 +6,7 @@
   机器读参考（人读到此为止）
   门：moon run edafab -- wish boards/A/wish-A.md —— 三门=覆盖/冲突/追溯，锚 EDAFAB-WISH（候落码）
   形制：缘起@0+五相@N 轮账（每相从 1 起，缘起=相 0 口语层）——缘起@0 原话照录无 schema 不进三门/生@1 创立后不可改/长@N 功能追加/化@N 评审（记审对象）/收@N 收割（全住址记账）/藏@N 方法论沉淀；拍板=ming_xuyuan §六（2026-12-30，缘起@0 二拍同日）
+  行协议：`: `=用户口语行（意图流，不进三门/TOML）· `:: `=agent 代采/代笔行 · `| `=结构化表行 · agents 禁写单冒号行；未转写口语行在化@N 显形计数
   解析：节切=前缀咬（has_prefix("## 缘起@")/"## 生@" 同族，正则 ^## (缘起|生|长|化|收|藏)@(\d+)）；轮内愿望表六列 schema（id|类目|属性|值|形|出处——EDA 设计术语：类目=对象类[Board Outline/Header/Power Tree/Net Rule/Pin Assignment/Crystal/Sheet Plan/Placement Exception/Region/Reference]，属性=约束项，值=约束值；覆盖查=属性→值对账落点实值）；W-xx 全局追加不复用；落点由门反推勿手填；本卷=意图面登记，勿编码决策（脚号/坐标=pinplan/pagespec 的事）
   追登记：RevA 决策先行（2026-12-24 连线役/2026-12-25 拍①），生@1=补账，逐行转写自 board.toml/header-pinout.md/pinplan.csv（出处见各件注记）；追溯门对存量板=info 级
   状态回显：当前相=末节相 → 生@1
