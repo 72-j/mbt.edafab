@@ -171,3 +171,29 @@ MoonBit 工程：EDA 计划编译器与审计器（plan/audit/netdiff/scaffold �
     flag-per-pin 构造性消除（每脚恰一线，线两端=脚端/旗锚全由计划
     面算，执行面零几何推断）；终验面查孤儿旗/孤儿线/每脚恰一线
     （pp_verify.py）。
+
+20. **mbtpdf 面 pdfx m1 役坑账七笔**(2026-12-30, 编译器/运行时逐处自供):
+    ① **mbtpdf TransformMatrix decompose/recompose=语义元组**(sx,sy,rot,
+    skew,e,f)非原始 (a,b,c,d,e,f)——recompose(1,0,0,1,tx,ty) 把 sy=0
+    喂成退化矩阵(全零 a..d), 咬出坐标怪数; 原始六元用命名构造器
+    `TransformMatrix(a=..,b=..,..)`(调用点标签形= `=` 非 `:`)。
+    ② **mbtpdf compose(a,b)=a∘b**(b 先 a 后)——恰好配 PDF **行向量
+    约定**(cm: 点先过 cm 再过旧 CTM)。写反=页级单 cm 不可见、cm 嵌
+    cm(Do-cm 嵌页框 cm)才咬出——**罐用平移链测不出序错, 必须有缩放
+    +平移复合罐**(fixture 已钉)。Tm 直置/Tm 发射原点/Do 入口
+    ctm.compose(mat) 三处序各按语义单点核。
+    ③ **text/pdftext 当前 moonc 编不过**([4139] StringBuilder 裸值,
+    write.mbt——发射器路径, 抽取面不沾)——pdfx 自实现 ToUnicode 解析
+    (bfchar/bfrange 两形)+内嵌 TTF cmap format4 反查(/FontFile2,
+    子集字体常剥 cmap=空映射走乱码不炸档); CFF(FontFile3)=显形候拍。
+    ④ **PdfObject::Stream 上 lookup_immediate 可用**(Form /Resources+
+    /Matrix 直查)——Form XObject 下钻=walk 递归(自带资源+Matrix,
+    字体面缓存键=深度:名防页面/表单同名异体); **不下钻=标签全漏**
+    (pypdf 会下钻——对照面差池先查这个)。
+    ⑤ **@fs.read_file_to_bytes 返 Bytes 非 Array[Byte]**——逐 Byte push
+    转换(字节=字符 Latin-1 前提下); PdfString 串片 1 char/byte 直用。
+    ⑥ **Char 比较单引号 + Char→串=插值 "\{c}"**(String::from_chars
+    本版不存在); Map.size 弃用用 length; Array.remove 返被删值不可
+    裸置(let _ =); match 臂 let+语句裹 {}(家法第 1 形再现)。
+    ⑦ **无 ToUnicode 的 Identity-H=双方各自乱码**(pypdf/pymupdf 亦
+    乱——不对照乱码段); CID=Unicode 直书不是通则, 别赌。

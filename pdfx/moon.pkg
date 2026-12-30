@@ -1,0 +1,21 @@
+// pdfx: PDF 抽取器(const §4b 落位, 2026-12-25 用户拍)——m1 词表器。
+// 四护栏: ①零 import 边——主树↔pdfx 双向零 import, 产物走文件拷贝律
+// 不走包依赖; ②无嵌套 moon.mod(同 module 子包树); ③moonx 面不变
+// (入口=moon run pdfx, 判词 stderr 产物 stdout); ④门分家(PDFX-GATE
+// 住 pdfx/driver/, m6 立)。
+// 全同步链(M0 勘定卷幕 14): mbtpdf 同步子集, io 层 async 坑绕行。
+// 真源=数据手册 PDF(仓外——厂商版权不入仓); 对拍物=golden 族住
+// workflow/(MoonBit 产物裸名+python 参照 ref- 前缀分账, 不另立对拍
+// 文件夹); 罐=程序化合成 fixture(自含律, 不吃仓外 PDF)。
+import {
+  "bobzhang/mbtpdf/core/pdf",
+  "bobzhang/mbtpdf/core/pdfio",
+  "bobzhang/mbtpdf/core/pdftransform",
+  "bobzhang/mbtpdf/io/pdfread",
+  "bobzhang/mbtpdf/graphics/pdfops",
+  "bobzhang/mbtpdf/crypto/pdfcrypt",
+  "moonbitlang/x/fs",
+  "moonbitlang/core/env",
+}
+
+pkgtype(kind: "executable")
