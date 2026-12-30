@@ -1,12 +1,12 @@
 // sem 黑盒罐: 对拍(BGP 判词 ↔ auditlib 网块恒等)+回环验(Turtle 发射
-// →gen_trig 再解析守恒)+红脸(重连注入必咬)。金样本=examples/
-// netlist-A.protel2(spec §七 真源链, 只读不拷贝); moon test CWD=
+// →gen_trig 再解析守恒)+红脸(重连注入必咬)。金样本=boards/A/
+// netlist.protel2(spec §七 真源链, 只读不拷贝); moon test CWD=
 // module root(/tmp/cwdprobe 实勘 2026-12-25)——径相对仓根写。
 
 ///|
 /// 金样本网块(真源直读)。
 fn golden_blocks() -> Array[@auditlib.NetBlock] raise {
-  let text = @fs.read_file_to_string("examples/netlist-A.protel2")
+  let text = @fs.read_file_to_string("boards/A/netlist.protel2")
   match @auditlib.parse_protel2(text) {
     Ok(b) => b
     Err(msg) => fail("金样本解析红: \{msg}")

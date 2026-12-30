@@ -298,7 +298,7 @@ pub fn emit_anchor(r : RulesReport) -> String {
 /// advisory: 违例不抬 exit(报告讫=0; 读红=1; 用法违章=2)。
 pub fn suggest_main(args : Array[String]) -> Int32 {
   let mut netlist = ""
-  let mut board = "rules/board-A.toml"
+  let mut board = "boards/A/board.toml"
   let mut packs = "rules/packs"
   let mut shapes = ""
   let mut i = 0

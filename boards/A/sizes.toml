@@ -1,4 +1,4 @@
-# sizes-A.toml —— 件几何冻结表(拍板 2026-12-25 冻结形=TOML; 2026-12-26 v3.1
+# boards/A/sizes.toml —— 件几何冻结表(拍板 2026-12-25 冻结形=TOML; 2026-12-26 v3.1
 # 扩形带引脚)。真源=EDA 只读探针 sch_SourcePin.getGeometry 一次性导出
 # (pp-probe, 活工程 01-power 页 32 件), 单位 10mil, 原点=符号原点;
 # pins dx/dy=脚端相对原点偏移, side=脚所在侧。再生命令见 schplace/driver。

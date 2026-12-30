@@ -13,9 +13,9 @@ run_wasm() {
   moonrun "$EDAFAB_WASM" -- "$@" > "/tmp/edafab-e2e-wasm-$1.json" 2>/dev/null
 }
 
-run_native plan examples/pinplan-A.csv
-run_native audit examples/netlist-A.protel2 --pinplan examples/pinplan-A.csv
-run_native netdiff examples/netlist-A.protel2 examples/netlist-A.protel2
+run_native plan boards/A/pinplan.csv
+run_native audit boards/A/netlist.protel2 --pinplan boards/A/pinplan.csv
+run_native netdiff boards/A/netlist.protel2 boards/A/netlist.protel2
 run_native scaffold hpm5361-core
 
 moon build --target wasm >/dev/null 2>&1
@@ -26,9 +26,9 @@ if [ ! -f "$EDAFAB_WASM" ]; then
   echo "EDAFAB-E2E: FAIL (wasm 主件缺席: $EDAFAB_WASM)"; exit 1
 fi
 
-run_wasm plan examples/pinplan-A.csv
-run_wasm audit examples/netlist-A.protel2 --pinplan examples/pinplan-A.csv
-run_wasm netdiff examples/netlist-A.protel2 examples/netlist-A.protel2
+run_wasm plan boards/A/pinplan.csv
+run_wasm audit boards/A/netlist.protel2 --pinplan boards/A/pinplan.csv
+run_wasm netdiff boards/A/netlist.protel2 boards/A/netlist.protel2
 run_wasm scaffold hpm5361-core
 
 for c in plan audit netdiff scaffold; do

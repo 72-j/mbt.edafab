@@ -1,7 +1,7 @@
 {
   "board": "hpm5361-core-A",
   "revision": "A",
-  "netlist": "examples/netlist-A.protel2",
+  "netlist": "boards/A/netlist.protel2",
   "graph": { "comps": 52, "nets": 60, "pins": 238 },
   "hits": [
 

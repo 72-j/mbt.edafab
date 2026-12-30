@@ -56,8 +56,8 @@ MoonBit 工程：EDA 计划编译器与审计器（plan/audit/netdiff/scaffold �
     才逐位比。Array::sort() 随之——输出序敏感面（判词/REGEN）不吃
     工具链比较器，自持 lex_cmp（码位逐位+短串先尽）定形（sem 出口）。
 17. **moon test CWD=module root**——@fs 相对径按模块根解析非包目录
-    （/tmp/cwdprobe 实勘 root-read=ROOTFILE 决证）；罐读 examples/
-    直写 `"examples/…"` 形。
+    （/tmp/cwdprobe 实勘 root-read=ROOTFILE 决证）；罐读 boards/A/
+    直写 `"boards/A/…"` 形。
 18. **registry 包布局两形，import 照抄已证形勿推演**——moonttl/
     moonowl 系缓存树带 src/（thy1016/moonttl/src/gen_trig）而
     import 写 `"thy1016/moonttl/gen_trig"`（probe 全绿实证）；

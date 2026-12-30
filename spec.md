@@ -110,11 +110,11 @@ seamgate/(仓内家, 候码): protocol/runner/gate/adapters/replay/cmd
 ```
 数据手册 PDF → pinout CSV(机器抽取,双读数对照门)
   → pinplan CSV(人编真源, 住 xiaozu-hpm)
-  → examples/(发行拷贝, md5 对账, 只读——手改=破门)
+  → boards/A/(板族拷贝, md5 对账, 只读——手改=破门)
   → workflow/(REGEN 产物, 勿手编)
 ```
 
-金样本三件:pinplan-A.csv/header-pinout-A.md/netlist-A.protel2
+金样本三件:pinplan.csv/header-pinout.md/netlist.protel2
 (连线役终账,audit/netdiff 案例面)。改版流向=改真源→过门→同笔
 拷贝→gate 全绿→commit。
 

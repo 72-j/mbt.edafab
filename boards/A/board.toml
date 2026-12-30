@@ -1,4 +1,4 @@
-# rules/board-A.toml —— 板级规则件(fixture 形, 候拍 2026-12-25):
+# boards/A/board.toml —— 板级规则件(板族真源, 2026-12-29 收敛归位):
 # hpm5361-core-A 直算规则面。建议与执行分账: 本件=板真源拷贝(候拍),
 # advisory 直算零门语义; 治理: 板级真值=用户拍, 改动=commit 明记。
 # required_nets 五网 2026-12-25 实勘金样本全在位(GND/3V3/5V/DCDC_IN/

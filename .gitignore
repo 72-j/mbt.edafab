@@ -10,3 +10,6 @@ todo.md
 .playground/
 
 *.bak
+
+# boards/<板键>/live/(板族现态件, 不入仓——定稿真源= boards/<板键>/ 根)
+boards/*/live/

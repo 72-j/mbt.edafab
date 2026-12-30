@@ -1,7 +1,7 @@
 # rules —— 规则政策面(suggest)
 
 ```
-moon run rules -- <netlist.protel2> [--board rules/board-A.toml] [--packs rules/packs] [--shapes rules/net_shapes-A.ttl]
+moon run rules -- <netlist.protel2> [--board boards/A/board.toml] [--packs rules/packs] [--shapes rules/net_shapes-A.ttl]
 ```
 
 ## 面

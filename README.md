@@ -1,6 +1,6 @@
 # edafab
 
-把引脚规划真源编译成可打样的嘉立创EDA 工程——MoonBit 写的 EDA 计划编译器与审计器，纯计算判词链，不依赖编辑器进程。
+#嘉立创EDA AI生态热身赛——MoonBit 写的 EDA 计划编译器与审计器，纯计算判词链，不依赖编辑器进程。
 
 - **plan**：引脚规划表（pinplan CSV）→ 语义三查 → 期望网络表 + JSON 计划产物
 - **audit**：Protel2 网表四查（期望网对表 / 针位网合并 / 自动散网残留 / 单成员网白名单）
@@ -17,17 +17,17 @@ moonx thy1016/edafab -- audit netlist.protel2 --pinplan pinplan.csv
 
 # 或源码构建
 git clone https://github.com/72-j/mbt.edafab && cd mbt.edafab
-moon build && moon run . -- plan examples/pinplan-A.csv
+moon build && moon run . -- plan boards/A/pinplan.csv
 ```
 
 ## 快速开始
 
 ```sh
 # 1. 计划编译：64 行引脚规划 → 完备查/语义三查/期望网络推导
-moon run . -- plan examples/pinplan-A.csv
+moon run . -- plan boards/A/pinplan.csv
 
 # 2. 网表四查：连线役终账网表对拍规划真源
-moon run . -- audit examples/netlist-A.protel2 --pinplan examples/pinplan-A.csv
+moon run . -- audit boards/A/netlist.protel2 --pinplan boards/A/pinplan.csv
 
 # 3. 改版对拍
 moon run . -- netdiff old.protel2 new.protel2
@@ -40,7 +40,7 @@ moon run . -- scaffold hpm5361-core
 
 | # | 案例 | 输入 | 预期 |
 |---|------|------|------|
-| 1 | 金样本全绿 | `examples/pinplan-A.csv` + `examples/netlist-A.protel2` | plan/audit/netdiff(自拍)/scaffold 四判词 PASS |
+| 1 | 金样本全绿 | `boards/A/pinplan.csv` + `boards/A/netlist.protel2` | plan/audit/netdiff(自拍)/scaffold 四判词 PASS |
 | 2 | 断线漂移 | 金样本网表删除 `U1-28` 成员行 | audit FAIL：U1 脚缺席 + 白名单外单成员，exit 1 |
 | 3 | 散网残留 | 金样本网表注入 `$3N99` 块 | audit FAIL：自动散网残留 + U1 脚重连，exit 1 |
 

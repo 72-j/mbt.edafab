@@ -1,7 +1,7 @@
 # rules/net_shapes-A.ttl —— 板级 shapes(r6, fixture 候拍 2026-12-25):
 # hpm5361-core-A 必需网 SHACL 形(targetNode 直指——缺席节点仍入
 # 焦点集, 网缺席即 minCount 红)。治理: 板级真值=用户拍; 改动=commit
-# 明记; 与 board-A.toml required_nets 同源(双面对账: TOML 直算面
+# 明记; 与 boards/A/board.toml required_nets 同源(双面对账: TOML 直算面
 # +SHACL 形面同判)。
 
 @prefix sh: <http://www.w3.org/ns/shacl#> .

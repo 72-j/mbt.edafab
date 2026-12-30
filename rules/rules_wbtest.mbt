@@ -146,7 +146,7 @@ test "packs 目录装载: common-net-1.0 三形(shapes 全量钉)" {
 
 ///|
 test "board 文件装载: fixture 真值钉" {
-  match load_board_file("rules/board-A.toml") {
+  match load_board_file("boards/A/board.toml") {
     Ok(b) => {
       assert_eq(b.board, "hpm5361-core-A")
       assert_eq(b.revision, "A")
@@ -171,8 +171,8 @@ test "board 文件装载: fixture 真值钉" {
 ///|
 test "golden 全链: 三面零违例+对照面读数钉(52/60/238/0)" {
   let r = build_report(
-    "examples/netlist-A.protel2",
-    "rules/board-A.toml",
+    "boards/A/netlist.protel2",
+    "boards/A/board.toml",
     "rules/packs",
     shapes_path="rules/net_shapes-A.ttl",
   )
@@ -287,7 +287,7 @@ fn pl_of(placements : Array[Placement], d : String) -> Placement raise {
 
 ///|
 test "红脸: 重连漂移两刀同判(SHACL 咬+BGP 咬)" {
-  let text = @fs.read_file_to_string("examples/netlist-A.protel2")
+  let text = @fs.read_file_to_string("boards/A/netlist.protel2")
   let blocks = match @auditlib.parse_protel2(text) {
     Ok(b) => b
     Err(msg) => fail(msg)
@@ -330,7 +330,7 @@ test "红脸: required_nets 缺席必咬(board 直算面)" {
     Ok(b) => b
     Err(msg) => fail(msg)
   }
-  let ntext = @fs.read_file_to_string("examples/netlist-A.protel2")
+  let ntext = @fs.read_file_to_string("boards/A/netlist.protel2")
   let blocks = match @auditlib.parse_protel2(ntext) {
     Ok(b) => b
     Err(msg) => fail(msg)
@@ -379,7 +379,7 @@ test "farad_of: 电容值面(阈值比较域)" {
 
 ///|
 test "parts_of: 器件块域+Value 键面(金样本钉)" {
-  let text = @fs.read_file_to_string("examples/netlist-A.protel2")
+  let text = @fs.read_file_to_string("boards/A/netlist.protel2")
   let parts = parts_of(text)
   assert_eq(parts.designators.length(), 54)
   match parts.values.get("C1") {
@@ -446,7 +446,7 @@ test "旧形兼容: r4 板件(无放置节)装载+放置面降级(无锚无值�
 
 ///|
 test "红脸: targetNode 缺席网必咬(能力实测)+板级 shapes 装载钉" {
-  let text = @fs.read_file_to_string("examples/netlist-A.protel2")
+  let text = @fs.read_file_to_string("boards/A/netlist.protel2")
   let blocks = match @auditlib.parse_protel2(text) {
     Ok(b) => b
     Err(msg) => fail(msg)

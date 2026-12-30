@@ -1,9 +1,9 @@
-# pagespec-01-power.toml —— 01-power 页内布局规格(拍板 2026-12-25 方案甲
+# boards/A/pages/01-power.pagespec.toml —— 01-power 页内布局规格(拍板 2026-12-25 方案甲
 # 三区: 左=输入为主/中=芯片区大锚件区/右=输出为主; 2026-12-26 v3.1 按
 # 功率树真拓扑重定)。页坐标 10mil, **y 轴向上**(EasyEDA Pro 页, 原点
 # 左下)。兼容演化: 新键可选, 未知键忽略; 红形=必需键缺/型不符。
 #
-# 功率树(金样本 netlist-A 实读——DCDC_IN 是 LDO 输出经磁珠派生的轨,
+# 功率树(金样本 netlist.protel2 实读——DCDC_IN 是 LDO 输出经磁珠派生的轨,
 # 不是页输入; 页输入唯 5V):
 #   5V → U2(AMS1117-3.3) → 3V3 ┬─ C2 bulk + C9~C14 去耦
 #                              ├─ FB1 → 3V3A(C5,C22) → R7∥R8 → VREFH(C21)
