@@ -1,5 +1,7 @@
 # hpm5361-core RevA 引脚规划表——设计输入（人编），G0 填满
-# 门：tools/pinplan_check.py pinplan 本文件 --pinout docs/pinout-hpm5361icf1-lqfp64.csv
+# 门：moon run edafab -- plan boards/A/pinplan.csv（语义三查）
+#     moon run edafab -- audit boards/A/netlist.protel2 --pinplan boards/A/pinplan.csv（意图×事实对账）
+# 对账 pinout=chips/hpm5361-lqfp64/pinout-hpm5361-lqfp64.csv（三读数对照真源）
 # 预填面=立项已定的固定功能（JTAG/UART0 控制台/USB0 专用/BOOT 带）
 # 其余 GPIO 空着候 G0（PWM/QEI/ADC/CAN 分配是 G0 的主体工作）
 # function 可写全形 PWM0_P_0(ALT16) 或裸形 PWM0_P_0；专用脚 USB0_DP/DM 走白名单

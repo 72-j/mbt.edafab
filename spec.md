@@ -108,15 +108,17 @@ seamgate/(仓内家, 候码): protocol/runner/gate/adapters/replay/cmd
 ## 七、真源链(单向)
 
 ```
-数据手册 PDF → pinout CSV(机器抽取,双读数对照门)
-  → pinplan CSV(人编真源, 住 xiaozu-hpm)
-  → boards/A/(板族拷贝, md5 对账, 只读——手改=破门)
-  → workflow/(REGEN 产物, 勿手编)
+数据手册 PDF → pinout CSV(机器抽取,双读数对照,住 chips/)
+  → pinplan CSV(人编真源,住 boards/<板键>/)
+  → workflow/(REGEN 产物,勿手编)
 ```
 
+(2026-12-30 位次修正:板族收敛后真源即板族件——「boards/A 板族拷贝
+只读」一步随收敛退役;examples/ 发行拷贝步=空盘死链摘除,候拍可复立。)
+
 金样本三件:pinplan.csv/header-pinout.md/netlist.protel2
-(连线役终账,audit/netdiff 案例面)。改版流向=改真源→过门→同笔
-拷贝→gate 全绿→commit。
+(连线役终账,audit/netdiff 案例面)。改版流向=改真源→过门→
+gate 全绿→commit。
 
 ## 八、分发面
 

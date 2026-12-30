@@ -2,7 +2,8 @@
 
 > 2026-12-24 G0 针序设计。板形=评审卷 §4.11 定稿：62×22mm、
 > 1×22×2@600mil、44 孔、MCU 0° 居中。
-> 真源=`pinout-hpm5361icf1-lqfp64.csv`（对照门 PASS 锚定）。
+> 真源=`chips/hpm5361-lqfp64/pinout-hpm5361-lqfp64.csv`（三读数对照；
+> 前身=xiaozu-hpm 家族金样本，对照门 PASS 锚定）。
 > 针号从 **USB 端**起数（Nano 惯例），左排=J1、右排=J2。
 
 ## 现代设计六原则（本表的设计依据）

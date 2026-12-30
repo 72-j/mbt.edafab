@@ -2,7 +2,7 @@
 # 真源: HPM5300 数据手册 Rev0.7 §2.2 图 2 + §2.4 表 1(SOC PINMUX)/表 2(SOC IOMUX)
 # (册源 xianji/Data sheet/5361.pdf 72 页; 目读渲染=pymupdf 本机件, 不入仓)
 # 双读数对照: 目读路=图 2 渲染视读(全 100 脚名) × 文本路=表 1/表 2 解析(复用/模拟/电源域)按名合流
-#   + 三读: 51 共享脚与 64 脚件(pinout-hpm5361icf1-lqfp64.csv, 家族工具生成)逐字对拍 0 分歧
+#   + 三读: 51 共享脚与 64 脚件(前身名 pinout-hpm5361icf1-lqfp64.csv, 家族工具生成, 现住 chips/hpm5361-lqfp64/)逐字对拍 0 分歧
 #   + SDK 佐证: hpm_iomux.h IOC_PY0x_FUNC_CTL 宏与 PY 组函数逐字同
 # 分歧一笔: 图 2 印 42 脚=VIO_01, 表 1 列 VIO_B01 LQFP100=42,55 —— 采表 1(工具消费面先例), 图面孤证不采
 # 料号族: HPM53xxxCBx=LQFP100(§2.6 订购表; 64 脚=CFx, 现役板=HPM5361ICF1)

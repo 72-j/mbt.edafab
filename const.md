@@ -17,10 +17,12 @@
    native=派发缝(子进程/cmd://)。双目标产物字节恒等=e2e 判据。
 3. **参赛**:嘉立创EDA AI生态热身赛(工具生态赛道)——一项目一仓,
    仓=github.com/72-j/mbt.edafab,README 话题 #嘉立创EDA AI生态热身赛。
-4. **真源链单向**:数据手册 PDF→pinout CSV(机器抽取)→pinplan CSV
-   (人编真源,住 xiaozu-hpm)→examples/(发行拷贝,md5 对账,**只读**,
-   手改=破门)→workflow/(REGEN 产物,**勿手编**)。改版流向=改真源→
-   过门→同笔拷贝→gate 全绿→commit。
+4. **真源链单向**:数据手册 PDF→pinout CSV(机器抽取,双读数对照,
+   住 chips/)→pinplan CSV(人编真源,住 boards/<板键>/)→workflow/
+   (REGEN 产物,**勿手编**)。改版流向=改真源→过门→gate 全绿→
+   commit。(2026-12-30 位次修正:板族收敛后真源住 boards/<板键>/,
+   xiaozu-hpm=谱系前身;examples/ 发行拷贝步=空盘死链随本刀摘除,
+   候拍可复立。)
 
 ## 2. 判词链宪法(役 1/2 定谳)
 
