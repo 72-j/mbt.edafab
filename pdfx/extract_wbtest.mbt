@@ -25,10 +25,11 @@ fn pad10(n : Int32) -> String {
 fn build_fixture() -> Array[Byte] {
   let s1 = "BT /F1 10 Tf 10 100 Td (PA05) Tj 5 0 Td (PIN1) Tj ET"
   let s2 = "BT /F1 10 Tf 2 0 0 2 40 50 Tm (SC) Tj ET"
+  let s3 = "BT /F1 10 Tf 0 1 -1 0 60 50 Tm (RV) Tj ET"
   let header = "%PDF-1.4\n"
   let objs = [
     obj_block(1, "<< /Type /Catalog /Pages 2 0 R >>"),
-    obj_block(2, "<< /Type /Pages /Kids [3 0 R 6 0 R] /Count 2 >>"),
+    obj_block(2, "<< /Type /Pages /Kids [3 0 R 6 0 R 8 0 R] /Count 3 >>"),
     obj_block(
       3, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 200] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
     ),
@@ -38,6 +39,10 @@ fn build_fixture() -> Array[Byte] {
       6, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 200] /Resources << /Font << /F1 4 0 R >> >> /Contents 7 0 R >>",
     ),
     stream_obj(7, s2),
+    obj_block(
+      8, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 200] /Resources << /Font << /F1 4 0 R >> >> /Contents 9 0 R >>",
+    ),
+    stream_obj(9, s3),
   ]
   let mut doc = header
   let offs : Array[Int32] = []
@@ -46,12 +51,12 @@ fn build_fixture() -> Array[Byte] {
     doc = doc + o
   }
   let xref_off = doc.length()
-  doc = doc + "xref\n0 8\n0000000000 65535 f \n"
+  doc = doc + "xref\n0 10\n0000000000 65535 f \n"
   for off in offs {
     doc = doc + "\{pad10(off)} 00000 n \n"
   }
   doc = doc +
-    "trailer\n<< /Size 8 /Root 1 0 R >>\nstartxref\n\{xref_off}\n%%EOF\n"
+    "trailer\n<< /Size 10 /Root 1 0 R >>\nstartxref\n\{xref_off}\n%%EOF\n"
   let arr : Array[Byte] = []
   for ch in doc {
     arr.push(ch.to_int().to_byte())
@@ -68,7 +73,7 @@ test "m1 词表器: fixture 双页四断言(Td 链/缩放 Tm/字体名/锚面)" 
   let runs = extract_all(pdf) catch {
     err => fail("抽取红: \{err.to_string()}")
   }
-  assert_eq(runs.length(), 3)
+  assert_eq(runs.length(), 4)
   assert_eq(runs[0].text, "PA05")
   assert_eq(runs[0].page, 1)
   assert_eq(runs[0].x, 10.0)
@@ -81,6 +86,10 @@ test "m1 词表器: fixture 双页四断言(Td 链/缩放 Tm/字体名/锚面)" 
   assert_eq(runs[2].x, 40.0)
   assert_eq(runs[2].y, 50.0)
   assert_eq(runs[0].font, "/F1")
+  assert_eq(runs[3].text, "RV")
+  assert_eq(runs[3].page, 3)
+  assert_true(runs[3].rot)
+  assert_false(runs[0].rot)
 }
 
 ///|
@@ -96,4 +105,34 @@ test "m1 红脸: 垃圾字节开档必咬(截断流显形前置)" {
     _ => red = true
   }
   assert_true(red)
+}
+
+///|
+test "m3 MD 方言 v1: 页头/同带行/旋转节/确定性双跑" {
+  let pdf = open_pdf(build_fixture()) catch {
+    err => fail("fixture 解析红: \{err.to_string()}")
+  }
+  let runs = extract_all(pdf) catch {
+    err => fail("抽取红: \{err.to_string()}")
+  }
+  let m = build_md(runs, 3)
+  assert_true(m.text.contains("## Page 1"))
+  assert_true(m.text.contains("## Page 2"))
+  assert_true(m.text.contains("## Page 3"))
+  // PA05+PIN1 同 y=100 → 同带一行, x 排序 PA05 在前
+  assert_true(m.text.contains("PA05 PIN1"))
+  // 旋转节: 页 3 RV 独立 [R] 行
+  assert_true(m.text.contains("### Rotated"))
+  assert_true(m.text.contains("[R] (60, 50) RV"))
+  // 旋转节只挂页 3: 页 1-2 段内无 Rotated
+  let parts = m.text.split("## Page 3").collect()
+  let head = parts[0].to_owned()
+  assert_false(head.contains("### Rotated"))
+  assert_true(parts[1].to_owned().contains("[R] (60, 50) RV"))
+  // 计数: 3 带+1 旋转行=4? 页1 带1+页2 带1+页3 普通带0+旋转1 → lines=3
+  assert_eq(m.lines, 3)
+  assert_eq(m.tables, 0)
+  // 确定性: 双跑同输出
+  let m2 = build_md(runs, 3)
+  assert_eq(m.text, m2.text)
 }

@@ -7,6 +7,7 @@ pub(all) struct TextRun {
   y : Double
   text : String
   font : String
+  rot : Bool
 }
 
 ///|
@@ -99,7 +100,16 @@ fn walk(
       if decoded != "" {
         let trm = ctm.compose(tlm)
         let (x, y) = trm.apply((0.0, 0.0))
-        runs.push({ page: page_no, x, y, text: decoded, font: font_name, })
+        let ay = trm.apply((1.0, 0.0)).1
+        let dyr = ay - y
+        runs.push({
+          page: page_no,
+          x,
+          y,
+          text: decoded,
+          font: font_name,
+          rot: dyr * dyr > 0.0001,
+        })
       }
     }
   }

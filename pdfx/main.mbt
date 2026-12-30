@@ -6,6 +6,7 @@ fn main {
   let mut path = ""
   let mut ref_path = ""
   let mut floor = -1
+  let mut md = false
   let mut i = 1
   while i < args.length() {
     let a = args[i]
@@ -15,6 +16,9 @@ fn main {
     } else if a == "--floor" && i + 1 < args.length() {
       floor = parse_cli_int(args[i + 1])
       i = i + 2
+    } else if a == "--md" {
+      md = true
+      i = i + 1
     } else {
       path = a
       i = i + 1
@@ -53,6 +57,14 @@ fn main {
   eprintln(
     "PDFX: pages=\{nums.length()} words=\{runs.length()} encrypted=\{enc}",
   )
+  if md {
+    let m = build_md(runs, nums.length())
+    eprintln(
+      "PDFX-MD: pages=\{nums.length()}/\{nums.length()} lines=\{m.lines} tables=\{m.tables}",
+    )
+    println(m.text)
+    return
+  }
   if ref_path != "" {
     let refidx = load_ref(ref_path) catch {
       _ => {
@@ -88,7 +100,8 @@ fn main {
     if k > 0 {
       buf = buf + ","
     }
-    buf = buf + "{\"page\":\{r.page},\"x\":\{r.x},\"y\":\{r.y},\"text\":\""
+    buf = buf +
+      "{\"page\":\{r.page},\"x\":\{r.x},\"y\":\{r.y},\"rot\":\{r.rot},\"text\":\""
     buf = buf + json_escape(r.text)
     buf = buf + "\",\"font\":\""
     buf = buf + json_escape(r.font)
