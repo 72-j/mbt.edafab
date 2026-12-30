@@ -38,6 +38,7 @@
 | `edafab audit <netlist> --pinplan <csv>` | 网表四查(金样本 nets=60 exp=51 extra=9 single=2) | `EDAFAB-AUDIT: PASS nets=… exp=… extra=… single=… errors=0` |
 | `edafab netdiff <old> <new>` | 网名集差+成员集差(序不敏感) | `EDAFAB-NETDIFF: PASS old=… new=… added=0 removed=0 changed=0` |
 | `edafab scaffold <工程名>` | 四页命名形(01-power/02-mcu/03-ifaces/04-headers)+版本尾 -A | `EDAFAB-SCAFFOLD: PASS project=… rev=A pages=4` |
+| `edafab wish <wish.md> [--pinplan] [--board]` | 愿望账本三门(登记=唯一 id+相号连续/冲突=同键异值/追溯=悬空锚)+覆盖查(属性→值对账板规) | `EDAFAB-WISH: PASS 相=2 愿=15 待转写=0 errors=0` |
 | `seam run/trace/audit`(候码) | 协议装载/stub 回放/轨迹审计 | `SEAM-PROTOCOL/SEAM-RUN/SEAM-TRACE: …` |
 
 - **exit 码**:判词红=1(数据红脸);用法违章=2(缺参/未知命令)。

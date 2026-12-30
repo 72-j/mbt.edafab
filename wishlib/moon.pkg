@@ -1,0 +1,7 @@
+// wishlib: wish 生命卷解析+三门(登记/冲突/追溯)+覆盖查——叶子包零
+// import 边(拷贝律: split_lines/trim_cr/trim 自持, planlib·pdfx 同款)。
+// 判词链宪法: EDAFAB-WISH 锚走 stderr, JSON 产物走 stdout(const §2)。
+// 行协议: `: ` 用户口语 / `:: ` agent 行 / `| ` 六列表行 / `<!--`
+// 机器注 / `## 相@N` 节切(缘起@0+五相, 每相从 1 起)。
+import {
+}

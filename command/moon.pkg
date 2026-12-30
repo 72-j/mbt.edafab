@@ -4,6 +4,7 @@
 import {
   "thy1016/edafab/planlib",
   "thy1016/edafab/auditlib",
+  "thy1016/edafab/wishlib",
   "moonbitlang/x/fs",
 }
 

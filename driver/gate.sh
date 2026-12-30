@@ -18,6 +18,14 @@ sed 's/,VSS,ground/,VSSX,ground/' chips/hpm5361-lqfp64/pinout-hpm5361-lqfp64.csv
 if moon run . -- plan boards/A/pinplan.csv --pinout /tmp/edafab-drift-pinout.csv 2>/dev/null >/dev/null; then
   echo "EDAFAB-GATE: FAIL (plan pinout 红脸未红)"; exit 1
 fi
+# wish: 金样本三门绿+覆盖查(--board)+REGEN≡DISK+红脸(重复 id)
+moon run . -- wish boards/A/wish-A.md --pinplan boards/A/pinplan.csv --board boards/A/board.toml 2>/tmp/edafab-wish-stderr.txt > /tmp/edafab-wish.json
+grep -q "^EDAFAB-WISH: PASS" /tmp/edafab-wish-stderr.txt
+cmp -s /tmp/edafab-wish.json workflow/examples.wish.json
+sed '0,/| W-06 |/s//| W-05 |/' boards/A/wish-A.md > /tmp/edafab-wish-dup.md
+if moon run . -- wish /tmp/edafab-wish-dup.md 2>/dev/null >/dev/null; then
+  echo "EDAFAB-GATE: FAIL (wish 红脸未红)"; exit 1
+fi
 # audit: 金样本四查绿+REGEN≡DISK
 moon run . -- audit boards/A/netlist.protel2 --pinplan boards/A/pinplan.csv 2>/tmp/edafab-audit-stderr.txt > /tmp/edafab-audit.json
 grep -q "^EDAFAB-AUDIT: PASS" /tmp/edafab-audit-stderr.txt

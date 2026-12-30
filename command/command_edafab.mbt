@@ -18,6 +18,7 @@ pub fn edafab_main(args : Array[String]) -> Int32 {
       }
       run_scaffold(args[1])
     }
+    "wish" => run_wish_args(args)
     cmd => {
       eprintln("edafab: 未知命令 \{cmd}")
       print_usage()
@@ -40,6 +41,9 @@ fn print_usage() -> Unit {
   )
   eprintln(
     "  scaffold <工程名>                    .eprj3 骨架计划(四页命名形), JSON->stdout",
+  )
+  eprintln(
+    "  wish <wish.md> [--pinplan <csv>] [--board <toml>]  愿望账本三门, JSON->stdout",
   )
 }
 
@@ -276,5 +280,95 @@ fn run_scaffold(name : String) -> Int32 {
       )
       0
     }
+  }
+}
+
+///|
+/// wish 命令体: 解析许愿账本(五前缀行协议) → 三门(登记/冲突/追溯)
+/// +覆盖查 → JSON 产物(stdout) + EDAFAB-WISH 判词(stderr)。--pinplan
+/// /--board=落点面喂料(缺省跳过对应查)。
+fn run_wish_args(args : Array[String]) -> Int32 {
+  let mut wish_path = ""
+  let mut pinplan_path = ""
+  let mut board_path = ""
+  let mut i = 1
+  while i < args.length() {
+    let a = args[i]
+    if a == "--pinplan" {
+      if i + 1 >= args.length() {
+        eprintln("wish: --pinplan 缺路径")
+        return 2
+      }
+      pinplan_path = args[i + 1]
+      i = i + 2
+    } else if a == "--board" {
+      if i + 1 >= args.length() {
+        eprintln("wish: --board 缺路径")
+        return 2
+      }
+      board_path = args[i + 1]
+      i = i + 2
+    } else {
+      if wish_path.length() != 0 {
+        eprintln("wish: 多余参数 \{a}")
+        return 2
+      }
+      wish_path = a
+      i = i + 1
+    }
+  }
+  if wish_path.length() == 0 {
+    eprintln("wish: 缺 <wish.md> 参数")
+    return 2
+  }
+  let text = @fs.read_file_to_string(wish_path) catch {
+    _err => {
+      eprintln("wish: 读文件失败 \{wish_path}")
+      return 2
+    }
+  }
+  let doc = match @wishlib.parse_wish(text) {
+    Ok(d) => d
+    Err(msg) => {
+      eprintln("wish: 解析红: \{msg}")
+      return 1
+    }
+  }
+  let mut pinplan_text : String? = None
+  if pinplan_path.length() != 0 {
+    let t = @fs.read_file_to_string(pinplan_path) catch {
+      _err => {
+        eprintln("wish: 读 pinplan 失败 \{pinplan_path}")
+        return 2
+      }
+    }
+    pinplan_text = Some(t)
+  }
+  let mut board_text : String? = None
+  if board_path.length() != 0 {
+    let t = @fs.read_file_to_string(board_path) catch {
+      _err => {
+        eprintln("wish: 读 board 失败 \{board_path}")
+        return 2
+      }
+    }
+    board_text = Some(t)
+  }
+  let v = @wishlib.check_wish(doc, pinplan_text, board_text)
+  for e in v.errors {
+    eprintln("EDAFAB-WISH-ERR: \{e}")
+  }
+  for x in v.infos {
+    eprintln("EDAFAB-WISH-INFO: \{x}")
+  }
+  println(@wishlib.emit_wish_json(v))
+  let verdict = if v.errors.length() == 0 { "PASS" } else { "FAIL" }
+  eprintln(
+    "EDAFAB-WISH: \{verdict} 相=\{v.sections} 愿=\{v.rows} 待转写=\{v.oral_user + v.oral_agent} errors=\{v.errors.length()}",
+  )
+  if v.errors.length() == 0 {
+    0
+  } else {
+    1
   }
 }

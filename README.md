@@ -35,6 +35,9 @@ moon run . -- netdiff old.protel2 new.protel2
 
 # 4. 新工程骨架（01-power/02-mcu/03-ifaces/04-headers 四页形）
 moon run . -- scaffold hpm5361-core
+
+# 5. 愿望账本三门（登记/冲突/追溯+覆盖查——wish 生命卷形制见 boards/A/wish-A.md）
+moon run . -- wish boards/A/wish-A.md --pinplan boards/A/pinplan.csv --board boards/A/board.toml
 ```
 
 ## 测试案例（金样本 + 漂移红脸）
