@@ -8,6 +8,8 @@ fn main {
   let mut floor = -1
   let mut md = false
   let mut tables = false
+  let mut pinout = false
+  let mut cross_path = ""
   let mut i = 1
   while i < args.length() {
     let a = args[i]
@@ -23,6 +25,12 @@ fn main {
     } else if a == "--tables" {
       tables = true
       i = i + 1
+    } else if a == "--pinout" {
+      pinout = true
+      i = i + 1
+    } else if a == "--crosscheck" && i + 1 < args.length() {
+      cross_path = args[i + 1]
+      i = i + 2
     } else {
       path = a
       i = i + 1
@@ -61,6 +69,33 @@ fn main {
   eprintln(
     "PDFX: pages=\{nums.length()} words=\{runs.length()} encrypted=\{enc}",
   )
+  if pinout {
+    let m = build_md(runs, nums.length())
+    let sc = scan_tables(m.text)
+    let (rows, rowpages, pins, conflicts) = build_pinout(
+      sc.pairs,
+      runs,
+      nums.length(),
+    )
+    eprintln(
+      "PINOUT-MBT: PASS pages=\{nums.length()} pins=\{pins} conflicts=\{conflicts}",
+    )
+    if cross_path != "" {
+      let ref_text = @fs.read_file_to_string(cross_path) catch {
+        _ => {
+          eprintln("PDFX-ERR: crosscheck 参照读失败: \{cross_path}")
+          return
+        }
+      }
+      let (total, pn_ok, ty_ok, cpage) = crosscheck(rows, rowpages, ref_text)
+      eprintln(
+        "PINOUT-CROSS: page=\{cpage} rows=\{total} pinname=\{pn_ok}/\{total} type=\{ty_ok}/\{total}",
+      )
+    }
+    let csv = @nyacsv.CSV::from_array(rows, has_header=true)
+    println("\{csv}")
+    return
+  }
   if md || tables {
     let m = build_md(runs, nums.length())
     if md {

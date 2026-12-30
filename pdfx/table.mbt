@@ -54,7 +54,8 @@ fn cell_class(s : String) -> Int32 {
       let okc = (ci >= 0x41 && ci <= 0x5A) ||
         (ci >= 0x61 && ci <= 0x7A) ||
         (ci >= 0x30 && ci <= 0x39) ||
-        ci == 0x5F
+        ci == 0x5F ||
+        ci == 0x2F
       if !okc {
         ok = false
         break

@@ -31,4 +31,5 @@ import {
   "thy1016/moonrdfs@0.0.5",
   "thy1016/sparql@0.1.3",
   "bobzhang/mbtpdf@0.2.0",
+  "moonbit-community/NyaCSV@0.3.4",
 }

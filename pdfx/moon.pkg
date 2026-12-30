@@ -17,6 +17,7 @@ import {
   "moonbitlang/x/fs",
   "moonbitlang/core/env",
   "moonbitlang/x/sys",
+  "moonbit-community/NyaCSV" @nyacsv,
 }
 
 pkgtype(kind: "executable")

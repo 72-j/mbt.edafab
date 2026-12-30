@@ -242,3 +242,20 @@ MoonBit 工程：EDA 计划编译器与审计器（plan/audit/netdiff/scaffold �
     (MD-DIALECT「头行=数据行」)后解析面才可编程。
     ④ **对账字典键选唯一面**——名字→脚号在重名器件(VSS×12)下互
     覆假红; 对账键选唯一面(脚号→名), 键选错=假红账。
+
+24. **m5 CSV 出面役坑账四笔**(2026-12-30, 编译器/实弹逐处自供):
+    ① **闭包内 `return` 逃逸到外函数**——MoonBit fn 字面量无自
+    return, `return x` 在闭包里=外层函数返回([4014] String?/String
+    错位报); 闭包早退用 match/if 表达式形或提顶层 fn。
+    ② **fmt 删冗余别名**——`"pkg" @alias` 当 alias=包 basename 时被
+    fmt 归一掉(@sys 即 sys), 补丁锚随失效——动刀前 grep 现形律再证。
+    ③ **多段补丁原子律再证**——段 1 abort=段 2 未落(假绿编译过旧
+    面): 先全断言后统一写盘, 或逐段立验证行。
+    ④ **长名旋转标签笔原点距超窗**(VDD_PMCCAP 11 字竖排 origin 距
+    号 95)——配对窗按最长名放宽(110); 页定位判据=互异脚数相等
+    (嵌套包含面 48⊂64⊂100 下「含参照脚」必三页歧义)。
+    m5 判词: PINOUT-MBT: PASS pages=72 pins=212 conflicts=0 +
+    PINOUT-CROSS: page=16 rows=64 pinname=62/64 type=62/64——分歧 2
+    行=56/57 合并脚名(PA25/USB_DM 图 3 合名 vs PINMUX 表 1 纯名
+    PA25——DS 内部两表各自为真, 非错配; 配对位全对)——如实记账,
+    归一规则候拍(NyaCSV 出面/parse_string 读参照双面已用)。

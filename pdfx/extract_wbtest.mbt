@@ -154,3 +154,38 @@ test "m4 列语义认领: 配对律+序守恒+拒显形" {
   // 拒面: 乱码行不计 accepted(显形候 AI 缝)
   assert_true(sc.rows > sc.accepted)
 }
+
+///|
+fn mk_run(
+  page : Int32,
+  x : Double,
+  y : Double,
+  text : String,
+  rot : Bool,
+) -> TextRun {
+  { page, x, y, text, font: "/R7", rot, }
+}
+
+///|
+test "m5 pinout: 旋转配对/类型词表/复合名" {
+  let rot = [
+    mk_run(16, 180.6, 656.7, "PA04", true),
+    mk_run(16, 180.6, 620.9, "64", true),
+    mk_run(16, 274.7, 661.9, "VSS", true),
+    mk_run(16, 274.9, 620.9, "59", true),
+    mk_run(16, 295.7, 655.2, "PA24/USB_DP", true),
+    mk_run(16, 296.0, 631.2, "44", true),
+  ]
+  let (pairs, conflicts) = rotated_pairs(rot)
+  assert_eq(conflicts, 0)
+  assert_eq(pairs.length(), 3)
+  assert_true(pairs.iter().any(fn(p) { p.1 == 64 && p.2 == "PA04" }))
+  assert_true(pairs.iter().any(fn(p) { p.1 == 59 && p.2 == "VSS" }))
+  assert_true(pairs.iter().any(fn(p) { p.1 == 44 && p.2 == "PA24/USB_DP" }))
+  assert_eq(name_type("PA05"), "gpio")
+  assert_eq(name_type("VDD_SOC"), "power")
+  assert_eq(name_type("VSS"), "ground")
+  assert_eq(name_type("VDD_PMCCAP"), "cap")
+  assert_eq(name_type("PA24/USB_DP"), "gpio")
+  assert_eq(name_type("XTALO"), "xtal")
+}
