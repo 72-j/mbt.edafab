@@ -34,7 +34,7 @@
 
 | 命令 | 形 | 判词锚(stdout=产物/stderr=判词) |
 |---|---|---|
-| `edafab plan <pinplan.csv>` | 64 行完备查+脚型语义三查+期望网络推导 | `EDAFAB-PLAN: PASS rev=A rows=64 nets=51 sem=64/64 errors=0` |
+| `edafab plan <pinplan.csv> [--pinout <csv>]` | 完备查+脚型语义三查+期望网络推导[+逐脚对账 chips 事实件: total=pinout 行数] | `EDAFAB-PLAN: PASS rev=A rows=64 nets=51 pinout=64/64 sem=64/64 errors=0` |
 | `edafab audit <netlist> --pinplan <csv>` | 网表四查(金样本 nets=60 exp=51 extra=9 single=2) | `EDAFAB-AUDIT: PASS nets=… exp=… extra=… single=… errors=0` |
 | `edafab netdiff <old> <new>` | 网名集差+成员集差(序不敏感) | `EDAFAB-NETDIFF: PASS old=… new=… added=0 removed=0 changed=0` |
 | `edafab scaffold <工程名>` | 四页命名形(01-power/02-mcu/03-ifaces/04-headers)+版本尾 -A | `EDAFAB-SCAFFOLD: PASS project=… rev=A pages=4` |

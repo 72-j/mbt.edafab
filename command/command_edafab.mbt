@@ -8,13 +8,7 @@ pub fn edafab_main(args : Array[String]) -> Int32 {
     return 2
   }
   match args[0] {
-    "plan" => {
-      if args.length() < 2 {
-        eprintln("plan: 缺 <pinplan.csv> 参数")
-        return 2
-      }
-      run_plan(args[1])
-    }
+    "plan" => run_plan_args(args)
     "audit" => run_audit_args(args)
     "netdiff" => run_netdiff_args(args)
     "scaffold" => {
@@ -36,7 +30,7 @@ pub fn edafab_main(args : Array[String]) -> Int32 {
 fn print_usage() -> Unit {
   eprintln("usage: edafab <plan|audit|netdiff|scaffold> [args]")
   eprintln(
-    "  plan <pinplan.csv>                   编译计划, JSON 产物->stdout, 判词->stderr",
+    "  plan <pinplan.csv> [--pinout <csv>]  编译计划[+逐脚对账 chips 事实件], JSON->stdout, 判词->stderr",
   )
   eprintln(
     "  audit <netlist> --pinplan <csv>      网表四查, 报告 JSON->stdout",
@@ -51,11 +45,39 @@ fn print_usage() -> Unit {
 
 ///|
 /// plan 命令体: 读 CSV -> 解析+完备查 -> 语义三查 -> 期望网络推导
-/// -> JSON 产物(stdout) + EDAFAB-PLAN 判词(stderr)。
-fn run_plan(path : String) -> Int32 {
-  let text = @fs.read_file_to_string(path) catch {
+/// [-> 逐脚对账(--pinout 有旗)] -> JSON 产物(stdout) + EDAFAB-PLAN
+/// 判词(stderr)。--pinout=chips/ 事实件: 完备查 total=其数据行数+
+/// 逐脚名对账; 无旗=遗留默认 64。JSON 产物与旗无关(REGEN 面不破:
+/// stdout 恒同字节)。
+fn run_plan_args(args : Array[String]) -> Int32 {
+  let mut csv_path = ""
+  let mut pinout_path = ""
+  let mut i = 1
+  while i < args.length() {
+    let a = args[i]
+    if a == "--pinout" {
+      if i + 1 >= args.length() {
+        eprintln("plan: --pinout 缺路径")
+        return 2
+      }
+      pinout_path = args[i + 1]
+      i = i + 2
+    } else {
+      if csv_path.length() != 0 {
+        eprintln("plan: 多余参数 \{a}")
+        return 2
+      }
+      csv_path = a
+      i = i + 1
+    }
+  }
+  if csv_path.length() == 0 {
+    eprintln("plan: 缺 <pinplan.csv> 参数")
+    return 2
+  }
+  let text = @fs.read_file_to_string(csv_path) catch {
     _err => {
-      eprintln("plan: 读文件失败 \{path}")
+      eprintln("plan: 读文件失败 \{csv_path}")
       return 2
     }
   }
@@ -67,7 +89,23 @@ fn run_plan(path : String) -> Int32 {
     }
   }
   let errs : Array[String] = []
-  match @planlib.check_complete(rows, 64) {
+  let mut expect_total = 64
+  let mut pinout_face = ""
+  if pinout_path.length() != 0 {
+    let ptext = @fs.read_file_to_string(pinout_path) catch {
+      _err => {
+        eprintln("plan: 读 pinout 失败 \{pinout_path}")
+        return 2
+      }
+    }
+    let (pmap, ptotal) = @planlib.parse_pinout(ptext)
+    expect_total = ptotal
+    for e in @planlib.check_pinout(rows, pmap) {
+      errs.push(e)
+    }
+    pinout_face = " pinout=\{pmap.length()}/\{ptotal}"
+  }
+  match @planlib.check_complete(rows, expect_total) {
     Some(msg) => errs.push(msg)
     None => ()
   }
@@ -89,7 +127,7 @@ fn run_plan(path : String) -> Int32 {
   let sem_ok = rows.length() - sem_errs.length()
   let verdict = if total == 0 { "PASS" } else { "FAIL" }
   eprintln(
-    "EDAFAB-PLAN: \{verdict} rev=A rows=\{rows.length()} nets=\{nets.count()} sem=\{sem_ok}/\{rows.length()} errors=\{total}",
+    "EDAFAB-PLAN: \{verdict} rev=A rows=\{rows.length()} nets=\{nets.count()}\{pinout_face} sem=\{sem_ok}/\{rows.length()} errors=\{total}",
   )
   if total == 0 {
     0

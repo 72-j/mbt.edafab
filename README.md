@@ -24,7 +24,8 @@ moon build && moon run . -- plan boards/A/pinplan.csv
 
 ```sh
 # 1. 计划编译：64 行引脚规划 → 完备查/语义三查/期望网络推导
-moon run . -- plan boards/A/pinplan.csv
+#    （--pinout 加第四查：逐脚对拍 chips/ 芯片事实件，total=pinout 行数）
+moon run . -- plan boards/A/pinplan.csv --pinout chips/hpm5361-lqfp64/pinout-hpm5361-lqfp64.csv
 
 # 2. 网表四查：连线役终账网表对拍规划真源
 moon run . -- audit boards/A/netlist.protel2 --pinplan boards/A/pinplan.csv

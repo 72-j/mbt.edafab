@@ -5,13 +5,18 @@ cd "$(dirname "$0")/.."
 moon check --no-mbti --target native
 moon check --no-mbti --target wasm
 moon test
-# plan: 金样本绿+REGEN≡DISK+红脸
-moon run . -- plan boards/A/pinplan.csv 2>/tmp/edafab-stderr.txt > /tmp/edafab-plan.json
+# plan: 金样本绿+逐脚对账(--pinout)+REGEN≡DISK+红脸两例
+moon run . -- plan boards/A/pinplan.csv --pinout chips/hpm5361-lqfp64/pinout-hpm5361-lqfp64.csv 2>/tmp/edafab-stderr.txt > /tmp/edafab-plan.json
 grep -q "^EDAFAB-PLAN: PASS" /tmp/edafab-stderr.txt
 cmp -s /tmp/edafab-plan.json workflow/examples.plan.json
 printf "pin,name,function,net,note\n1,PA08,,J1-12,\n2,PA09,,PA09,\n44,VANA,,,\n" > /tmp/edafab-bad.csv
 if moon run . -- plan /tmp/edafab-bad.csv 2>/dev/null >/dev/null; then
   echo "EDAFAB-GATE: FAIL (plan 红脸未红)"; exit 1
+fi
+# plan 红脸 2: pinout 名面漂移(VSS→VSSX)——逐脚对账必咬
+sed 's/,VSS,ground/,VSSX,ground/' chips/hpm5361-lqfp64/pinout-hpm5361-lqfp64.csv > /tmp/edafab-drift-pinout.csv
+if moon run . -- plan boards/A/pinplan.csv --pinout /tmp/edafab-drift-pinout.csv 2>/dev/null >/dev/null; then
+  echo "EDAFAB-GATE: FAIL (plan pinout 红脸未红)"; exit 1
 fi
 # audit: 金样本四查绿+REGEN≡DISK
 moon run . -- audit boards/A/netlist.protel2 --pinplan boards/A/pinplan.csv 2>/tmp/edafab-audit-stderr.txt > /tmp/edafab-audit.json

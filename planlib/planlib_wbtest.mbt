@@ -185,3 +185,34 @@ fn has_sub(s : String, sub : String) -> Bool {
   }
   false
 }
+
+///|
+test "parse_pinout_shape" {
+  let csv = "# 头注\npin,name,type,io_power,alt,alt_iomux,analog\n1,PA08,gpio,VIO_B00,GPIO_A_08(ALT0),,\n5,VDD_SOC,power,,,\n6,VSS,ground,,,,\n"
+  let (map, total) = parse_pinout(csv)
+  assert_eq(total, 3)
+  assert_eq(map.get(1), Some("PA08"))
+  assert_eq(map.get(5), Some("VDD_SOC"))
+  assert_eq(map.get(6), Some("VSS"))
+  assert_true(map.get(9) is None)
+}
+
+///|
+test "check_pinout_green_and_red" {
+  let (map, _total) = parse_pinout("1,PA08,gpio,VIO_B00,,,\n6,VSS,ground,,,,\n")
+  let green : Array[PinRow] = [
+    { pin: 1, name: "PA08", function: "", net: "J1-12", note: "", },
+    { pin: 6, name: "VSS", function: "VSS", net: "GND", note: "", },
+  ]
+  assert_eq(check_pinout(green, map).length(), 0)
+  let drift : Array[PinRow] = [
+    { pin: 1, name: "PA99", function: "", net: "J1-12", note: "", },
+  ]
+  let errs = check_pinout(drift, map)
+  assert_eq(errs.length(), 1)
+  assert_true(errs[0].contains("名面漂移"))
+  let outside : Array[PinRow] = [
+    { pin: 64, name: "PA04", function: "", net: "J1-08", note: "", },
+  ]
+  assert_eq(check_pinout(outside, map).length(), 1)
+}
