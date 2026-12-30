@@ -18,7 +18,7 @@ run_native audit boards/A/netlist.protel2 --pinplan boards/A/pinplan.csv
 run_native netdiff boards/A/netlist.protel2 boards/A/netlist.protel2
 run_native scaffold hpm5361-core
 run_native wish boards/A/wish-A.md --pinplan boards/A/pinplan.csv --board boards/A/board.toml
-run_native wish-draft --pinout chips/hpm5361-lqfp64/pinout-hpm5361-lqfp64.csv
+run_native wish-draft --pinout chips/hpm5361-lqfp64/pinout-hpm5361-lqfp64.csv --netlist boards/A/netlist.protel2
 run_native wish-fill --board boards/A/board.toml --wish boards/A/wish-A.md
 
 moon build --target wasm >/dev/null 2>&1
@@ -34,7 +34,7 @@ run_wasm audit boards/A/netlist.protel2 --pinplan boards/A/pinplan.csv
 run_wasm netdiff boards/A/netlist.protel2 boards/A/netlist.protel2
 run_wasm scaffold hpm5361-core
 run_wasm wish boards/A/wish-A.md --pinplan boards/A/pinplan.csv --board boards/A/board.toml
-run_wasm wish-draft --pinout chips/hpm5361-lqfp64/pinout-hpm5361-lqfp64.csv
+run_wasm wish-draft --pinout chips/hpm5361-lqfp64/pinout-hpm5361-lqfp64.csv --netlist boards/A/netlist.protel2
 run_wasm wish-fill --board boards/A/board.toml --wish boards/A/wish-A.md
 
 for c in plan audit netdiff scaffold wish wish-draft wish-fill; do

@@ -236,3 +236,140 @@ pub fn draft_seed(text : String) -> String {
   }
   "\{h}"
 }
+
+///|
+/// netlist 腿: protel2 网名保守扫描——"(" 开块, 次行=网名, ")" 收块;
+/// $ 自动网跳过; 器件记录节([...] 键值对)天然不咬(只认独行 "(")。
+/// 首见序去重。
+fn w_netlist_nets(text : String) -> Array[String] {
+  let nets : Array[String] = []
+  let mut in_net = false
+  let mut expect_name = false
+  for line0 in w_split_lines(text) {
+    let t = w_trim(w_trim_cr(line0))
+    if !in_net {
+      if t == "(" {
+        in_net = true
+        expect_name = true
+      }
+      continue
+    }
+    if t == ")" {
+      in_net = false
+      continue
+    }
+    if expect_name {
+      if t != "" && !t.has_prefix("$") && !nets.contains(t) {
+        nets.push(t)
+      }
+      expect_name = false
+    }
+  }
+  nets
+}
+
+///|
+/// 网名模式规则表 v1(数据非代码候拍)——先专后宽: 2=xtal 3=usb
+/// 5=reset 6=wakeup 0=power(电源词表前缀+伏值全名); -1=不抽。
+/// VREF 归 power 桶(Required Nets)不双列(单桶分配, 首匹配优先)。
+fn w_net_pattern_rule(name : String) -> Int32 {
+  if name.contains("XTAL") {
+    return 2
+  }
+  if name.contains("USB") {
+    return 3
+  }
+  if name.has_prefix("RESET") {
+    return 5
+  }
+  if name.has_prefix("WAKEUP") {
+    return 6
+  }
+  let power_prefixes = [
+    "GND", "VSS", "VDD", "VCC", "DCDC", "GNDA", "VANA", "VPMC", "VPLL", "VREF",
+  ]
+  for p in power_prefixes {
+    if name.has_prefix(p) {
+      return 0
+    }
+  }
+  let volts = ["3V3", "5V", "12V", "1V8", "2V8", "1V1"]
+  for v in volts {
+    if name == v || name.has_prefix(v) {
+      return 0
+    }
+  }
+  -1
+}
+
+///|
+/// netlist 腿草案: 网名模式→类目聚合(首见序)。Required Nets=结构化
+/// 候选(电源网名清单); USB 行=口头(网表分不出专用/复用——语义面缺,
+/// 如实降级); RESET/WAKEUP=结构化候选; Crystal=口头。gpio 形网名
+/// (J1-NN/PAxx)天然不中模式=不抽。
+pub fn draft_from_netlist(text : String) -> Array[DraftRow] {
+  let nets = w_netlist_nets(text)
+  let names : Array[Array[String]] = []
+  let pats : Array[Array[String]] = []
+  for _k in 0..<8 {
+    names.push([])
+    pats.push([])
+  }
+  for nm in nets {
+    let rule = w_net_pattern_rule(nm)
+    if rule < 0 {
+      continue
+    }
+    let b = names[rule]
+    if !b.contains(nm) {
+      b.push(nm)
+    }
+  }
+  let out : Array[DraftRow] = []
+  if names[0].length() > 0 {
+    out.push({
+      category: "Net Rule",
+      attr: "Required Nets",
+      value: w_join(names[0], ","),
+      kind: "结构化",
+      source: "规则提取: netlist 网名电源词表(\{names[0].length()} 网)",
+    })
+  }
+  if names[2].length() > 0 {
+    out.push({
+      category: "Crystal",
+      attr: "Osc Pins",
+      value: w_join(names[2], ","),
+      kind: "口头",
+      source: "规则提取: netlist 网名 XTAL",
+    })
+  }
+  if names[3].length() > 0 {
+    out.push({
+      category: "Pin Assignment",
+      attr: "USB0",
+      value: "USB 网在位（专用/复用候拍）",
+      kind: "口头",
+      source: "规则提取: netlist 网名 USB(\{names[3].length()} 网)",
+    })
+  }
+  if names[5].length() > 0 {
+    out.push({
+      category: "Pin Assignment",
+      attr: "RESET",
+      value: "复位网在位",
+      kind: "结构化",
+      source: "规则提取: netlist 网名 RESET",
+    })
+  }
+  if names[6].length() > 0 {
+    out.push({
+      category: "Pin Assignment",
+      attr: "WAKEUP",
+      value: "唤醒网在位",
+      kind: "结构化",
+      source: "规则提取: netlist 网名 WAKEUP",
+    })
+  }
+  out
+}

@@ -388,6 +388,7 @@ fn run_wish_args(args : Array[String]) -> Int32 {
 /// 三律); v1 只开 --pinout 腿(netlist/state/bom 腿候拍)。
 fn run_wishdraft_args(args : Array[String]) -> Int32 {
   let mut pinout_path = ""
+  let mut netlist_path = ""
   let mut i = 1
   while i < args.length() {
     let a = args[i]
@@ -398,31 +399,58 @@ fn run_wishdraft_args(args : Array[String]) -> Int32 {
       }
       pinout_path = args[i + 1]
       i = i + 2
+    } else if a == "--netlist" {
+      if i + 1 >= args.length() {
+        eprintln("wish-draft: --netlist 缺路径")
+        return 2
+      }
+      netlist_path = args[i + 1]
+      i = i + 2
     } else {
       eprintln(
-        "wish-draft: 未知旗 \{a}(v1 只开 --pinout 腿; netlist/state/bom 腿候拍)",
+        "wish-draft: 未知旗 \{a}(v1 开 --pinout/--netlist 腿; state/bom 腿候拍)",
       )
       return 2
     }
   }
-  if pinout_path.length() == 0 {
-    eprintln("wish-draft: 缺 --pinout <chips-csv>")
+  if pinout_path.length() == 0 && netlist_path.length() == 0 {
+    eprintln("wish-draft: 缺 --pinout/--netlist(至少一腿)")
     return 2
   }
-  let text = @fs.read_file_to_string(pinout_path) catch {
-    _err => {
-      eprintln("wish-draft: 读 pinout 失败 \{pinout_path}")
-      return 2
+  let mut pinout_text = ""
+  let mut netlist_text = ""
+  if pinout_path.length() != 0 {
+    let t = @fs.read_file_to_string(pinout_path) catch {
+      _err => {
+        eprintln("wish-draft: 读 pinout 失败 \{pinout_path}")
+        return 2
+      }
     }
+    pinout_text = t
   }
-  let rows1 = @wishlib.draft_from_pinout(text)
-  let rows2 = @wishlib.draft_from_pinout(text)
+  if netlist_path.length() != 0 {
+    let t = @fs.read_file_to_string(netlist_path) catch {
+      _err => {
+        eprintln("wish-draft: 读 netlist 失败 \{netlist_path}")
+        return 2
+      }
+    }
+    netlist_text = t
+  }
+  let rows1 : Array[@wishlib.DraftRow] = []
+  for r in @wishlib.draft_from_pinout(pinout_text) {
+    rows1.push(r)
+  }
+  for r in @wishlib.draft_from_netlist(netlist_text) {
+    rows1.push(r)
+  }
+  let rows2 = rows1
   let m1 = @wishlib.emit_draft_markdown(rows1)
   let m2 = @wishlib.emit_draft_markdown(rows2)
   let det = if m1 == m2 { "2/2" } else { "0/2" }
   println(m1)
   eprintln(
-    "EDAFAB-WISH-DRAFT: rows=\{rows1.length()} 待拍=\{rows1.length()} seed=\{@wishlib.draft_seed(text)} deterministic=\{det}",
+    "EDAFAB-WISH-DRAFT: rows=\{rows1.length()} 待拍=\{rows1.length()} seed=\{@wishlib.draft_seed(pinout_text + netlist_text)} deterministic=\{det}",
   )
   0
 }

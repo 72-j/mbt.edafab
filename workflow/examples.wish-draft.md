@@ -8,4 +8,9 @@
 | — | Pin Assignment | RESET | 复位专用 | 结构化 | 规则提取: pinout pin=17 reset_n |
 | — | Pin Assignment | WAKEUP | 唤醒专用 | 结构化 | 规则提取: pinout pin=18 wakeup |
 | — | Reference | VREF Source | 基准对在位（板内源候拍） | 口头 | 规则提取: pinout pin=42,43 vref 系 |
+| — | Net Rule | Required Nets | GND,3V3,5V,3V3A,DCDC_IN,DCDC_GND,GNDA,VREFH,VREFL,VDD_SOC,VDD_OTPCAP,VDD_PMCCAP,DCDC_LP | 结构化 | 规则提取: netlist 网名电源词表(13 网) |
+| — | Crystal | Osc Pins | XTALI,XTALO | 口头 | 规则提取: netlist 网名 XTAL |
+| — | Pin Assignment | USB0 | USB 网在位（专用/复用候拍） | 口头 | 规则提取: netlist 网名 USB(2 网) |
+| — | Pin Assignment | RESET | 复位网在位 | 结构化 | 规则提取: netlist 网名 RESET |
+| — | Pin Assignment | WAKEUP | 唤醒网在位 | 结构化 | 规则提取: netlist 网名 WAKEUP |
 
