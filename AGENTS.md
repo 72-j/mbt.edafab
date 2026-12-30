@@ -197,3 +197,23 @@ MoonBit 工程：EDA 计划编译器与审计器（plan/audit/netdiff/scaffold �
     裸置(let _ =); match 臂 let+语句裹 {}(家法第 1 形再现)。
     ⑦ **无 ToUnicode 的 Identity-H=双方各自乱码**(pypdf/pymupdf 亦
     乱——不对照乱码段); CID=Unicode 直书不是通则, 别赌。
+
+21. **m2 保真门役坑账五笔**(2026-12-30, 编译器逐处自供):
+    ① **`ref` 也是保留字**(参数名咬 [0035] reserved_keyword)——保留字
+    族再扩员: ...ref。改 refidx 类名避。
+    ② **moon.pkg 别名语法=`"path" @alias` 非 `as @alias`**(rules 包
+    `@owlcore` 同款照抄即活, 凭 Rust/ES 习惯写 as 即 [3002])。
+    ③ **String::split 返 Iter[StringView] 非 Array**——链上 `.collect()`
+    后才能 `[i]` 索引(paramgen 三小坑「split 产 StringView」的 Iter 面
+    扩形); `String::char_at`/`char_code` 本版不存在——首字符取法=
+    for-in 首项+break。
+    ④ **单字段元组字面量歧义再现**——`[{ x, y }]` 被读 struct 形咬
+    [4014]「tuple type not a struct」, 正形=`[(x, y)]`(同 [0022] 族:
+    值形态全形消歧)。
+    ⑤ **计数器漏写=unused_mut 咬**——重构时 hits 只声明不累计,
+    [0015] 当场咬; 计数器写入点与声明点同笔自查。
+    m2 判词: 门=fixture 气密面(词文本集全等, wbtest 100% 绿)+真册
+    勘定仪(ref-pymupdf-chars.csv 字符 origin 参照+--ref/--floor 非回
+    归地板)——原 todo「match=100%」隐含解码齐平(DS 的 CFF/CJK 面
+    双方各自乱码不可比), 100% 改锚在**可解码面**随解码役上调地板
+    (让位留痕, 依据 AGENTS 坑账 ⑦)。

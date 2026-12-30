@@ -4,13 +4,26 @@
 fn main {
   let args = @env.args()
   let mut path = ""
+  let mut ref_path = ""
+  let mut floor = -1
   let mut i = 1
   while i < args.length() {
-    path = args[i]
-    i = i + 1
+    let a = args[i]
+    if a == "--ref" && i + 1 < args.length() {
+      ref_path = args[i + 1]
+      i = i + 2
+    } else if a == "--floor" && i + 1 < args.length() {
+      floor = parse_cli_int(args[i + 1])
+      i = i + 2
+    } else {
+      path = a
+      i = i + 1
+    }
   }
   if path == "" {
-    eprintln("PDFX-ERR: usage: moon run pdfx -- <pdf>")
+    eprintln(
+      "PDFX-ERR: usage: moon run pdfx -- <pdf> [--ref <csv>] [--floor <n>]",
+    )
     return
   }
   let bytes = @fs.read_file_to_bytes(path) catch {
@@ -40,6 +53,31 @@ fn main {
   eprintln(
     "PDFX: pages=\{nums.length()} words=\{runs.length()} encrypted=\{enc}",
   )
+  if ref_path != "" {
+    let refidx = load_ref(ref_path) catch {
+      _ => {
+        eprintln("PDFX-ERR: ref 装载失败: \{ref_path}")
+        return
+      }
+    }
+    let (hits, total, per) = verify_runs(runs, refidx)
+    let pct = if total > 0 { hits * 100 / total } else { 0 }
+    let mut below = 0
+    for kv in per {
+      let (ph, pm) = kv.1
+      if ph * 100 < floor * (ph + pm) && ph + pm > 0 {
+        below = below + 1
+        eprintln("PDFX-TEXT-LOW: page \{kv.0} match=\{ph}/\{ph + pm}")
+      }
+    }
+    let verdict = if floor >= 0 && pct < floor { "FAIL" } else { "PASS" }
+    eprintln(
+      "PDFX-TEXT: \{verdict} pages=\{per.length()}/\{refidx.pages} match=\{hits}/\{total} (\{pct}%) floor=\{floor} low=\{below}",
+    )
+    if verdict == "FAIL" {
+      let _ = @sys.exit(1)
+    }
+  }
   // 产物: 手拼保守形(JSON)——判词链宪法 stdout=产物
   let mut buf = "{\"pdf\":\""
   buf = buf + json_escape(path)
@@ -58,6 +96,18 @@ fn main {
   }
   buf = buf + "]}"
   println(buf)
+}
+
+///|
+fn parse_cli_int(s : String) -> Int32 {
+  let mut v = 0
+  for ch in s {
+    let ci = ch.to_int()
+    if ci >= 0x30 && ci <= 0x39 {
+      v = v * 10 + (ci - 0x30)
+    }
+  }
+  v
 }
 
 ///|
