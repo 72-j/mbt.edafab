@@ -18,6 +18,7 @@ run_native audit boards/A/netlist.protel2 --pinplan boards/A/pinplan.csv
 run_native netdiff boards/A/netlist.protel2 boards/A/netlist.protel2
 run_native scaffold hpm5361-core
 run_native wish boards/A/wish-A.md --pinplan boards/A/pinplan.csv --board boards/A/board.toml
+run_native wish-draft --pinout chips/hpm5361-lqfp64/pinout-hpm5361-lqfp64.csv
 
 moon build --target wasm >/dev/null 2>&1
 # 主件路径钉死(moon 产物形: build/<模块名>.wasm)——find 通配会咬中
@@ -32,10 +33,11 @@ run_wasm audit boards/A/netlist.protel2 --pinplan boards/A/pinplan.csv
 run_wasm netdiff boards/A/netlist.protel2 boards/A/netlist.protel2
 run_wasm scaffold hpm5361-core
 run_wasm wish boards/A/wish-A.md --pinplan boards/A/pinplan.csv --board boards/A/board.toml
+run_wasm wish-draft --pinout chips/hpm5361-lqfp64/pinout-hpm5361-lqfp64.csv
 
-for c in plan audit netdiff scaffold wish; do
+for c in plan audit netdiff scaffold wish wish-draft; do
   if ! cmp -s "/tmp/edafab-e2e-native-$c.json" "/tmp/edafab-e2e-wasm-$c.json"; then
     echo "EDAFAB-E2E: FAIL ($c 双运行时产物漂移)"; exit 1
   fi
 done
-echo "EDAFAB-E2E: PASS plan+audit+netdiff+scaffold+wish 双运行时同字节"
+echo "EDAFAB-E2E: PASS plan+audit+netdiff+scaffold+wish+wish-draft 双运行时同字节"

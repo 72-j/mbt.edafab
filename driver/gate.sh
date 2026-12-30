@@ -26,6 +26,13 @@ sed '0,/| W-06 |/s//| W-05 |/' boards/A/wish-A.md > /tmp/edafab-wish-dup.md
 if moon run . -- wish /tmp/edafab-wish-dup.md 2>/dev/null >/dev/null; then
   echo "EDAFAB-GATE: FAIL (wish 红脸未红)"; exit 1
 fi
+# wish-draft: DS 腿草案 REGEN≡DISK(建议器: 红脸=read 面, 语义红脸候 --ai 让位留痕)
+moon run . -- wish-draft --pinout chips/hpm5361-lqfp64/pinout-hpm5361-lqfp64.csv 2>/tmp/edafab-wd-stderr.txt > /tmp/edafab-wish-draft.md
+grep -q "^EDAFAB-WISH-DRAFT: rows=" /tmp/edafab-wd-stderr.txt
+cmp -s /tmp/edafab-wish-draft.md workflow/examples.wish-draft.md
+if moon run . -- wish-draft --pinout /tmp/edafab-absent-xyz.csv 2>/dev/null >/dev/null; then
+  echo "EDAFAB-GATE: FAIL (wish-draft read 红脸未红)"; exit 1
+fi
 # audit: 金样本四查绿+REGEN≡DISK
 moon run . -- audit boards/A/netlist.protel2 --pinplan boards/A/pinplan.csv 2>/tmp/edafab-audit-stderr.txt > /tmp/edafab-audit.json
 grep -q "^EDAFAB-AUDIT: PASS" /tmp/edafab-audit-stderr.txt

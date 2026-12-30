@@ -19,6 +19,7 @@ pub fn edafab_main(args : Array[String]) -> Int32 {
       run_scaffold(args[1])
     }
     "wish" => run_wish_args(args)
+    "wish-draft" => run_wishdraft_args(args)
     cmd => {
       eprintln("edafab: 未知命令 \{cmd}")
       print_usage()
@@ -44,6 +45,9 @@ fn print_usage() -> Unit {
   )
   eprintln(
     "  wish <wish.md> [--pinplan <csv>] [--board <toml>]  愿望账本三门, JSON->stdout",
+  )
+  eprintln(
+    "  wish-draft --pinout <chips-csv>      愿望草案器(建议器: 规则行+证据坐标), md->stdout",
   )
 }
 
@@ -371,4 +375,50 @@ fn run_wish_args(args : Array[String]) -> Int32 {
   } else {
     1
   }
+}
+
+///|
+/// wish-draft 命令体: 摄入工件 → 确定性草案(六列, 出处=证据坐标) →
+/// markdown(stdout) + 锚(stderr)。建议器无违章语义——红脸=read 面
+/// (语义红脸候 --ai 缝, 让位留痕); 双跑自证 deterministic=2/2(草案
+/// 三律); v1 只开 --pinout 腿(netlist/state/bom 腿候拍)。
+fn run_wishdraft_args(args : Array[String]) -> Int32 {
+  let mut pinout_path = ""
+  let mut i = 1
+  while i < args.length() {
+    let a = args[i]
+    if a == "--pinout" {
+      if i + 1 >= args.length() {
+        eprintln("wish-draft: --pinout 缺路径")
+        return 2
+      }
+      pinout_path = args[i + 1]
+      i = i + 2
+    } else {
+      eprintln(
+        "wish-draft: 未知旗 \{a}(v1 只开 --pinout 腿; netlist/state/bom 腿候拍)",
+      )
+      return 2
+    }
+  }
+  if pinout_path.length() == 0 {
+    eprintln("wish-draft: 缺 --pinout <chips-csv>")
+    return 2
+  }
+  let text = @fs.read_file_to_string(pinout_path) catch {
+    _err => {
+      eprintln("wish-draft: 读 pinout 失败 \{pinout_path}")
+      return 2
+    }
+  }
+  let rows1 = @wishlib.draft_from_pinout(text)
+  let rows2 = @wishlib.draft_from_pinout(text)
+  let m1 = @wishlib.emit_draft_markdown(rows1)
+  let m2 = @wishlib.emit_draft_markdown(rows2)
+  let det = if m1 == m2 { "2/2" } else { "0/2" }
+  println(m1)
+  eprintln(
+    "EDAFAB-WISH-DRAFT: rows=\{rows1.length()} 待拍=\{rows1.length()} seed=\{@wishlib.draft_seed(text)} deterministic=\{det}",
+  )
+  0
 }
