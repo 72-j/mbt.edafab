@@ -10,7 +10,7 @@
 #   dcdc/pmc_power/cap + 新增 vpll(PLL 电源)/usb_vbus(USB VBUS)/usb(USB 专用差分脚, io_power=VUSB)
 # 列: pin,name,type,io_power,alt,alt_iomux,analog
 #   alt=数字复用功能(括号内 ALT 号)  alt_iomux=PY 组常电域第二套复用(P 前缀)  analog=模拟功能
-# 本件=一次性抽取形(探针脚本本地卷未入仓); 工具化(pinout_from_datasheet 同族再生器)候拍
+# 再生器=同目录 pinout_gen.py(2026-12-30 捞回入仓; dump 前置已内置); PDFX-PINMUX 全七列工具化=pdfx m 系候拍
 1,PA05,gpio,VIO_B00,GPIO_A_05(ALT0) GPTMR1_COMP_2(ALT1) UART1_DE(ALT2) UART1_RTS(ALT3) SPI0_SCLK(ALT5) MCAN1_TXD(ALT7) PWM0_P_1(ALT16) PWM1_P_5(ALT17) TRGM0_P_05(ALT18) RDC0_EXC_N(ALT19) QEI1_B(ALT20) QEO1_B(ALT21) SEI1_CK(ALT22) JTAG_TDI(ALT24),,
 2,PA04,gpio,VIO_B00,GPIO_A_04(ALT0) UART1_CTS(ALT3) SPI0_CS_0(ALT5) MCAN1_RXD(ALT7) PWM0_P_0(ALT16) PWM1_P_4(ALT17) TRGM0_P_04(ALT18) RDC0_EXC_P(ALT19) QEI1_A(ALT20) QEO1_A(ALT21) SEI1_DE(ALT22) JTAG_TDO(ALT24),,
 3,PA08,gpio,VIO_B00,GPIO_A_08(ALT0) GPTMR0_COMP_1(ALT1) UART2_TXD(ALT2) I2C2_SCL(ALT4) SPI3_CS_2(ALT5) MCAN2_TXD(ALT7) PWM0_P_4(ALT16) PWM0_FAULT_0(ALT18) JTAG_TRST(ALT24),,
