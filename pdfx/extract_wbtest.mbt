@@ -25,11 +25,12 @@ fn pad10(n : Int32) -> String {
 fn build_fixture() -> Array[Byte] {
   let s1 = "BT /F1 10 Tf 10 100 Td (PA05) Tj 5 0 Td (PIN1) Tj ET"
   let s2 = "BT /F1 10 Tf 2 0 0 2 40 50 Tm (SC) Tj ET"
-  let s3 = "BT /F1 10 Tf 0 1 -1 0 60 50 Tm (RV) Tj ET"
+  let s3 = "BT /F1 10 Tf 0 1 -1 0 60 50 Tm (RV) Tj ET BT /F1 10 Tf 0 1 -1 0 80 50 Tm (PA04) Tj ET BT /F1 10 Tf 0 1 -1 0 80 20 Tm (64) Tj ET BT /F1 10 Tf 0 1 -1 0 120 50 Tm (VSS) Tj ET BT /F1 10 Tf 0 1 -1 0 120 20 Tm (59) Tj ET"
+  let s4 = "BT /F1 10 Tf 10 100 Td (PA05) Tj 50 0 Td (1) Tj 50 0 Td (75) Tj 50 0 Td (XTALO) Tj -150 -10 Td (PA04) Tj 50 0 Td (2) Tj 50 0 Td (74) Tj 50 0 Td (XTALI) Tj ET"
   let header = "%PDF-1.4\n"
   let objs = [
     obj_block(1, "<< /Type /Catalog /Pages 2 0 R >>"),
-    obj_block(2, "<< /Type /Pages /Kids [3 0 R 6 0 R 8 0 R] /Count 3 >>"),
+    obj_block(2, "<< /Type /Pages /Kids [3 0 R 6 0 R 8 0 R 10 0 R] /Count 4 >>"),
     obj_block(
       3, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 200] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
     ),
@@ -43,6 +44,10 @@ fn build_fixture() -> Array[Byte] {
       8, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 200] /Resources << /Font << /F1 4 0 R >> >> /Contents 9 0 R >>",
     ),
     stream_obj(9, s3),
+    obj_block(
+      10, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 200] /Resources << /Font << /F1 4 0 R >> >> /Contents 11 0 R >>",
+    ),
+    stream_obj(11, s4),
   ]
   let mut doc = header
   let offs : Array[Int32] = []
@@ -51,12 +56,12 @@ fn build_fixture() -> Array[Byte] {
     doc = doc + o
   }
   let xref_off = doc.length()
-  doc = doc + "xref\n0 10\n0000000000 65535 f \n"
+  doc = doc + "xref\n0 12\n0000000000 65535 f \n"
   for off in offs {
     doc = doc + "\{pad10(off)} 00000 n \n"
   }
   doc = doc +
-    "trailer\n<< /Size 10 /Root 1 0 R >>\nstartxref\n\{xref_off}\n%%EOF\n"
+    "trailer\n<< /Size 12 /Root 1 0 R >>\nstartxref\n\{xref_off}\n%%EOF\n"
   let arr : Array[Byte] = []
   for ch in doc {
     arr.push(ch.to_int().to_byte())
@@ -73,7 +78,7 @@ test "m1 词表器: fixture 双页四断言(Td 链/缩放 Tm/字体名/锚面)" 
   let runs = extract_all(pdf) catch {
     err => fail("抽取红: \{err.to_string()}")
   }
-  assert_eq(runs.length(), 4)
+  assert_eq(runs.length(), 16)
   assert_eq(runs[0].text, "PA05")
   assert_eq(runs[0].page, 1)
   assert_eq(runs[0].x, 10.0)
@@ -115,10 +120,11 @@ test "m3 MD 方言 v1: 页头/同带行/旋转节/确定性双跑" {
   let runs = extract_all(pdf) catch {
     err => fail("抽取红: \{err.to_string()}")
   }
-  let m = build_md(runs, 3)
+  let m = build_md(runs, 4)
   assert_true(m.text.contains("## Page 1"))
   assert_true(m.text.contains("## Page 2"))
   assert_true(m.text.contains("## Page 3"))
+  assert_true(m.text.contains("## Page 4"))
   // PA05+PIN1 同 y=100 → 同带一行, x 排序 PA05 在前
   assert_true(m.text.contains("PA05 PIN1"))
   // 旋转节: 页 3 RV 独立 [R] 行
@@ -129,11 +135,12 @@ test "m3 MD 方言 v1: 页头/同带行/旋转节/确定性双跑" {
   let head = parts[0].to_owned()
   assert_false(head.contains("### Rotated"))
   assert_true(parts[1].to_owned().contains("[R] (60, 50) RV"))
-  // 计数: 3 带+1 旋转行=4? 页1 带1+页2 带1+页3 普通带0+旋转1 → lines=3
-  assert_eq(m.lines, 3)
-  assert_eq(m.tables, 0)
   // 确定性: 双跑同输出
-  let m2 = build_md(runs, 3)
+  // p4 表格带: 双带共享列锚→GFM 表(4 脚配对)
+  assert_eq(m.tables, 1)
+  // 计数: 普通带 4(p1 1+p2 1+p3 0+p4 2 入表)+旋转行 5=9
+  assert_eq(m.lines, 9)
+  let m2 = build_md(runs, 4)
   assert_eq(m.text, m2.text)
 }
 
@@ -188,4 +195,31 @@ test "m5 pinout: 旋转配对/类型词表/复合名" {
   assert_eq(name_type("VDD_PMCCAP"), "cap")
   assert_eq(name_type("PA24/USB_DP"), "gpio")
   assert_eq(name_type("XTALO"), "xtal")
+}
+
+///|
+test "m6 pinout 合账: 双面配对+类型词表+冲突零" {
+  let pdf = open_pdf(build_fixture()) catch {
+    err => fail("fixture 解析红: \{err.to_string()}")
+  }
+  let runs = extract_all(pdf) catch {
+    err => fail("抽取红: \{err.to_string()}")
+  }
+  let m = build_md(runs, 4)
+  let sc = scan_tables(m.text)
+  let (rows, _rowpages, pins, conflicts) = build_pinout(sc.pairs, runs, 4)
+  assert_eq(conflicts, 0)
+  assert_eq(pins, 6)
+  let has64 = rows
+    .iter()
+    .any(fn(r) { r[0] == "64" && r[1] == "PA04" && r[2] == "gpio" })
+  assert_true(has64)
+  let has75 = rows
+    .iter()
+    .any(fn(r) { r[0] == "75" && r[1] == "XTALO" && r[2] == "xtal" })
+  assert_true(has75)
+  let has59 = rows
+    .iter()
+    .any(fn(r) { r[0] == "59" && r[1] == "VSS" && r[2] == "ground" })
+  assert_true(has59)
 }

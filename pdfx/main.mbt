@@ -40,11 +40,12 @@ fn main {
     eprintln(
       "PDFX-ERR: usage: moon run pdfx -- <pdf> [--ref <csv>] [--floor <n>]",
     )
-    return
+    let _ = @sys.exit(2)
   }
   let bytes = @fs.read_file_to_bytes(path) catch {
     _ => {
       eprintln("PDFX-ERR: read failed: \{path}")
+      let _ = @sys.exit(1)
       return
     }
   }
@@ -55,6 +56,7 @@ fn main {
   let pdf = open_pdf(arr) catch {
     err => {
       eprintln("PDFX-ERR: parse failed: \{err.to_string()}")
+      let _ = @sys.exit(1)
       return
     }
   }
@@ -62,6 +64,7 @@ fn main {
   let runs = extract_all(pdf) catch {
     err => {
       eprintln("PDFX-ERR: extract failed: \{err.to_string()}")
+      let _ = @sys.exit(1)
       return
     }
   }
@@ -84,6 +87,7 @@ fn main {
       let ref_text = @fs.read_file_to_string(cross_path) catch {
         _ => {
           eprintln("PDFX-ERR: crosscheck 参照读失败: \{cross_path}")
+          let _ = @sys.exit(1)
           return
         }
       }
@@ -130,6 +134,7 @@ fn main {
     let refidx = load_ref(ref_path) catch {
       _ => {
         eprintln("PDFX-ERR: ref 装载失败: \{ref_path}")
+        let _ = @sys.exit(1)
         return
       }
     }

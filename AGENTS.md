@@ -259,3 +259,15 @@ MoonBit 工程：EDA 计划编译器与审计器（plan/audit/netdiff/scaffold �
     行=56/57 合并脚名(PA25/USB_DM 图 3 合名 vs PINMUX 表 1 纯名
     PA25——DS 内部两表各自为真, 非错配; 配对位全对)——如实记账,
     归一规则候拍(NyaCSV 出面/parse_string 读参照双面已用)。
+
+25. **m6 PDFX-GATE 役坑账三笔**(2026-12-30, 实弹逐处自供):
+    ① **main 错误路径必抬 exit**——eprintln 判词后裸 return=exit 0,
+    红脸(截断流)以 rc=0「成功」闯门; 判词链宪法 exit 码账(读红=1/
+    用法违章=2)逐出口落实——门红脸用 rc 判, 不用判词串判。
+    ② **fixture=程序化合成+仓内文件双形**——wbtest 内联 builder(罐
+    面)+driver/make_fixture.py 落盘 workflow/fixture.pdf(REGEN≡DISK
+    面), 同一四页语义两处实现; REGEN 三件差分(words.json/ds.md/
+    pinout.csv)吃仓内 fixture=气密可门。
+    ③ **补丁锚 fmt 漂移连环**——fmt 折行/别名归一/Int32 归一三效应
+    叠加, 同一 old_string 三次失配; 定谳动作=动刀前 sed 现形, 不凭
+    上一次读的面; 残句插入(eprintln 拼进新行)自查=写后 grep。

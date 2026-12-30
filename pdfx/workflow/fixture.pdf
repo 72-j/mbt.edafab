@@ -1,0 +1,65 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R 6 0 R 8 0 R 10 0 R] /Count 4 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 200] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Length 52 >>
+stream
+BT /F1 10 Tf 10 100 Td (PA05) Tj 5 0 Td (PIN1) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 200] /Resources << /Font << /F1 4 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 40 >>
+stream
+BT /F1 10 Tf 2 0 0 2 40 50 Tm (SC) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 200] /Resources << /Font << /F1 4 0 R >> >> /Contents 9 0 R >>
+endobj
+9 0 obj
+<< /Length 214 >>
+stream
+BT /F1 10 Tf 0 1 -1 0 60 50 Tm (RV) Tj ET BT /F1 10 Tf 0 1 -1 0 80 50 Tm (PA04) Tj ET BT /F1 10 Tf 0 1 -1 0 80 20 Tm (64) Tj ET BT /F1 10 Tf 0 1 -1 0 120 50 Tm (VSS) Tj ET BT /F1 10 Tf 0 1 -1 0 120 20 Tm (59) Tj ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 200] /Resources << /Font << /F1 4 0 R >> >> /Contents 11 0 R >>
+endobj
+11 0 obj
+<< /Length 157 >>
+stream
+BT /F1 10 Tf 10 100 Td (PA05) Tj 50 0 Td (1) Tj 50 0 Td (75) Tj 50 0 Td (XTALO) Tj -150 -10 Td (PA04) Tj 50 0 Td (2) Tj 50 0 Td (74) Tj 50 0 Td (XTALI) Tj ET
+endstream
+endobj
+xref
+0 12
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000134 00000 n 
+0000000260 00000 n 
+0000000330 00000 n 
+0000000432 00000 n 
+0000000558 00000 n 
+0000000648 00000 n 
+0000000774 00000 n 
+0000001039 00000 n 
+0000001167 00000 n 
+trailer
+<< /Size 12 /Root 1 0 R >>
+startxref
+1376
+%%EOF
