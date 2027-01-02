@@ -11,6 +11,7 @@ pub fn edafab_main(args : Array[String]) -> Int32 {
     "plan" => run_plan_args(args)
     "audit" => run_audit_args(args)
     "devices" => run_devices_args(args)
+    "bom" => run_bom_args(args)
     "netdiff" => run_netdiff_args(args)
     "scaffold" => {
       if args.length() < 2 {
@@ -674,4 +675,44 @@ fn run_devices_args(args : Array[String]) -> Int32 {
     "EDAFAB-DEVICES: PASS devices=\{records.length()} placement=\{placement_n} pages=\{page_kinds.length()}",
   )
   0
+}
+
+///|
+/// bom 命令体: devices.toml → BOM 派生件 CSV(stdout) + 判词(stderr)。
+/// 真源立后 BOM=派生件门锁(d1 §四)——bom∈{yes,no} 违章红脸。
+fn run_bom_args(args : Array[String]) -> Int32 {
+  if args.length() != 2 {
+    eprintln("bom: 用法 bom <devices.toml>")
+    return 2
+  }
+  let text = @fs.read_file_to_string(args[1]) catch {
+    _err => {
+      eprintln("bom: 读 devices 失败 \{args[1]}")
+      return 2
+    }
+  }
+  // devices.toml=TOML 面(d2 发射回环——parse_devices_toml 适配;
+  // 勿吃 netlist 方括号方言——d3 首航方言错配实钉 bom=0)
+  let records = match parse_devices_toml(text) {
+    Ok(rs) => rs
+    Err(msg) => {
+      eprintln("bom: devices 解析红: \{msg}")
+      return 1
+    }
+  }
+  if records.length() == 0 {
+    eprintln("EDAFAB-BOM: FAIL devices=0 (零器件记录)")
+    return 1
+  }
+  match @auditlib.bom_gate(records) {
+    Err(msg) => {
+      eprintln("EDAFAB-BOM: FAIL \{msg}")
+      return 1
+    }
+    Ok(rows) => {
+      println(@auditlib.emit_bom_csv(rows))
+      eprintln("EDAFAB-BOM: PASS bom=\{rows.length()}")
+      0
+    }
+  }
 }

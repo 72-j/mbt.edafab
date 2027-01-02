@@ -87,6 +87,14 @@ cmp -s /tmp/edafab-scaf.json workflow/examples.scaffold.json
 if moon run . -- scaffold "" 2>/dev/null >/dev/null; then
   echo "EDAFAB-GATE: FAIL (scaffold 红脸未红)"; exit 1
 fi
+# bom: devices→BOM 派生件 CSV REGEN≡DISK+红脸(bom 值违章)
+moon run . -- bom workflow/examples.devices.toml 2>/tmp/edafab-bom-stderr.txt > /tmp/edafab-bom.csv
+grep -q "^EDAFAB-BOM: PASS bom=54" /tmp/edafab-bom-stderr.txt
+cmp -s /tmp/edafab-bom.csv workflow/examples.bom.csv
+sed 's/bom = "yes"/bom = "y"/' workflow/examples.devices.toml > /tmp/edafab-dev-bad.toml
+if moon run . -- bom /tmp/edafab-dev-bad.toml 2>/dev/null >/dev/null; then
+  echo "EDAFAB-GATE: FAIL (bom 违章红脸未红)"; exit 1
+fi
 # devices: 金样本头节记录→devices.toml REGEN≡DISK+红脸(placement 缺件)
 moon run . -- devices boards/A/netlist.protel2 --placement boards/A/live/placement_state-live.csv 2>/tmp/edafab-dv-stderr.txt > /tmp/edafab-devices.toml
 grep -q "^EDAFAB-DEVICES: PASS devices=54 placement=54 pages=4" /tmp/edafab-dv-stderr.txt

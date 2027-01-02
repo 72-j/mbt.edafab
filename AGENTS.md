@@ -422,3 +422,20 @@ MoonBit 工程：EDA 计划编译器与审计器（plan/audit/netdiff/scaffold �
     斜杠); 症状=变量 unused+渲染面字面 \{ ——双证齐查。
     ⑦ **Browse 帧超高底截再现**——双窗(20)+状态区(1)=21>Frame 20
     ——窗高压 1 让位(逐项数纪律的算术版: main_h=term.height-1)。
+
+33. **d3 BOM 门役坑账四笔**(2027-01-02, 罐/门实弹自供):
+    ① **方言错配首航**——bom 命令初版吃 netlist 方括号解析器
+    (parse_devices_records)读 devices.toml(TOML 形)=[[device]] 段
+    长度>1 不入独占 [ 判定=零记录 bom=0 静默——**命令的解析器与
+    数据方言对账**(d2 发射面 TOML——回环=parse_devices_toml 适
+    配); 罐白盒绿(直构)/命令红(实链)——两面对账咬出。
+    ② **toml 库跨包变体全前缀**——TomlArray/TomlString/TomlTable
+    裸用 [4021]——@toml.TomlArray(arr) 全前缀正形。
+    ③ **Map 读面推断破**——map["device"] 返 _/0? 推断破 [4014]——
+    **显式 get+注型**(`let v : TomlValue? = map.get("device")`)
+    (坑账 10 同族: 跨包泛型推断不达)。
+    ④ **DeviceRecord 只读面**——pub struct 跨包构造 [4036] "read-
+    only type"——**pub(all) 升**(跨包构造=InvokePlan 先例; 字段
+    可读构造双开)。
+    附: **python 锚 fmt 失配再咬**(run_bom_args 换装两次未中——
+    sed 现形纪律反复入账); x/fs is_file catch 折行(fmt 随笔)。

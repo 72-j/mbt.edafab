@@ -13,7 +13,7 @@
 /// 器件记录(头节一方括号块; v1 七字段——designator 必, 余缺席=空
 /// 串如实显形, 发射面空值键缺省)。
 #derive(Debug)
-pub struct DeviceRecord {
+pub(all) struct DeviceRecord {
   designator : String
   value : String // PARTTYPE
   footprint : String // FOOTPRINT

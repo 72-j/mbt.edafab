@@ -96,6 +96,7 @@ description: >-
 | `EDAFAB-NETDIFF: … added/removed/changed` | 两版网表对拍 | 差异即供词（改版审计面），零差异=PASS |
 | `EDAFAB-SCAFFOLD: PASS pages=4` | 四页命名形骨架计划 | 新板起点 |
 | `A-GATE: PASS wasm罐=N/N native罐=N/N` | adapter/easyeda 双目标罐门（门面 adapter/easyeda/driver/gate.sh） | FAIL→读罐计数行→复跑 `adapter/easyeda/driver/gate.sh` 分步显形 |
+| `EDAFAB-BOM: PASS bom=N` | BOM 派生件 CSV（devices.toml bom=yes 过滤+∈{yes,no} 门锁） | FAIL→读违章件号行→devices.toml 手改=破门面，走 devices 命令重发射 |
 | `EDAFAB-WISH-STATUS: PASS 节=N 愿=N 当前=生@N 口语=U/A` | wish --status 生命卷状态图（人读派生视图 stdout） | 面板只读轮询用；三门面走 `wish <md>` 不带 --status |
 | `T-GATE: PASS 罐=N/N 快照烟测=Browse 全链+composer+立卷` | tui 实时共编辑终端门（门面 tui/driver/gate.sh, native-only） | FAIL→读罐计数/烟测行→复跑 `tui/driver/gate.sh` 分步显形；用户操作键位=e 向导/q 退/Tab 切视图/Enter 提交 composer |
 | `edafab-tui: 立卷讫 boards/<slug>/wish-A.md` | 立卷发射器（缘起@0 照录+五相骨架+机器注——零 AI 确定性模板） | 径已在=换 --slug；立卷后 TUI 直进，composer 敲 `长@1 内容` 续 |

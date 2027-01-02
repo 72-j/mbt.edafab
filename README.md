@@ -71,6 +71,7 @@ moon run . -- <命令> [args]             # 仓内源码跑
 | wish-draft | `wish-draft --pinout <chips-csv>` | 草案 markdown | `EDAFAB-WISH-DRAFT` |
 | wish-fill | `wish-fill --board <toml> --wish <md>` | 生@N delta 节 markdown | `EDAFAB-WISH-FILL` |
 | devices | `devices <netlist> [--placement <live.csv>]` | devices.toml 元器件真源 v1 | `EDAFAB-DEVICES` |
+| bom | `bom <devices.toml>` | BOM 派生件 CSV（bom∈{yes,no} 门锁） | `EDAFAB-BOM` |
 
 输入件真源链（文件按主语归位）：
 
