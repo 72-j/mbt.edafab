@@ -100,7 +100,7 @@ description: >-
 
 - 相集：**缘起@0**（口语原话，无 schema 不进三门）→ **生@1**（六列
   表，创立后不可改）→ **长@N**（功能追加）→ **化@N**（评审，记审
-  对象）→ **收@N**（交付收割，全住址记账）→ **藏@N**（方法论沉淀）。
+  对象）→ **收@N 受理/不收**（判词词入标题=人唯笔·二值机器不猜；交付收割全住址记账）→ **藏@N**（方法论沉淀）。
 - 类目词表：Board Outline/Header/Power Tree/Net Rule/Pin Assignment/
   Crystal/Sheet Plan/Placement Exception/Region/Reference。
 - 普通用户最低门槛入口=生/长/化 节内 `: ` 口语行直写；你转写→
