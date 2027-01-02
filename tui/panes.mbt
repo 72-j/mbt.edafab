@@ -19,25 +19,25 @@ pub fn browse_view(model : TuiModel) -> Node {
   let verdict_mark = if v.errors > 0 { "[FAIL]" } else { "[PASS]" }
   let seal_mark = if v.w5_sealed { "已封卷" } else { "未封卷" }
   let cols : Array[@widgets.TableColumn] = [
-    { title: "id", width: 6, },
-    { title: "类目", width: 18, },
-    { title: "属性", width: 14, },
-    { title: "值", width: 22, },
-    { title: "形", width: 8, },
-    { title: "出处", width: 20, },
+    { title: "id", width: 5, },
+    { title: "类目", width: 13, },
+    { title: "属性", width: 10, },
+    { title: "值", width: 12, },
+    { title: "形", width: 6, },
+    { title: "出处", width: 8, },
   ]
   let rows : Array[Array[String]] = []
   for r in doc.rows {
     rows.push([r.id, r.category, r.attr, r.value, r.kind, r.source])
   }
   let tbl = if rows.length() > 0 {
-    @widgets.table(columns=cols, rows~, size={ width: 86, height: 10, })
+    @widgets.table(columns=cols, rows~, size={ width: 56, height: 10, })
   } else {
     text("(零愿望行——composer 敲 长@1 内容 建节)")
   }
-  panel(
+  let left = panel(
     "生命卷 \{model.path}",
-    88,
+    58,
     20,
     [
       text("相节: \{sec_line} · 待转写 \{doc.oral_user + doc.oral_agent}"),
@@ -48,8 +48,57 @@ pub fn browse_view(model : TuiModel) -> Node {
       @widgets.status_line(
         left="e 向导 · q 退 · Tab 切源文 · Enter 提交",
         right=model.status,
-        width=86,
+        width=56,
       ),
+    ],
+  )
+  hstack(gap=1, [left, info_view(model)])
+}
+
+///|
+/// 真源信息窗(右窗——径/卷名/板键/真源链位次/门/当前相——简要说
+/// 明常驻)。真源链=第一性原理卷三层+意图/元器件层(d 系)——
+/// wish 行=本卷位次标。
+pub fn info_view(model : TuiModel) -> Node {
+  // 径拆: boards/<板键>/wish-A.md——文件名/板键
+  let path = model.path
+  let mut file_name = path
+  let mut board = "?"
+  if path.contains("/") {
+    let segs : Array[String] = []
+    for seg in path.split("/") {
+      segs.push(seg.to_string())
+    }
+    if segs.length() >= 2 {
+      file_name = segs[segs.length() - 1]
+      board = segs[segs.length() - 2]
+    }
+  }
+  let v = model.verdict
+  let cur = @wishlib.status_current_phase(model.doc)
+  let phase_line = match v.w5_sealed {
+    true => "已封卷"
+    false => "未封卷"
+  }
+  panel(
+    "真源",
+    28,
+    20,
+    [
+      text("径: \{path}"),
+      text("卷: \{file_name}"),
+      text("板: \{board}"),
+      text("──────────────"),
+      text("真源链:"),
+      text(" chips pinout 事实"),
+      text(" pinplan 决策"),
+      text(" wish 意图◀本卷"),
+      text(" devices 元器件"),
+      text(" netlist 网块"),
+      text("──────────────"),
+      text("门: wish <md>"),
+      text("锚: EDAFAB-WISH"),
+      text("相: \{cur} · \{phase_line}"),
     ],
   )
 }

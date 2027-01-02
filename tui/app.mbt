@@ -6,6 +6,7 @@
 using @rabbita_tui {
   cell,
   delay,
+  hstack,
   text,
   vstack,
   type Cmd,
@@ -166,7 +167,7 @@ pub fn tui_snapshot(model : TuiModel, keys : Array[Key]) -> String {
   for k in keys {
     ignore(app.step(emit, TuiMsg::KeyPressed(k)))
   }
-  Frame::from_node(app.view(), { width: 92, height: 20, }).to_string()
+  Frame::from_node(app.view(), { width: 94, height: 20, }).to_string()
 }
 
 ///|
@@ -218,9 +219,7 @@ fn main {
       let dir = "boards/\{slug}"
       let p = "\{dir}/wish-A.md"
       // is_file 对缺径 raise(x/fs 面语义——非 false)——catch 归 false
-      let exists = @fs.is_file(p) catch {
-        _ => false
-      }
+      let exists = @fs.is_file(p) catch { _ => false }
       if exists {
         println("edafab-tui: 径已在 \{p}——换 --slug 或直接进")
       } else {

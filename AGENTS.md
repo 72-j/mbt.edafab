@@ -410,3 +410,8 @@ MoonBit 工程：EDA 计划编译器与审计器（plan/audit/netdiff/scaffold �
     罐/struct/mbti 跨件依赖同笔闭环——grep HEAD 罐用名对 struct
     名单); 复发防线=commit 前 `git stash && moon check` HEAD 态
     抽验(候定)。
+
+    ⑤ **杜撰 API 在双窗落码再现**——「@wishlib 末节相(model)」伪名
+    [4021](status_current_phase 真名在册——写前 grep 名册纪律的
+    再证); hstack 经 using 块导入(panes 用/using 住 app——包级
+    共享单点)。
