@@ -30,7 +30,7 @@ pub fn browse_view(model : TuiModel) -> Node {
   let total_w = model.term.width
   let right_w = total_w * 3 / 10
   let left_w = total_w - right_w
-  let tbl_h = model.term.height - 9
+  let tbl_h = model.term.height - 11
   let tbl = if rows.length() > 0 {
     @widgets.table(columns=cols, rows~, size={
       width: left_w - 2,
@@ -43,12 +43,12 @@ pub fn browse_view(model : TuiModel) -> Node {
   let left = panel("生命卷 \{model.path}", left_w, main_h, [
     text("相节: \{sec_line} · 待转写 \{doc.oral_user + doc.oral_agent}"),
     tbl,
-    composer_view(model),
     @widgets.status_line(
       left="e 向导 · q 退 · Tab 切源文 · Enter 提交",
       right=model.status,
       width=left_w - 2,
     ),
+    composer_view(model, left_w - 4),
   ])
   hstack(gap=0, [left, src_view(model, right_w, main_h)])
 }
@@ -124,9 +124,16 @@ fn panel(title : String, w : Int32, h : Int32, nodes : Array[Node]) -> Node {
 }
 
 ///|
-/// composer 输入行渲染(Browse 帧底——"> " 前缀+光标符)。
-fn composer_view(model : TuiModel) -> Node {
-  text("> \{model.input_line}_")
+/// composer 输入条渲染(框底嵌入——Rounded 边框 3 行条形, init-cli
+/// TextInput border 同款渲染面; "> " 前缀+光标符)。
+fn composer_view(model : TuiModel, w : Int32) -> Node {
+  text(
+    style=@rabbita_tui.Style::default().border(kind=Rounded).size(
+      width=w,
+      height=3,
+    ),
+    "> \{model.input_line}_",
+  )
 }
 
 ///|
