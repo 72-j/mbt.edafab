@@ -38,8 +38,8 @@ grep -q "> " /tmp/tgate-snap.txt || {
   echo "T-GATE: FAIL (composer 输入行未显形)"
   exit 1
 }
-grep -q "e 追加 长@N" /tmp/tgate-snap.txt || {
-  echo "T-GATE: FAIL (composer 提示行锚未中)"
+grep -q "e 向导" /tmp/tgate-snap.txt || {
+  echo "T-GATE: FAIL (键提示行锚未中)"
   exit 1
 }
 grep -q "W-01" /tmp/tgate-snap.txt || {

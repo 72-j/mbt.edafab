@@ -31,26 +31,27 @@ pub fn browse_view(model : TuiModel) -> Node {
     rows.push([r.id, r.category, r.attr, r.value, r.kind, r.source])
   }
   let tbl = if rows.length() > 0 {
-    @widgets.table(columns=cols, rows~, size={ width: 88, height: 10, })
+    @widgets.table(columns=cols, rows~, size={ width: 86, height: 10, })
   } else {
-    text("(零愿望行)")
+    text("(零愿望行——composer 敲 长@1 内容 建节)")
   }
-  vstack(gap=0, [
-    text("== 生命卷编辑器 \{model.path} =="),
-    text("相节: \{sec_line}"),
-    text(
-      "口语待转写: 用户 \{doc.oral_user} / agent \{doc.oral_agent}(写 `: ` 行=亲笔)",
-    ),
-    tbl,
-    text("\{verdict_mark} \{v.line}"),
-    text("w5: \{seal_mark} 卷代=\{v.w5_volumes} 违例=\{v.w5_violations}"),
-    composer_view(model),
-    @widgets.status_line(
-      left="e 追加 长@N · q 退出",
-      right=model.status,
-      width=88,
-    ),
-  ])
+  panel(
+    "生命卷 \{model.path}",
+    88,
+    20,
+    [
+      text("相节: \{sec_line} · 待转写 \{doc.oral_user + doc.oral_agent}"),
+      tbl,
+      text("\{verdict_mark} \{v.line}"),
+      text("w5: \{seal_mark} 卷代=\{v.w5_volumes} 违例=\{v.w5_violations}"),
+      composer_view(model),
+      @widgets.status_line(
+        left="e 向导 · q 退 · Tab 切源文 · Enter 提交",
+        right=model.status,
+        width=86,
+      ),
+    ],
+  )
 }
 
 ///|
@@ -92,6 +93,18 @@ pub fn confirm_view(model : TuiModel) -> Node {
   )
   lines.push(@widgets.status_line(left="", right=model.status, width=60))
   vstack(gap=0, lines)
+}
+
+///|
+/// panel 组装(init-cli 同款——Rounded 边框+size 面; 零色=终端本色
+/// 简洁形)。
+fn panel(title : String, w : Int32, h : Int32, nodes : Array[Node]) -> Node {
+  vstack(
+    gap=0,
+    style=@rabbita_tui.Style::default()
+      .border(kind=Rounded)
+      .size(width=w, height=h),
+  ) <| [text(title), ..nodes]
 }
 
 ///|
