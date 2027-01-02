@@ -30,7 +30,7 @@ pub fn browse_view(model : TuiModel) -> Node {
   let total_w = model.term.width
   let right_w = total_w * 3 / 10
   let left_w = total_w - right_w
-  let tbl_h = model.term.height - 11
+  let tbl_h = model.term.height - 8
   let tbl = if rows.length() > 0 {
     @widgets.table(columns=cols, rows~, size={
       width: left_w - 2,
