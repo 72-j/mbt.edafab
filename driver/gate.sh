@@ -76,6 +76,14 @@ cmp -s /tmp/edafab-scaf.json workflow/examples.scaffold.json
 if moon run . -- scaffold "" 2>/dev/null >/dev/null; then
   echo "EDAFAB-GATE: FAIL (scaffold 红脸未红)"; exit 1
 fi
+# devices: 金样本头节记录→devices.toml REGEN≡DISK+红脸(placement 缺件)
+moon run . -- devices boards/A/netlist.protel2 --placement boards/A/live/placement_state-live.csv 2>/tmp/edafab-dv-stderr.txt > /tmp/edafab-devices.toml
+grep -q "^EDAFAB-DEVICES: PASS devices=54 placement=54 pages=4" /tmp/edafab-dv-stderr.txt
+cmp -s /tmp/edafab-devices.toml workflow/examples.devices.toml
+head -10 boards/A/live/placement_state-live.csv > /tmp/edafab-live-short.csv
+if moon run . -- devices boards/A/netlist.protel2 --placement /tmp/edafab-live-short.csv 2>/dev/null >/dev/null; then
+  echo "EDAFAB-GATE: FAIL (devices placement 缺件红脸未红)"; exit 1
+fi
 # e2e: native 件+moonrun wasm 双运行时产物字节对拍
 driver/e2e.sh
 echo "EDAFAB-GATE: PASS"

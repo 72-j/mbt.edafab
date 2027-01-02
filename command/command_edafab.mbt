@@ -10,6 +10,7 @@ pub fn edafab_main(args : Array[String]) -> Int32 {
   match args[0] {
     "plan" => run_plan_args(args)
     "audit" => run_audit_args(args)
+    "devices" => run_devices_args(args)
     "netdiff" => run_netdiff_args(args)
     "scaffold" => {
       if args.length() < 2 {
@@ -534,4 +535,130 @@ fn run_wishfill_args(args : Array[String]) -> Int32 {
   } else {
     0
   }
+}
+
+///|
+/// devices 命令体: netlist 头节方括号记录 -> devices.toml(stdout)
+/// + 判词(stderr)。--placement 联接腿可选(真实现态 live CSV——
+/// designator,page 双列; fixture 件勿混), 联接=位号集守恒门
+/// (缺件/重复位号=红脸)。零 spawn——文件进出域命令, sync 面。
+fn run_devices_args(args : Array[String]) -> Int32 {
+  let mut netlist = ""
+  let mut placement = ""
+  let mut i = 1
+  while i < args.length() {
+    let a = args[i]
+    if a == "--placement" {
+      if i + 1 >= args.length() {
+        eprintln("devices: --placement 缺路径")
+        return 2
+      }
+      placement = args[i + 1]
+      i = i + 2
+    } else {
+      if netlist.length() != 0 {
+        eprintln("devices: 多余参数 \{a}")
+        return 2
+      }
+      netlist = a
+      i = i + 1
+    }
+  }
+  if netlist.length() == 0 {
+    eprintln(
+      "devices: 用法 devices <netlist.protel2> [--placement <live.csv>]",
+    )
+    return 2
+  }
+  let net_text = @fs.read_file_to_string(netlist) catch {
+    _err => {
+      eprintln("devices: 读网表失败 \{netlist}")
+      return 2
+    }
+  }
+  let records = match @auditlib.parse_devices_records(net_text) {
+    Ok(rs) => rs
+    Err(msg) => {
+      eprintln("devices: 头节记录解析红: \{msg}")
+      return 1
+    }
+  }
+  if records.length() == 0 {
+    eprintln(
+      "EDAFAB-DEVICES: FAIL devices=0 (头节零记录——方言违章)",
+    )
+    return 1
+  }
+  // placement 联接腿(可选): designator,page 双列+守恒门
+  let page_map : Map[String, String] = Map([])
+  let mut placement_n = 0
+  if placement.length() != 0 {
+    let live_text = @fs.read_file_to_string(placement) catch {
+      _err => {
+        eprintln("devices: 读 placement 失败 \{placement}")
+        return 2
+      }
+    }
+    let mut first = true
+    for line in live_text.split("\n") {
+      if first {
+        first = false
+        continue
+      }
+      let t = line.to_owned()
+      if t.length() == 0 {
+        continue
+      }
+      match t.find(",") {
+        Some(at) => {
+          let d = t[:at].to_owned()
+          // page=第二列(live CSV 四列形 designator,page,x,y——第二
+          // 逗号后=x,y 坐标列, 不吞进 page)
+          let rest = t[at + 1:].to_owned()
+          let p = match rest.find(",") {
+            Some(c2) => rest[:c2].to_owned()
+            None => rest
+          }
+          match page_map.get(d) {
+            Some(_) => {
+              eprintln("EDAFAB-DEVICES-ERR: placement 位号重复: \{d}")
+              return 1
+            }
+            None => {
+              page_map[d] = p
+              placement_n = placement_n + 1
+            }
+          }
+        }
+        None => {
+          eprintln("EDAFAB-DEVICES-ERR: placement 行违章(缺逗号): \{t}")
+          return 1
+        }
+      }
+    }
+    // 位号集守恒门(p6 四不变量先例): netlist 记录 ⊆ placement 映射
+    let missing : Array[String] = []
+    for r in records {
+      match page_map.get(r.designator) {
+        Some(_) => ()
+        None => missing.push(r.designator)
+      }
+    }
+    if missing.length() != 0 {
+      eprintln(
+        "EDAFAB-DEVICES-ERR: placement 缺件 N=\{missing.length()} 首=\{missing[0]}",
+      )
+      return 1
+    }
+  }
+  println(@auditlib.emit_devices_toml(records, page_map))
+  // pages=去重页种数(非映射行数——54 件≠54 页)
+  let page_kinds : Map[String, Bool] = Map([])
+  for _d, p in page_map {
+    page_kinds[p] = true
+  }
+  eprintln(
+    "EDAFAB-DEVICES: PASS devices=\{records.length()} placement=\{placement_n} pages=\{page_kinds.length()}",
+  )
+  0
 }

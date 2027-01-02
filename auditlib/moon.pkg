@@ -2,3 +2,7 @@
 // ——叶子纪律零外部依赖; 判词锚 EDAFAB-AUDIT / EDAFAB-NETDIFF。
 import {
 }
+
+import {
+  "moonbitlang/x/fs",
+} for "test"

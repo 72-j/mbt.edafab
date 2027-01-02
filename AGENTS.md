@@ -314,3 +314,18 @@ MoonBit 工程：EDA 计划编译器与审计器（plan/audit/netdiff/scaffold �
     照抄, bash -x trace 里 `ROOT=` 赋值行就是真相坐标。
     附: 版本段抽取三罐咬出两病(截段丢第三段/无空格行绕过 token
     截取)——正形=连续 [0-9.] 段扫描, 罐=截段行为的判据仪非装饰。
+
+28. **d2 devices-ingest 役坑账三笔**(2027-01-02, 编译器/实弹逐处自供):
+    ① **page 吞坐标列刀**——live CSV 四列形 designator,page,x,y 单逗
+    号切把 x,y 带进 page(page="01-power,440,440" 首航显形); 正形=
+    page 取第二列(第二逗号截)。**罐盲区实录**: pagemap 罐只断
+    missing=0 守恒没断 page 值形=罐咬不出——罐=截段行为的判据仪
+    非装饰, 断言面要覆盖值形非只覆盖守恒(坑账 25② fixture 面
+    同族的「罐绿≠形对」)。
+    ② **split 产 Iter[StringView] 无 op_get**——`s.split("\n")[i]`
+    索引即 [4015](paramgen 坑③扩形: 黑盒罐内 split 迭代器不支持
+    索引); 正形=for-in 逐段+first 旗跳 header(同包幸存者刀=
+    protel2_parse 的 split_lines 是包内私有, 黑盒罐不可见)。
+    ③ **黑盒罐被测包调用须 @包名. 前缀**——[0025]
+    test_unqualified_package(deny-warn 面红); sem_test/plan_test
+    先例 @plan. 前缀同款——被测包在黑盒罐=外部包形, 非同包裸名。

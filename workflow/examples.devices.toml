@@ -1,0 +1,543 @@
+# devices.toml —— 元器件真源 v1(d2 devices-ingest 机器发射)
+# 手改=破门; REGEN 源=netlist 头节方括号记录+placement 联接腿
+
+[[device]]
+designator = "U2"
+value = "AMS1117-3.3"
+footprint = "SOT-223-3_L6.5-W3.4-P2.30-LS7.0-BR"
+description = "输出极性:正极;工作电压:18V;输出电压:3.3V;输出电压:3.3V;输出电流:1A;电源纹波抑制比(PSRR):60dB@(120Hz);输出类型:固定;"
+symbol = "AMS1117-3.3_C2891839"
+kind = "Standard"
+bom = "yes"
+page = "01-power"
+
+[[device]]
+designator = "FB1"
+value = "BLM18AG601SN1D"
+footprint = "L0603"
+description = "阻抗@频率:600Ω@100MHz;误差:±25%;直流电阻(DCR):380mΩ;"
+symbol = "BLM18AG601SN1D"
+kind = "Standard"
+bom = "yes"
+page = "01-power"
+
+[[device]]
+designator = "FB2"
+value = "BLM18AG601SN1D"
+footprint = "L0603"
+description = "阻抗@频率:600Ω@100MHz;误差:±25%;直流电阻(DCR):380mΩ;"
+symbol = "BLM18AG601SN1D"
+kind = "Standard"
+bom = "yes"
+page = "01-power"
+
+[[device]]
+designator = "FB3"
+value = "BLM18AG601SN1D"
+footprint = "L0603"
+description = "阻抗@频率:600Ω@100MHz;误差:±25%;直流电阻(DCR):380mΩ;"
+symbol = "BLM18AG601SN1D"
+kind = "Standard"
+bom = "yes"
+page = "01-power"
+
+[[device]]
+designator = "R6"
+value = "CR0603F0R00P05Z"
+footprint = "R0603"
+description = "电阻类型:厚膜电阻;阻值:0Ω;精度:±1%;功率:100mW;"
+symbol = "CR0603F0R00P05Z"
+kind = "Standard"
+bom = "yes"
+page = "01-power"
+
+[[device]]
+designator = "R7"
+value = "CR0603F0R00P05Z"
+footprint = "R0603"
+description = "电阻类型:厚膜电阻;阻值:0Ω;精度:±1%;功率:100mW;"
+symbol = "CR0603F0R00P05Z"
+kind = "Standard"
+bom = "yes"
+page = "01-power"
+
+[[device]]
+designator = "R8"
+value = "CR0603F0R00P05Z"
+footprint = "R0603"
+description = "电阻类型:厚膜电阻;阻值:0Ω;精度:±1%;功率:100mW;"
+symbol = "CR0603F0R00P05Z"
+kind = "Standard"
+bom = "yes"
+page = "01-power"
+
+[[device]]
+designator = "R10"
+value = "CR0603F0R00P05Z"
+footprint = "R0603"
+description = "电阻类型:厚膜电阻;阻值:0Ω;精度:±1%;功率:100mW;"
+symbol = "CR0603F0R00P05Z"
+kind = "Standard"
+bom = "yes"
+page = "01-power"
+
+[[device]]
+designator = "C1"
+value = "CL21A226MQQNNNE"
+footprint = "C0805"
+description = "容值:22uF;精度:±20%;额定电压:6.3V;温度系数:X5R;"
+symbol = "CL21A226MQQNNNE"
+kind = "Standard"
+bom = "yes"
+page = "01-power"
+
+[[device]]
+designator = "C2"
+value = "CL21A226MQQNNNE"
+footprint = "C0805"
+description = "容值:22uF;精度:±20%;额定电压:6.3V;温度系数:X5R;"
+symbol = "CL21A226MQQNNNE"
+kind = "Standard"
+bom = "yes"
+page = "01-power"
+
+[[device]]
+designator = "C3"
+value = "CL21A226MQQNNNE"
+footprint = "C0805"
+description = "容值:22uF;精度:±20%;额定电压:6.3V;温度系数:X5R;"
+symbol = "CL21A226MQQNNNE"
+kind = "Standard"
+bom = "yes"
+page = "01-power"
+
+[[device]]
+designator = "C4"
+value = "CL21A226MQQNNNE"
+footprint = "C0805"
+description = "容值:22uF;精度:±20%;额定电压:6.3V;温度系数:X5R;"
+symbol = "CL21A226MQQNNNE"
+kind = "Standard"
+bom = "yes"
+page = "01-power"
+
+[[device]]
+designator = "C5"
+value = "CL10A475KP8NNNC"
+footprint = "C0603"
+description = "容值:4.7uF;精度:±10%;额定电压:10V;温度系数:X5R;"
+symbol = "CL10A475KP8NNNC"
+kind = "Standard"
+bom = "yes"
+page = "01-power"
+
+[[device]]
+designator = "C6"
+value = "CL10A475KP8NNNC"
+footprint = "C0603"
+description = "容值:4.7uF;精度:±10%;额定电压:10V;温度系数:X5R;"
+symbol = "CL10A475KP8NNNC"
+kind = "Standard"
+bom = "yes"
+page = "01-power"
+
+[[device]]
+designator = "C7"
+value = "CL10A475KP8NNNC"
+footprint = "C0603"
+description = "容值:4.7uF;精度:±10%;额定电压:10V;温度系数:X5R;"
+symbol = "CL10A475KP8NNNC"
+kind = "Standard"
+bom = "yes"
+page = "01-power"
+
+[[device]]
+designator = "C8"
+value = "CC0603KRX7R9BB104"
+footprint = "C0603"
+description = "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;"
+symbol = "CC0603KRX7R9BB104"
+kind = "Standard"
+bom = "yes"
+page = "01-power"
+
+[[device]]
+designator = "C9"
+value = "CC0603KRX7R9BB104"
+footprint = "C0603"
+description = "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;"
+symbol = "CC0603KRX7R9BB104"
+kind = "Standard"
+bom = "yes"
+page = "01-power"
+
+[[device]]
+designator = "C10"
+value = "CC0603KRX7R9BB104"
+footprint = "C0603"
+description = "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;"
+symbol = "CC0603KRX7R9BB104"
+kind = "Standard"
+bom = "yes"
+page = "01-power"
+
+[[device]]
+designator = "C11"
+value = "CC0603KRX7R9BB104"
+footprint = "C0603"
+description = "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;"
+symbol = "CC0603KRX7R9BB104"
+kind = "Standard"
+bom = "yes"
+page = "01-power"
+
+[[device]]
+designator = "C12"
+value = "CC0603KRX7R9BB104"
+footprint = "C0603"
+description = "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;"
+symbol = "CC0603KRX7R9BB104"
+kind = "Standard"
+bom = "yes"
+page = "01-power"
+
+[[device]]
+designator = "C13"
+value = "CC0603KRX7R9BB104"
+footprint = "C0603"
+description = "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;"
+symbol = "CC0603KRX7R9BB104"
+kind = "Standard"
+bom = "yes"
+page = "01-power"
+
+[[device]]
+designator = "C14"
+value = "CC0603KRX7R9BB104"
+footprint = "C0603"
+description = "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;"
+symbol = "CC0603KRX7R9BB104"
+kind = "Standard"
+bom = "yes"
+page = "01-power"
+
+[[device]]
+designator = "C15"
+value = "CC0603KRX7R9BB104"
+footprint = "C0603"
+description = "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;"
+symbol = "CC0603KRX7R9BB104"
+kind = "Standard"
+bom = "yes"
+page = "01-power"
+
+[[device]]
+designator = "C16"
+value = "CC0603KRX7R9BB104"
+footprint = "C0603"
+description = "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;"
+symbol = "CC0603KRX7R9BB104"
+kind = "Standard"
+bom = "yes"
+page = "01-power"
+
+[[device]]
+designator = "C17"
+value = "CC0603KRX7R9BB104"
+footprint = "C0603"
+description = "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;"
+symbol = "CC0603KRX7R9BB104"
+kind = "Standard"
+bom = "yes"
+page = "01-power"
+
+[[device]]
+designator = "C18"
+value = "CC0603KRX7R9BB104"
+footprint = "C0603"
+description = "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;"
+symbol = "CC0603KRX7R9BB104"
+kind = "Standard"
+bom = "yes"
+page = "01-power"
+
+[[device]]
+designator = "C19"
+value = "CC0603KRX7R9BB104"
+footprint = "C0603"
+description = "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;"
+symbol = "CC0603KRX7R9BB104"
+kind = "Standard"
+bom = "yes"
+page = "01-power"
+
+[[device]]
+designator = "C20"
+value = "CC0603KRX7R9BB104"
+footprint = "C0603"
+description = "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;"
+symbol = "CC0603KRX7R9BB104"
+kind = "Standard"
+bom = "yes"
+page = "01-power"
+
+[[device]]
+designator = "C21"
+value = "CC0603KRX7R9BB104"
+footprint = "C0603"
+description = "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;"
+symbol = "CC0603KRX7R9BB104"
+kind = "Standard"
+bom = "yes"
+page = "01-power"
+
+[[device]]
+designator = "C22"
+value = "CC0603KRX7R9BB104"
+footprint = "C0603"
+description = "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;"
+symbol = "CC0603KRX7R9BB104"
+kind = "Standard"
+bom = "yes"
+page = "01-power"
+
+[[device]]
+designator = "C23"
+value = "CC0603KRX7R9BB104"
+footprint = "C0603"
+description = "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;"
+symbol = "CC0603KRX7R9BB104"
+kind = "Standard"
+bom = "yes"
+page = "01-power"
+
+[[device]]
+designator = "C24"
+value = "CC0603KRX7R9BB104"
+footprint = "C0603"
+description = "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;"
+symbol = "CC0603KRX7R9BB104"
+kind = "Standard"
+bom = "yes"
+page = "01-power"
+
+[[device]]
+designator = "U1"
+value = "HPM5361ICF1_C49451870"
+footprint = "LQFP-64_L10.0-W10.0-P0.50-LS12.0-BL"
+description = "CPU内核:RISC-V;CPU最大主频:480MHz;CPU位数:32 Bit;"
+symbol = "HPM5361ICF1_C49451870"
+kind = "Standard"
+bom = "yes"
+page = "02-mcu"
+
+[[device]]
+designator = "Y1"
+value = "X49SM24MSD2SC"
+footprint = "HC-49S_L11.4-W4.8"
+description = "晶振类型:贴片晶振;频率:24MHz;常温频差:±20ppm;负载电容:20pF;频率稳定度:±30ppm;"
+symbol = "X49SM24MSD2SC"
+kind = "Standard"
+bom = "yes"
+page = "02-mcu"
+
+[[device]]
+designator = "C25"
+value = "CL10C200JB8NNNC"
+footprint = "C0603"
+description = "容值:20pF;精度:±5%;额定电压:50V;温度系数:C0G;"
+symbol = "CL10C200JB8NNNC"
+kind = "Standard"
+bom = "yes"
+page = "02-mcu"
+
+[[device]]
+designator = "C26"
+value = "CL10C200JB8NNNC"
+footprint = "C0603"
+description = "容值:20pF;精度:±5%;额定电压:50V;温度系数:C0G;"
+symbol = "CL10C200JB8NNNC"
+kind = "Standard"
+bom = "yes"
+page = "02-mcu"
+
+[[device]]
+designator = "R5"
+value = "RC0603FR-0710KL"
+footprint = "R0603"
+description = "电阻类型:厚膜电阻;阻值:10kΩ;精度:±1%;功率:100mW;工作电压:75V;温度系数:±100ppm/℃;"
+symbol = "RC0603FR-0710KL"
+kind = "Standard"
+bom = "yes"
+page = "02-mcu"
+
+[[device]]
+designator = "R9"
+value = "RC0603FR-0710KL"
+footprint = "R0603"
+description = "电阻类型:厚膜电阻;阻值:10kΩ;精度:±1%;功率:100mW;工作电压:75V;温度系数:±100ppm/℃;"
+symbol = "RC0603FR-0710KL"
+kind = "Standard"
+bom = "yes"
+page = "02-mcu"
+
+[[device]]
+designator = "C27"
+value = "CC0603KRX7R9BB104"
+footprint = "C0603"
+description = "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;"
+symbol = "CC0603KRX7R9BB104"
+kind = "Standard"
+bom = "yes"
+page = "02-mcu"
+
+[[device]]
+designator = "SW1"
+value = "K2-1109DE-C4SW-01"
+footprint = "KEY-TH_K2-1109DE-CXXW-XX"
+description = "电路结构:单刀单掷;按钮形状:圆形按钮;作用力:2.5N;安装方式:弯插;开关长度:4.5mm;开关宽度:4.5mm;开关高度:4.8mm;触点电流:50mA;额定电压:12V;带灯:-;工作寿命:10万次;"
+symbol = "K2-1109DE-C4SW-01"
+kind = "Standard"
+bom = "yes"
+page = "02-mcu"
+
+[[device]]
+designator = "SW2"
+value = "K2-1109DE-C4SW-01"
+footprint = "KEY-TH_K2-1109DE-CXXW-XX"
+description = "电路结构:单刀单掷;按钮形状:圆形按钮;作用力:2.5N;安装方式:弯插;开关长度:4.5mm;开关宽度:4.5mm;开关高度:4.8mm;触点电流:50mA;额定电压:12V;带灯:-;工作寿命:10万次;"
+symbol = "K2-1109DE-C4SW-01"
+kind = "Standard"
+bom = "yes"
+page = "02-mcu"
+
+[[device]]
+designator = "LED1"
+value = "KP-1608SURCK"
+footprint = "LED0603-RD_RED"
+description = "灯头类型:-;发光颜色:红色;正向压降(Vf):2.5V;功率:75mW;正向电流:20mA;波长:630nm;二极管配置:独立二极管;透镜颜色:无色透明透镜;色温:-;发光强度:230mcd;发光角度:120°;载带方式:-;工作温度:-40℃~+85℃;"
+symbol = "KP-1608SURCK"
+kind = "Standard"
+bom = "yes"
+page = "02-mcu"
+
+[[device]]
+designator = "LED2"
+value = "KP-1608SURCK"
+footprint = "LED0603-RD_RED"
+description = "灯头类型:-;发光颜色:红色;正向压降(Vf):2.5V;功率:75mW;正向电流:20mA;波长:630nm;二极管配置:独立二极管;透镜颜色:无色透明透镜;色温:-;发光强度:230mcd;发光角度:120°;载带方式:-;工作温度:-40℃~+85℃;"
+symbol = "KP-1608SURCK"
+kind = "Standard"
+bom = "yes"
+page = "02-mcu"
+
+[[device]]
+designator = "U3"
+value = "CH340K"
+footprint = "ESOP-10_L4.9-W3.9-P1.00-LS6.2-BL-EP"
+description = "应用功能:USB转串口;USB协议版本:USB 2.0;通道数:-;数据速率:2Mbps;"
+symbol = "CH340K"
+kind = "Standard"
+bom = "yes"
+page = "03-ifaces"
+
+[[device]]
+designator = "J3"
+value = "TYPE-C-31-M-12"
+footprint = "USB-C_SMD-TYPE-C-31-M-12_1"
+description = "连接器类型:Type-C;协议标准:-;公母:母;安装方式:卧贴;触点数量:16P;端口数量:1;额定电流 - 电源:5A;工作温度:-30℃~+80℃;"
+symbol = "TYPE-C-31-M-12"
+kind = "Standard"
+bom = "yes"
+page = "03-ifaces"
+
+[[device]]
+designator = "Q1"
+value = "SS8050(SOT-23)"
+footprint = "SOT-23-3_L2.9-W1.3-P0.95-LS2.4-BR"
+description = "晶体管类型:NPN;集电极电流(Ic):1.5A;集射极击穿电压(Vceo):25V;耗散功率(Pd):300mW;直流电流增益(hFE):350;"
+symbol = "SS8050(SOT-23)"
+kind = "Standard"
+bom = "yes"
+page = "03-ifaces"
+
+[[device]]
+designator = "Q2"
+value = "SS8050(SOT-23)"
+footprint = "SOT-23-3_L2.9-W1.3-P0.95-LS2.4-BR"
+description = "晶体管类型:NPN;集电极电流(Ic):1.5A;集射极击穿电压(Vceo):25V;耗散功率(Pd):300mW;直流电流增益(hFE):350;"
+symbol = "SS8050(SOT-23)"
+kind = "Standard"
+bom = "yes"
+page = "03-ifaces"
+
+[[device]]
+designator = "R11"
+value = "RC0603FR-0710KL"
+footprint = "R0603"
+description = "电阻类型:厚膜电阻;阻值:10kΩ;精度:±1%;功率:100mW;工作电压:75V;温度系数:±100ppm/℃;"
+symbol = "RC0603FR-0710KL"
+kind = "Standard"
+bom = "yes"
+page = "03-ifaces"
+
+[[device]]
+designator = "R12"
+value = "RC0603FR-0710KL"
+footprint = "R0603"
+description = "电阻类型:厚膜电阻;阻值:10kΩ;精度:±1%;功率:100mW;工作电压:75V;温度系数:±100ppm/℃;"
+symbol = "RC0603FR-0710KL"
+kind = "Standard"
+bom = "yes"
+page = "03-ifaces"
+
+[[device]]
+designator = "C28"
+value = "CC0603KRX7R9BB104"
+footprint = "C0603"
+description = "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;"
+symbol = "CC0603KRX7R9BB104"
+kind = "Standard"
+bom = "yes"
+page = "03-ifaces"
+
+[[device]]
+designator = "C29"
+value = "CC0603KRX7R9BB104"
+footprint = "C0603"
+description = "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;"
+symbol = "CC0603KRX7R9BB104"
+kind = "Standard"
+bom = "yes"
+page = "03-ifaces"
+
+[[device]]
+designator = "J4"
+value = "SBH11-PBPC-D05-ST-BK"
+footprint = "IDC-TH_10P-P2.54-V-R2-C5-S2.54"
+description = "插针结构:2x5P;间距:2.54mm;安装方式:直插;总PIN数:10P;排数:2;每排PIN数:5;行距:2.54mm;额定电流:3A;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;工作温度:-40℃~+105℃;"
+symbol = "SBH11-PBPC-D05-ST-BK"
+kind = "Standard"
+bom = "yes"
+page = "03-ifaces"
+
+[[device]]
+designator = "J1"
+value = "KH-2PH180-1X22P-L8.7"
+footprint = "HDR-TH_KH-2PH180-1X22P-L8.7"
+description = "插针结构:1x22P;间距:2mm;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:22P;额定电流:1.5A;配合针长度:3.9mm;塑高:2mm;端接针长度:2.8mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;"
+symbol = "KH-2PH180-1X22P-L8.7"
+kind = "Standard"
+bom = "yes"
+page = "04-headers"
+
+[[device]]
+designator = "J2"
+value = "KH-2PH180-1X22P-L8.7"
+footprint = "HDR-TH_KH-2PH180-1X22P-L8.7"
+description = "插针结构:1x22P;间距:2mm;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:22P;额定电流:1.5A;配合针长度:3.9mm;塑高:2mm;端接针长度:2.8mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;"
+symbol = "KH-2PH180-1X22P-L8.7"
+kind = "Standard"
+bom = "yes"
+page = "04-headers"
+

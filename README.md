@@ -69,6 +69,7 @@ moon run . -- <命令> [args]             # 仓内源码跑
 | wish | `wish <wish.md> [--pinplan <csv>] [--board <toml>]` | 账本 JSON | `EDAFAB-WISH` |
 | wish-draft | `wish-draft --pinout <chips-csv>` | 草案 markdown | `EDAFAB-WISH-DRAFT` |
 | wish-fill | `wish-fill --board <toml> --wish <md>` | 生@N delta 节 markdown | `EDAFAB-WISH-FILL` |
+| devices | `devices <netlist> [--placement <live.csv>]` | devices.toml 元器件真源 v1 | `EDAFAB-DEVICES` |
 
 输入件真源链（文件按主语归位）：
 
@@ -92,13 +93,13 @@ boards/<板键>/wish-A.md                                   （wish 生命卷账
 
 ```sh
 driver/gate.sh
-# EDAFAB-GATE: PASS（双目标 check + 97 罐 + REGEN≡DISK + 红脸族 + 双运行时 e2e 七命令）
+# EDAFAB-GATE: PASS（双目标 check + 126 罐 + REGEN≡DISK + 红脸族 + 双运行时 e2e 八命令）
 ```
 
 ## 架构
 
 ```
-main(薄启动器) → command(七命令分派)
+main(薄启动器) → command(八命令分派)
                   ├─ planlib   计划编译器纯件: CSV 解析/脚型表/语义三查/期望推导/scaffold
                   ├─ auditlib  审计纯件: Protel2 解析/四查/netdiff/JSON 发射
                   └─ wishlib   愿望账本纯件: 五前缀行协议解析/三门/覆盖查/草案器/回灌
