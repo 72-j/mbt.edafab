@@ -9,6 +9,7 @@ using @rabbita_tui {
   hstack,
   text,
   vstack,
+  type Size,
   type Cmd,
   type Emit,
   type Frame,
@@ -41,6 +42,9 @@ pub(all) struct TuiModel {
   status : String // 状态行(红脸/讫行)
   input_line : String // composer 输入行(Browse 常驻——t3.1)
   view_mode : ViewMode // Table/Source 切(Tab——t3.2)
+  term : Size // 终端尺寸(全屏布局——resize 订阅; 非 tty={92,20})
+  src_idx : Int32 // 真源文档清单轮切(o 键)
+  src_scroll : Int32 // 真源文档内容滚(Up/Down)
 }
 
 ///|
@@ -49,6 +53,7 @@ pub(all) struct TuiModel {
 enum TuiMsg {
   KeyPressed(Key)
   Tick
+  Resized(Size)
 }
 
 ///|
@@ -77,6 +82,14 @@ fn tui_update(
                 { ..model, view_mode: toggle_view(model.view_mode), },
               )
             Ctrl("c") => (Cmd::quit(), model)
+            Char("o") =>
+              if model.input_line.length() == 0 {
+                // 真源文档轮切(清单循环)
+                let n = src_doc_count(model)
+                (Cmd::none(), { ..model, src_idx: (model.src_idx + 1) % n, })
+              } else {
+                (Cmd::none(), { ..model, input_line: model.input_line + "o", })
+              }
             Char(c) =>
               if model.input_line.length() == 0 && c == "e" {
                 let field = TextInput(placeholder=field_labels[0])
@@ -104,6 +117,9 @@ fn tui_update(
             _ => (Cmd::none(), model)
           }
       }
+    TuiMsg::Resized(size) =>
+      // 全屏随终端(resize 订阅——term 更新, 编辑态保)
+      (Cmd::none(), { ..model, term: size, })
     TuiMsg::Tick =>
       // t3.3: 内容比较判变 reload(编辑态保)——agents 行过门(内联
       // 三门+w5 违例红帧)——tick 链 re-arm(init-cli GenerateTick 同款)
@@ -117,21 +133,16 @@ fn tui_update(
 ///|
 /// view: 模式分帧(浏览/步进/拍板)。
 fn tui_view(model : TuiModel) -> Node {
-  match model.mode {
-    Browse =>
-      match model.view_mode {
-        VTable => browse_view(model)
-        VSource => source_view(model)
-      }
-    AppendStep(_) => step_view(model)
-    AppendConfirm => confirm_view(model)
-  }
+  fullscreen_view(model)
 }
 
 ///|
 /// subscriptions: 键订阅 v1 唯一面。
 fn tui_subscriptions(_model : TuiModel) -> Sub[TuiMsg] {
-  Sub::batch([Sub::keys(key => TuiMsg::KeyPressed(key))])
+  Sub::batch([
+    Sub::keys(key => TuiMsg::KeyPressed(key)),
+    Sub::resize(size => TuiMsg::Resized(size)),
+  ])
 }
 
 ///|
@@ -167,7 +178,10 @@ pub fn tui_snapshot(model : TuiModel, keys : Array[Key]) -> String {
   for k in keys {
     ignore(app.step(emit, TuiMsg::KeyPressed(k)))
   }
-  Frame::from_node(app.view(), { width: 94, height: 20, }).to_string()
+  Frame::from_node(app.view(), {
+    width: model.term.width,
+    height: model.term.height,
+  }).to_string()
 }
 
 ///|
@@ -189,6 +203,19 @@ pub fn probe_model(
   doc : @wishlib.WishDoc,
   verdict : TuiVerdict,
 ) -> TuiModel {
+  // term 缺省={92,20}(罐/非 tty 形——真机 main 填 terminal_size)
+  probe_model_with(path, text, doc, verdict, { width: 92, height: 20, })
+}
+
+///|
+/// term 显式构造(真机 main——terminal_size 面)。
+pub fn probe_model_with(
+  path : String,
+  text : String,
+  doc : @wishlib.WishDoc,
+  verdict : TuiVerdict,
+  term : Size,
+) -> TuiModel {
   {
     path,
     text,
@@ -200,6 +227,9 @@ pub fn probe_model(
     status: "",
     input_line: "",
     view_mode: VTable,
+    term,
+    src_idx: 0,
+    src_scroll: 0,
   }
 }
 
@@ -244,8 +274,11 @@ fn main {
       }
     }
   }
+  let term = @rabbita_tui.terminal_size() catch {
+    _ => { width: 92, height: 20, }
+  }
   let model = match load_wish(path) {
-    Ok((text, doc, verdict)) => probe_model(path, text, doc, verdict)
+    Ok((text, doc, verdict)) => probe_model_with(path, text, doc, verdict, term)
     Err(msg) => {
       println("edafab-tui: \{msg}")
       return

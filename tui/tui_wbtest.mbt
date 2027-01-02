@@ -322,3 +322,40 @@ test "t4: default_wish_path 命中 boards/A" {
     None => fail("boards/A 应命中")
   }
 }
+
+///|
+/// t4 真源清单罐: 九件位次+板键插值。
+test "t4: src_doc_list 九件+板键插值" {
+  let docs = src_doc_list("espw")
+  assert_eq(docs.length(), 9)
+  assert_eq(docs[0].0, "芯片事实")
+  assert_true(docs[0].1.contains("chips/"))
+  assert_true(docs[2].1 == "boards/espw/wish-A.md")
+  assert_true(docs[2].0 == "意图")
+  assert_true(docs[4].1 == "boards/espw/sizes.toml")
+  assert_eq(docs[8].0, "宪法")
+}
+
+///|
+/// t4 doc_tail 罐: 末窗/scroll 到顶/缺席显形三读数。
+test "t4: doc_tail 末窗/scroll/缺席" {
+  let tmp = "/tmp/edafab-tui-src.md"
+  let body = "L1\nL2\nL3\nL4\nL5"
+  @fs.write_string_to_file(tmp, body) catch {
+    _ => fail("写红")
+  }
+  // 末 2 行
+  let t2 = doc_tail(tmp, 2, 0)
+  assert_eq(t2.length(), 2)
+  assert_eq(t2[0], "L4")
+  assert_eq(t2[1], "L5")
+  // scroll=3→到顶咬合
+  let t3 = doc_tail(tmp, 2, 3)
+  assert_eq(t3[0], "L1")
+  // scroll 超顶=到顶显形
+  let t4 = doc_tail(tmp, 2, 99)
+  assert_true(t4[1] == "(到顶)")
+  // 缺席径=显形不猜
+  let miss = doc_tail("/tmp/edafab-absent-x.csv", 2, 0)
+  assert_eq(miss[0], "(缺席)")
+}

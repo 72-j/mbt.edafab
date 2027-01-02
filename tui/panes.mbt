@@ -15,9 +15,6 @@ pub fn browse_view(model : TuiModel) -> Node {
     }
     sec_line = sec_line + "\{sc.phase}@\{sc.num}"
   }
-  let v = model.verdict
-  let verdict_mark = if v.errors > 0 { "[FAIL]" } else { "[PASS]" }
-  let seal_mark = if v.w5_sealed { "已封卷" } else { "未封卷" }
   let cols : Array[@widgets.TableColumn] = [
     { title: "id", width: 5, },
     { title: "类目", width: 13, },
@@ -30,77 +27,47 @@ pub fn browse_view(model : TuiModel) -> Node {
   for r in doc.rows {
     rows.push([r.id, r.category, r.attr, r.value, r.kind, r.source])
   }
+  let total_w = model.term.width
+  let right_w = total_w * 3 / 10
+  let left_w = total_w - right_w
+  let tbl_h = model.term.height - 9
   let tbl = if rows.length() > 0 {
-    @widgets.table(columns=cols, rows~, size={ width: 56, height: 10, })
+    @widgets.table(columns=cols, rows~, size={
+      width: left_w - 2,
+      height: tbl_h,
+    })
   } else {
     text("(零愿望行——composer 敲 长@1 内容 建节)")
   }
-  let left = panel(
-    "生命卷 \{model.path}",
-    58,
-    20,
-    [
-      text("相节: \{sec_line} · 待转写 \{doc.oral_user + doc.oral_agent}"),
-      tbl,
-      text("\{verdict_mark} \{v.line}"),
-      text("w5: \{seal_mark} 卷代=\{v.w5_volumes} 违例=\{v.w5_violations}"),
-      composer_view(model),
-      @widgets.status_line(
-        left="e 向导 · q 退 · Tab 切源文 · Enter 提交",
-        right=model.status,
-        width=56,
-      ),
-    ],
-  )
-  hstack(gap=1, [left, info_view(model)])
+  let main_h = model.term.height - 1
+  let left = panel("生命卷 \{model.path}", left_w, main_h, [
+    text("相节: \{sec_line} · 待转写 \{doc.oral_user + doc.oral_agent}"),
+    tbl,
+    composer_view(model),
+    @widgets.status_line(
+      left="e 向导 · q 退 · Tab 切源文 · Enter 提交",
+      right=model.status,
+      width=left_w - 2,
+    ),
+  ])
+  hstack(gap=0, [left, src_view(model, right_w, main_h)])
 }
 
 ///|
-/// 真源信息窗(右窗——径/卷名/板键/真源链位次/门/当前相——简要说
-/// 明常驻)。真源链=第一性原理卷三层+意图/元器件层(d 系)——
-/// wish 行=本卷位次标。
-pub fn info_view(model : TuiModel) -> Node {
-  // 径拆: boards/<板键>/wish-A.md——文件名/板键
-  let path = model.path
-  let mut file_name = path
-  let mut board = "?"
-  if path.contains("/") {
-    let segs : Array[String] = []
-    for seg in path.split("/") {
-      segs.push(seg.to_string())
-    }
-    if segs.length() >= 2 {
-      file_name = segs[segs.length() - 1]
-      board = segs[segs.length() - 2]
-    }
+/// 全屏总装(t4): hstack 双窗(左 70% 编辑/右 30% 真源浏览, gap=0 紧贴)
+/// +底部状态区(全宽一行——判词/w5/相/status 四读数)。
+pub fn fullscreen_view(model : TuiModel) -> Node {
+  let total = model.term.width
+  let main = match model.mode {
+    Browse =>
+      match model.view_mode {
+        VTable => browse_view(model)
+        VSource => source_view(model)
+      }
+    AppendStep(_) => step_view(model)
+    AppendConfirm => confirm_view(model)
   }
-  let v = model.verdict
-  let cur = @wishlib.status_current_phase(model.doc)
-  let phase_line = match v.w5_sealed {
-    true => "已封卷"
-    false => "未封卷"
-  }
-  panel(
-    "真源",
-    28,
-    20,
-    [
-      text("径: \{path}"),
-      text("卷: \{file_name}"),
-      text("板: \{board}"),
-      text("──────────────"),
-      text("真源链:"),
-      text(" chips pinout 事实"),
-      text(" pinplan 决策"),
-      text(" wish 意图◀本卷"),
-      text(" devices 元器件"),
-      text(" netlist 网块"),
-      text("──────────────"),
-      text("门: wish <md>"),
-      text("锚: EDAFAB-WISH"),
-      text("相: \{cur} · \{phase_line}"),
-    ],
-  )
+  vstack(gap=0, [main, status_bar(model, total)])
 }
 
 ///|
@@ -189,4 +156,106 @@ pub fn source_view(model : TuiModel) -> Node {
     ),
   )
   vstack(gap=0, body)
+}
+
+///|
+/// 真源文档清单(确定性硬表——板键插值; 径缺席=读数显形不猜)。
+/// 清单序=真源链位次(芯片事实→决策→意图→元器件→网块→契约)。
+fn src_doc_list(board : String) -> Array[(String, String)] {
+  [
+    ("芯片事实", "chips/hpm5361-lqfp64/pinout-hpm5361-lqfp64.csv"),
+    ("决策", "boards/\{board}/pinplan.csv"),
+    ("意图", "boards/\{board}/wish-A.md"),
+    ("规则", "boards/\{board}/board.toml"),
+    ("几何冻结", "boards/\{board}/sizes.toml"),
+    ("元器件", "boards/\{board}/devices.toml"),
+    ("网块", "boards/\{board}/netlist.protel2"),
+    ("契约", "spec.md"),
+    ("宪法", "const.md"),
+  ]
+}
+
+///|
+/// 清单计数(o 键循环模)。
+pub fn src_doc_count(model : TuiModel) -> Int32 {
+  src_doc_list(src_board(model)).length()
+}
+
+///|
+/// 板键拆(径→boards/<板键>/ 段——t3.5 info 同款刀提净)。
+pub fn src_board(model : TuiModel) -> String {
+  let path = model.path
+  let segs : Array[String] = []
+  for seg in path.split("/") {
+    segs.push(seg.to_owned())
+  }
+  if segs.length() >= 2 {
+    segs[segs.length() - 2]
+  } else {
+    "?"
+  }
+}
+
+///|
+/// 文档末窗读数(径→内容末 N 行——缺席=「(缺席)」显形; scroll=底部
+/// 偏移——Up 看前/Down 回底)。
+fn doc_tail(path : String, rows : Int32, scroll : Int32) -> Array[String] {
+  let empty = ["(缺席)"]
+  let text = @fs.read_file_to_string(path) catch { _ => return empty }
+  let lines : Array[String] = []
+  for l in text.split("\n") {
+    lines.push(l.to_owned())
+  }
+  let total = lines.length()
+  let v = scroll
+  if total <= rows {
+    return lines
+  }
+  let end = total - v
+  if end <= 0 {
+    return [lines[0], "(到顶)"]
+  }
+  let start = if end - rows < 0 { 0 } else { end - rows }
+  let out : Array[String] = []
+  for i in start..<end {
+    out.push(lines[i])
+  }
+  out
+}
+
+///|
+/// 真源浏览窗(右窗——清单标位+当前文档末窗+键提示)。
+pub fn src_view(model : TuiModel, w : Int32, h : Int32) -> Node {
+  let board = src_board(model)
+  let docs = src_doc_list(board)
+  let idx = if model.src_idx < docs.length() { model.src_idx } else { 0 }
+  let cur = docs[idx]
+  let rows = h - 12
+  let tail = doc_tail(cur.1, rows, model.src_scroll)
+  let list : Array[Node] = []
+  for i, d in docs {
+    let mark = if i == idx { "▶" } else { " " }
+    list.push(text("\{mark}\{d.0} \{d.1}"))
+  }
+  list.push(text("──────────────"))
+  list.push(text("o 轮切 · ↑↓ 滚"))
+  list.push(text("── \{cur.0} ──"))
+  for l in tail {
+    list.push(text(l))
+  }
+  panel("真源文档", w, h, list)
+}
+
+///|
+/// 状态区(全宽底条——判词/w5/相/status 四读数一行)。
+pub fn status_bar(model : TuiModel, w : Int32) -> Node {
+  let v = model.verdict
+  let cur = @wishlib.status_current_phase(model.doc)
+  let seal = if v.w5_sealed { "已封卷" } else { "未封卷" }
+  let mark = if v.errors > 0 { "[FAIL]" } else { "[PASS]" }
+  @widgets.status_line(
+    left="\{mark} \{v.line} · \{cur} · \{seal}",
+    right=model.status,
+    width=w,
+  )
 }

@@ -415,3 +415,10 @@ MoonBit 工程：EDA 计划编译器与审计器（plan/audit/netdiff/scaffold �
     [4021](status_current_phase 真名在册——写前 grep 名册纪律的
     再证); hstack 经 using 块导入(panes 用/using 住 app——包级
     共享单点)。
+
+    ⑥ **python 写 MoonBit 插值的双反斜杠污染**——heredoc python 串
+    "\\{expr}" 写入文件=字面反斜杠+{, MoonBit 插值死(变量全 unused
+    +渲染面成字面)——**正形=Edit 工具直改或 python 串 "\{"**(单反
+    斜杠); 症状=变量 unused+渲染面字面 \{ ——双证齐查。
+    ⑦ **Browse 帧超高底截再现**——双窗(20)+状态区(1)=21>Frame 20
+    ——窗高压 1 让位(逐项数纪律的算术版: main_h=term.height-1)。
