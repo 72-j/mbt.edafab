@@ -95,6 +95,7 @@ description: >-
 | `EDAFAB-AUDIT: PASS/FAIL nets=…` | 网表四查（意图×事实） | FAIL=改版或漂移，配 netdiff 定位 |
 | `EDAFAB-NETDIFF: … added/removed/changed` | 两版网表对拍 | 差异即供词（改版审计面），零差异=PASS |
 | `EDAFAB-SCAFFOLD: PASS pages=4` | 四页命名形骨架计划 | 新板起点 |
+| `A-GATE: PASS wasm罐=N/N native罐=N/N` | adapter/easyeda 双目标罐门（门面 adapter/easyeda/driver/gate.sh） | FAIL→读罐计数行→复跑 `adapter/easyeda/driver/gate.sh` 分步显形 |
 
 ## wish 卷形制速查
 

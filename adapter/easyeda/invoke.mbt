@@ -53,9 +53,17 @@ pub fn plan_invoke_file(
 /// 如实显形不冒充)。信封内 ok 真值面(FailEnv=业务不收)透传消费面
 /// ——判词二值不在本层猜。超时参(timeout_ms)=a6 门面留位
 /// (Cmd::output 自带, 勘定卷裁定读数 5)。
-pub async fn execute(plan : InvokePlan) -> Result[Envelope, String] {
+pub async fn execute(
+  plan : InvokePlan,
+  timeout_ms? : Int32,
+) -> Result[Envelope, String] {
   let cmd : @shell.Cmd = @shell.Cmd::Cmd(plan.prog, plan.args)
-  let out = cmd.output()
+  // 超时透传(a5 留位 a6 接线; Option 无参/有参两形分派——可选参不收
+  // Option 直透)。超时后 Output 读数=库方语义, 红脸罐候证不杜撰。
+  let out = match timeout_ms {
+    Some(ms) => cmd.output(timeout_ms=ms)
+    None => cmd.output()
+  }
   let code = out.exit_code()
   if code != 0 {
     return Err("CLI exit=\{code}: \{out.stderr()}")
@@ -79,4 +87,26 @@ fn head_for_evidence(s : String, n : Int32) -> String {
     return s
   }
   s[0:n].to_owned()
+}
+
+///|
+/// --help 组装(版本闸消费面入口——skill 207 行: 版本从 --help header
+/// 解析, 非独立 --version 子命令)。
+pub fn plan_help(prog : String) -> InvokePlan {
+  { prog, args: ["--help"], }
+}
+
+///|
+/// --help 执行器——spawn 收 stdout, header 版本抽取接线(a4
+/// parse_help_version→cli_supported/method_available 消费面闭环)。
+/// header 无版本段=Ok(None)(老客户端如实显形候证, 非 Err——版本面
+/// 缺席是事实不是执行错误)。exit 非 0=Err 带 stderr。
+pub async fn execute_help(plan : InvokePlan) -> Result[Version?, String] {
+  let cmd : @shell.Cmd = @shell.Cmd::Cmd(plan.prog, plan.args)
+  let out = cmd.output()
+  let code = out.exit_code()
+  if code != 0 {
+    return Err("CLI exit=\{code}: \{out.stderr()}")
+  }
+  Ok(parse_help_version(out.stdout()))
 }

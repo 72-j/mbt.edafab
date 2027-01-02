@@ -296,3 +296,21 @@ MoonBit 工程：EDA 计划编译器与审计器（plan/audit/netdiff/scaffold �
     head_for_evidence 案; 与坑账 10/11 同族的可见性面)。
     附: **fmt Int→Int32 归一**——手写 `Int` 参数 fmt 后显 `Int32`,
     Edit 锚以 fmt 后面为准(动刀前 sed 现形, 坑账 25③ 同族)。
+
+27. **a6 A-GATE 役坑账三笔**(2027-01-02, 编译器/实弹逐处自供):
+    ① **String::char_at 杜撰咬**——core String 无此方法([4015]
+    has no method, 测试件三手病① 重犯——写前 grep mbti 纪律再
+    咬); 空白剥头正形=`s[i] == 32`(String[i] 产 UInt16, 坑账 8
+    同族码点比较)。
+    ② **moon 包过滤参数咬逻辑 PWD**——sh 经 ".." 出来的逻辑 cwd
+    (driver/../.. 形)喂 moon check <包径> 时 canonicalize 失败
+    ("Failed to canonicalize input filter directory", exit 255
+    静默); 根门免咬=全仓跑无 filter 参数。正形=门脚本
+    `ROOT=$(cd "$(dirname "$0")/../../.." && pwd -P)` 物理化再
+    cd——PWD 逻辑形不归一, filter 相对径解析面只认物理径。
+    ③ **门 cd 层数照抄邻行手滑**——子系门照根门一层 ".." 形手
+    滑少一层(三层深住 driver/ 要 "../../.."), pwd -P 忠实回显
+    假根(/adapter)把嫌疑引向 PWD 面绕了一圈; 正形=cd 逐层数不
+    照抄, bash -x trace 里 `ROOT=` 赋值行就是真相坐标。
+    附: 版本段抽取三罐咬出两病(截段丢第三段/无空格行绕过 token
+    截取)——正形=连续 [0-9.] 段扫描, 罐=截段行为的判据仪非装饰。

@@ -90,3 +90,57 @@ pub fn method_available(
       }
   }
 }
+
+///|
+/// --help header 版本抽取(a6 接线面, skill 207 行钉面: "EasyEDA Pro
+/// 4.1.x.abcdef01")——锚前缀词取版本 token 前三段喂 parse_version;
+/// 前缀缺席/段形违章=None(如实显形候证面)。国内分布(LCEDA Pro)
+/// header 形=Tier-2 候证——不锚死就猜, 缺席显形。
+pub fn parse_help_version(header : String) -> Version? {
+  let marker = "EasyEDA Pro"
+  match header.find(marker) {
+    None => None
+    Some(at) => {
+      let rest = header[at + marker.length():].to_owned()
+      // 版本 token=marker 后首个连续 [0-9.] 段——前缀空白剥头, 后随
+      // buildid 字母/空白/换行全天然截断(46='.', 48..57='0'..'9';
+      // String[i] 产 UInt16 坑账 8)
+      let mut i = 0
+      while i < rest.length() && rest[i] == 32 {
+        i = i + 1
+      }
+      let mut j = i
+      while j < rest.length() &&
+            (rest[j] == 46 || (rest[j] >= 48 && rest[j] <= 57)) {
+        j = j + 1
+      }
+      take_first_three(rest[i:j].to_owned())
+    }
+  }
+}
+
+///|
+/// 版本 token 前三段截取("4.1.91.abcdef01"→"4.1.91"——截到第三点
+/// 前, buildid 摘除; 两点止=全串直喂(parse_version 自验三段);
+/// 第三点后空段=违章 None)。
+fn take_first_three(token : String) -> Version? {
+  match token.find(".") {
+    None => None
+    Some(d1) => {
+      let after1 = token[d1 + 1:].to_owned()
+      match after1.find(".") {
+        None => None
+        Some(d2rel) => {
+          let after2 = after1[d2rel + 1:].to_owned()
+          match after2.find(".") {
+            None => parse_version(token)
+            Some(d3rel) => {
+              let d3 = d1 + 1 + d2rel + 1 + d3rel
+              parse_version(token[:d3].to_owned())
+            }
+          }
+        }
+      }
+    }
+  }
+}
