@@ -258,3 +258,67 @@ test "t3: tick reload——agents 行显形+draft 保" {
   }
   assert_true(reload_if_changed(m2) is None)
 }
+
+///|
+/// t4 立卷发射器罐: 缘起照录/骨架/机器注——金样本对账形。
+test "t4: scaffold_wish 缘起照录+骨架+机器注" {
+  let doc = scaffold_wish("esp的电子手表", "espw")
+  assert_true(doc.contains("# wish-A —— espw 生命卷"))
+  assert_true(doc.contains("## 缘起@0 —— 口语许愿"))
+  assert_true(doc.contains("esp的电子手表"))
+  assert_true(doc.contains("追加勿改史"))
+  assert_true(doc.contains("行协议：`: `=用户口语行"))
+  assert_true(doc.contains("状态回显：当前相=末节相 → 缘起@0"))
+  // 立卷=合法生命卷（解析绿——零门红）
+  match @wishlib.parse_wish(doc) {
+    Ok(d) => {
+      assert_eq(d.sections.length(), 1)
+      // 缘起=裸正文行(不计数——金样本同形: 口语计数=: 前缀行)
+      assert_eq(d.oral_user, 0)
+    }
+    Err(m) => fail("立卷解析红: \{m}")
+  }
+  // w5 门绿（缘起=词表外容差不判）
+  let rep = @w5.check(split_blocks(doc))
+  assert_eq(rep.violations.length(), 0)
+}
+
+///|
+/// t4 args 决策罐: 立卷/无参/slug 缺省/缺 origin 四读数。
+test "t4: parse_tui_args 四读数" {
+  let argv0 = ["tui.exe"]
+  match parse_tui_args(argv0) {
+    Ok(Default) => ()
+    _ => fail("应 Default")
+  }
+  let argv1 = ["tui.exe", "--", "wish", "esp的电子手表", "--slug", "espw"]
+  match parse_tui_args(argv1) {
+    Ok(Scaffold(origin, slug)) => {
+      assert_eq(origin, "esp的电子手表")
+      assert_eq(slug, "espw")
+    }
+    _ => fail("应 Scaffold")
+  }
+  let argv2 = ["tui.exe", "--", "wish", "电子表"]
+  match parse_tui_args(argv2) {
+    Ok(Scaffold(origin, slug)) => {
+      assert_eq(origin, "电子表")
+      assert_eq(slug, "new")
+    }
+    _ => fail("应缺省 slug=new")
+  }
+  match parse_tui_args(["tui.exe", "--", "wish"]) {
+    Err(m) => assert_true(m.contains("缺缘起"))
+    _ => fail("应红")
+  }
+}
+
+///|
+/// t4 默认扫罐: boards/A 命中（CWD=仓根——sem_test 钉面）。
+test "t4: default_wish_path 命中 boards/A" {
+  let p = default_wish_path() catch { _ => fail("扫红") }
+  match p {
+    Some(p) => assert_true(p.has_prefix("boards/") && p.contains("wish-A.md"))
+    None => fail("boards/A 应命中")
+  }
+}

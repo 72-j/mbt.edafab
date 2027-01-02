@@ -8,6 +8,7 @@
 pub(all) struct TuiVerdict {
   errors : Int32 // wishlib 三门红脸数
   infos : Int32 // info 级(待转写/追登记)
+  orals : Int32 // 口语行计数(用户+agent——待转写面)
   w5_sealed : Bool // w5 封卷读数
   w5_violations : Int32 // w5 违例数(Backward/SealWithoutShou/…)
   w5_volumes : Int32 // 卷代数
@@ -23,6 +24,7 @@ pub fn assess(text : String) -> TuiVerdict {
       return {
         errors: 1,
         infos: 0,
+        orals: 0,
         w5_sealed: false,
         w5_violations: 0,
         w5_volumes: 0,
@@ -40,6 +42,7 @@ pub fn assess(text : String) -> TuiVerdict {
   {
     errors: errs,
     infos: v.infos.length(),
+    orals: v.oral_user + v.oral_agent,
     w5_sealed: rep.is_sealed,
     w5_violations: rep.violations.length(),
     w5_volumes: rep.volumes,

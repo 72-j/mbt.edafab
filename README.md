@@ -101,7 +101,10 @@ driver/gate.sh
 
 ```
 main(薄启动器) → command(八命令分派)
-tui(实时共编辑终端, native——composer 输入行[长@N 内容 /: 内容 w5 文法前缀咬]+md 源文面板[Tab 切]+mtime tick 轮询 agents 共编辑+写前乐观锁+实时三门+w5 封卷门; moon run --target native tui)
+tui(实时共编辑终端, native——composer 输入行[长@N 内容 /: 内容 w5 文法前缀咬]+md 源文面板[Tab 切]+mtime tick 轮询 agents 共编辑+写前乐观锁+实时三门+w5 封卷门)
+  - 立卷: moon run --target native tui -- wish "esp的电子手表" --slug espw
+    (缘起@0 照录→boards/espw/wish-A.md 空卷——composer 敲 长@1 内容 续)
+  - 默认加载: moon run --target native tui (boards/*/wish-A.md 字母序首)
                   ├─ planlib   计划编译器纯件: CSV 解析/脚型表/语义三查/期望推导/scaffold
                   ├─ auditlib  审计纯件: Protel2 解析/四查/netdiff/JSON 发射
                   └─ wishlib   愿望账本纯件: 五前缀行协议解析/三门/覆盖查/草案器/回灌

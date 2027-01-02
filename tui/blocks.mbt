@@ -319,3 +319,115 @@ pub fn append_plain_last(
   lines.insert(insert_at, oral)
   Ok(lines.join("\n") + "\n")
 }
+
+///|
+/// tui argv 决策面(纯函数——argv[0]=exe 径剥): -- wish <origin>
+/// [--slug <s>]=立卷 / 无参=目录扫默认。
+pub(all) enum TuiArgs {
+  Default
+  Scaffold(String, String)
+}
+
+///|
+/// args 决策: -- wish <origin> [--slug <s>]——origin 必给, slug 缺省
+/// ="new"(已在=红脸显形换 slug——确定性禁猜, 序号自增候 v2)。
+pub fn parse_tui_args(argv : Array[String]) -> Result[TuiArgs, String] {
+  let mut i = 1
+  let n = argv.length()
+  while i < n {
+    let a = argv[i]
+    if a == "--" {
+      i = i + 1
+      continue
+    }
+    if a == "wish" || a == "--wish" {
+      if i + 1 >= n {
+        return Err("wish 旗缺缘起一句话(-- wish \"一句话\")")
+      }
+      let origin = argv[i + 1]
+      let mut slug = "new"
+      let mut j = i + 2
+      while j < n {
+        if argv[j] == "--slug" {
+          if j + 1 >= n {
+            return Err("--slug 缺名")
+          }
+          slug = argv[j + 1]
+          j = j + 2
+        } else {
+          j = j + 1
+        }
+      }
+      return Ok(Scaffold(origin, slug))
+    }
+    i = i + 1
+  }
+  Ok(Default)
+}
+
+///|
+/// 立卷发射器(scaffold): 卷头一行+机器注块+缘起@0 照录——照
+/// boards/A/wish-A.md 卷头形(精简版: 门命令/形制/行协议/状态回显)。
+/// 零 AI 确定性模板(草案三律同源: 禁随机/确定/出处=缘起@0 口语)。
+pub fn scaffold_wish(origin : String, slug : String) -> String {
+  let buf : Array[String] = []
+  buf.push("# wish-A —— \{slug} 生命卷")
+  buf.push("")
+  buf.push(
+    "一板一真源文档：许愿账本。追加勿改史——追加功能就新增「长@N」一节，愿望行 W-xx 只增不改。",
+  )
+  buf.push("")
+  buf.push("<!--")
+  buf.push("  机器读参考（人读到此为止）")
+  buf.push(
+    "  门：moon run edafab -- wish boards/\{slug}/wish-A.md —— 三门=覆盖/冲突/追溯，锚 EDAFAB-WISH",
+  )
+  buf.push(
+    "  形制：缘起@0+五相@N 轮账（每相从 1 起，缘起=相 0 口语层）——缘起@0 原话照录无 schema 不进三门/生@1 创立后不可改/长@N 功能追加/化@N 评审（记审对象）/收@N 受理/不收（判词词入标题=人唯笔）/藏@N 方法论沉淀",
+  )
+  buf.push(
+    "  行协议：`: `=用户口语行（不进三门/TOML）· `:: `=agent 代采/代笔行 · `| `=结构化表行 · agents 禁写单冒号行",
+  )
+  buf.push("  状态回显：当前相=末节相 → 缘起@0")
+  buf.push("-->")
+  buf.push("")
+  buf.push("## 缘起@0 —— 口语许愿")
+  buf.push("")
+  buf.push(origin)
+  buf.push("<!--")
+  buf.push(
+    "缘起=愿望的口语层——原话照录，无 schema 不进三门；生@1 起为结构化细节转写（TUI composer 敲 长@1 ... 或 agent 转写）。",
+  )
+  buf.push("-->")
+  buf.push("")
+  buf.push("## 长@N 候立（composer 敲 长@1 内容 即立节）")
+  buf.push("")
+  buf.push(
+    "<!-- 相账：生@1/化@N/收@N/藏@N 候事件不预立——追加流=composer 敲 长@N 内容 -->",
+  )
+  buf.push("")
+  buf.join("\n") + "\n"
+}
+
+///|
+/// 默认 wish 径决策(目录扫——boards/*/wish-A.md 字母序首=确定性;
+/// 零命中=None→main 落现役径显形)。
+pub fn default_wish_path() -> String? raise {
+  let dirs = @fs.read_dir("boards")
+  let hits : Array[String] = []
+  for d in dirs {
+    let p = "boards/\{d}/wish-A.md"
+    // is_file 对缺径 raise——catch 归 false(扫面语义)
+    let exists = @fs.is_file(p) catch {
+      _ => false
+    }
+    if exists {
+      hits.push(d.to_string())
+    }
+  }
+  hits.sort()
+  if hits.length() == 0 {
+    return None
+  }
+  Some("boards/\{hits[0]}/wish-A.md")
+}

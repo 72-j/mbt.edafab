@@ -89,7 +89,7 @@
 
 ```
 main(薄启动器) → command(八命令分派, supported_targets="native+wasm")
-tui(实时共编辑终端, native-only 独立包——composer[w5 块文法前缀咬: 长@N/: 亲笔/:: 拒收]+tick 轮询[内容比较判变]+写前乐观锁——读零 I/O 写独占[发射器+对账+读回三半], T-GATE 住 tui/driver/)
+tui(实时共编辑终端, native-only 独立包——argv 决策[-- wish "一句话" [--slug s]=立卷 scaffold_wish 确定性模板/无参=boards/* 目录扫]——composer[w5 块文法前缀咬]+tick 轮询+写前乐观锁——读零 I/O 写独占[发射器+对账+读回三半], T-GATE 住 tui/driver/)
                   ├─→ planlib(纯件: CSV 解析/脚型表/语义三查/期望推导/scaffold)
                   └─→ auditlib(纯件: Protel2 解析/四查/netdiff/JSON 发射)
 sem/(语义数据面, r3): auditlib 网块→RDF 三元组→moonrdfs MemoryDataset

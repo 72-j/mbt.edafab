@@ -47,4 +47,16 @@ grep -q "W-01" /tmp/tgate-snap.txt || {
   exit 1
 }
 
-echo "T-GATE: PASS 罐=$TP/$TT 快照烟测=Browse 全链+composer"
+# 立卷烟测段(-- wish --slug——argv 链+发射器+加载全链)
+moon run --target native tui -- wish "烟测缘起一句话" --slug tgate-smoke > /tmp/tgate-scaffold.txt 2>&1
+grep -q "立卷讫 boards/tgate-smoke/wish-A.md" /tmp/tgate-scaffold.txt || {
+  echo "T-GATE: FAIL (立卷烟测未中)"
+  exit 1
+}
+grep -q "烟测缘起一句话" boards/tgate-smoke/wish-A.md || {
+  echo "T-GATE: FAIL (立卷缘起照录未中)"
+  exit 1
+}
+rm -rf boards/tgate-smoke
+
+echo "T-GATE: PASS 罐=$TP/$TT 快照烟测=Browse 全链+composer+立卷"

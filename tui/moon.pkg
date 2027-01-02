@@ -5,6 +5,7 @@
 // T-GATE 门分家 tui/driver/gate.sh)。门内禁一键受理——`: ` 口语行
 // 亲笔面只引导不代写。
 import {
+  "moonbitlang/core/env",
   "moonbit-community/rabbita_tui",
   "moonbit-community/rabbita_tui/widgets",
   "thy1016/wuxing/w5",

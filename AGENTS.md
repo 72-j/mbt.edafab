@@ -393,3 +393,20 @@ MoonBit 工程：EDA 计划编译器与审计器（plan/audit/netdiff/scaffold �
     附: **Browse 帧超高底截**——vstack 内容行数>Frame 高=底行静默
     截(无警告)——烟测锚=底部行(composer/status_line)——帧高预算
     =固定头行+表域+底行逐项数。
+
+32. **t4 立卷面役坑账三笔**(2027-01-02, 门/实弹自供):
+    ① **x/fs is_file 对缺径 raise(非 false)**——径不存在=IOError
+    raise(语义=查询面异常非查询结果)——**存在性判定一律 catch 归
+    false**(立卷前哨/目录扫两处同笔); create_dir 已存在同 raise。
+    ② **native argv 面**——@env.args() 返 [exe 径, 用户参…](
+    moonrun argv 形坑账 9 同族 native 版)——parse 从 [1] 起;
+    moon run -- 后参达 main 实弹讫。
+    ③ **缘起原话=裸正文行不计数**——parse_wish 的口语计数=: 前缀
+    行(立卷缘起 oral_user=0 正形——罐断言对金样本同形)。
+
+    ④ **commit add 名单漏点名=HEAD 自破**(t3 实证)——t3 commit
+    add 名单漏 verdict.mbt(orals 字段)而罐断言已用之=HEAD 编译红
+    ——**add 名单对账不光验「无在途笔」还要验「名单闭合」**(
+    罐/struct/mbti 跨件依赖同笔闭环——grep HEAD 罐用名对 struct
+    名单); 复发防线=commit 前 `git stash && moon check` HEAD 态
+    抽验(候定)。

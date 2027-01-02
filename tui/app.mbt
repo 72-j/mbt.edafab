@@ -64,15 +64,17 @@ fn tui_update(
         Browse =>
           match key {
             Enter => (Cmd::none(), composer_enter(model))
-            Escape =>
-              (Cmd::none(), { ..model, input_line: "", status: "", })
+            Escape => (Cmd::none(), { ..model, input_line: "", status: "", })
             Backspace =>
               (
                 Cmd::none(),
-                { ..model, input_line: drop_last_char(model.input_line) },
+                { ..model, input_line: drop_last_char(model.input_line), },
               )
             Tab =>
-              (Cmd::none(), { ..model, view_mode: toggle_view(model.view_mode) })
+              (
+                Cmd::none(),
+                { ..model, view_mode: toggle_view(model.view_mode), },
+              )
             Ctrl("c") => (Cmd::quit(), model)
             Char(c) =>
               if model.input_line.length() == 0 && c == "e" {
@@ -81,15 +83,10 @@ fn tui_update(
                   Cmd::none(),
                   { ..model, mode: AppendStep(0), field, status: "", },
                 )
+              } else if model.input_line.length() == 0 && c == "q" {
+                (Cmd::quit(), model)
               } else {
-                if model.input_line.length() == 0 && c == "q" {
-                  (Cmd::quit(), model)
-                } else {
-                  (
-                    Cmd::none(),
-                    { ..model, input_line: model.input_line + c },
-                  )
-                }
+                (Cmd::none(), { ..model, input_line: model.input_line + c, })
               }
             _ => (Cmd::none(), model)
           }
@@ -209,7 +206,45 @@ pub fn probe_model(
 /// main: 加载→cell 跑——NotATty 三臂降级照 init-cli 官方形。
 #coverage.skip
 fn main {
-  let path = "boards/A/wish-A.md"
+  // argv 决策链: -- wish <origin> [--slug <s>]=立卷→TUI / 无参=目录扫
+  // (boards/*/wish-A.md 字母序首——零命中=现役径显形)
+  let argv = @env.args()
+  let path = match parse_tui_args(argv) {
+    Err(msg) => {
+      println("edafab-tui: \{msg}")
+      return
+    }
+    Ok(Scaffold(origin, slug)) => {
+      let dir = "boards/\{slug}"
+      let p = "\{dir}/wish-A.md"
+      // is_file 对缺径 raise(x/fs 面语义——非 false)——catch 归 false
+      let exists = @fs.is_file(p) catch {
+        _ => false
+      }
+      if exists {
+        println("edafab-tui: 径已在 \{p}——换 --slug 或直接进")
+      } else {
+        @fs.create_dir(dir) catch {
+          _ => {
+            println("edafab-tui: 建目录红 \{dir}")
+            return
+          }
+        }
+        @fs.write_string_to_file(p, scaffold_wish(origin, slug))
+        println(
+          "edafab-tui: 立卷讫 \{p}(缘起@0 照录——composer 敲 长@1 内容 续)",
+        )
+      }
+      p
+    }
+    Ok(Default) => {
+      let scanned = default_wish_path() catch { _ => None }
+      match scanned {
+        Some(p) => p
+        None => "boards/A/wish-A.md"
+      }
+    }
+  }
   let model = match load_wish(path) {
     Ok((text, doc, verdict)) => probe_model(path, text, doc, verdict)
     Err(msg) => {
