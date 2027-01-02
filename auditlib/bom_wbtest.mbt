@@ -12,7 +12,7 @@ test "bom: 门三读数——yes 过滤/no 跳/违章红" {
   match bom_gate(rs) {
     Ok(rows) => {
       assert_eq(rows.length(), 1)
-      assert_eq(rows[0].designator, "U2")
+      assert_eq(rows[0].designators[0], "U2")
       assert_eq(rows[0].value, "AMS1117-3.3")
       assert_eq(rows[0].quantity, 1)
     }
@@ -42,8 +42,15 @@ test "bom: CSV 形/转义垫背/quantity 恒" {
   match bom_gate(rs) {
     Ok(rows) => {
       let csv = emit_bom_csv(rows)
-      assert_true(csv.contains("designator,value,footprint,quantity"))
-      assert_true(csv.contains("U2,AMS1117-3.3,SOT-223,1"))
+      assert_true(csv.contains("value,footprint,quantity,designators"))
+      if !csv.contains("AMS1117-3.3,SOT-223") {
+        fail("U2 value/footprint 段缺: \{csv}")
+      }
+      // 单件组=裸形（csv_field 只转义必要面——REGEN 多件组引号包实证）
+      if !csv.contains("1,U2") {
+        fail("U2 designators 段缺: \{csv}")
+      }
+      assert_true(csv.contains("\"值,含逗号\""))
       // 含逗号值=引号包
       assert_true(csv.contains("\"值,含逗号\""))
     }

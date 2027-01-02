@@ -7,10 +7,10 @@
 /// BOM 行(派生件——quantity=1 恒 v1)。
 #derive(Debug)
 pub struct BomRow {
-  designator : String
   value : String
   footprint : String
   quantity : Int32
+  designators : Array[String]
 }
 
 ///|
@@ -19,16 +19,25 @@ pub fn bom_gate(records : Array[DeviceRecord]) -> Result[Array[BomRow], String] 
   let rows : Array[BomRow] = []
   for r in records {
     if r.bom == "yes" {
-      rows.push({
-        designator: r.designator,
-        value: r.value,
-        footprint: r.footprint,
-        quantity: 1,
-      })
+      let mut found = false
+      for i in 0..<rows.length() {
+        if rows[i].value == r.value && rows[i].footprint == r.footprint {
+          rows[i].designators.push(r.designator)
+          rows[i] = { ..rows[i], quantity: rows[i].quantity + 1 }
+          found = true
+          break
+        }
+      }
+      if !found {
+        rows.push({
+          value: r.value,
+          footprint: r.footprint,
+          quantity: 1,
+          designators: [r.designator],
+        })
+      }
     } else if r.bom != "no" {
-      return Err(
-        "BOM 值违章: \{r.designator} bom=\"\{r.bom}\"(∈{yes,no})",
-      )
+      return Err("BOM 值违章: \{r.designator} bom=\"\{r.bom}\"(∈{yes,no})")
     }
   }
   Ok(rows)
@@ -56,12 +65,14 @@ fn csv_field(s : String) -> String {
 }
 
 ///|
-/// BOM CSV 发射: 表头 designator,value,footprint,quantity+行。
+/// BOM CSV 发射: 表头 value,footprint,quantity,designators+行
+/// (designators=位号逗号拼——引号包)。
 pub fn emit_bom_csv(rows : Array[BomRow]) -> String {
-  let buf : Array[String] = ["designator,value,footprint,quantity"]
+  let buf : Array[String] = ["value,footprint,quantity,designators"]
   for r in rows {
+    let ds = r.designators.join(",")
     buf.push(
-      "\{csv_field(r.designator)},\{csv_field(r.value)},\{csv_field(r.footprint)},\{r.quantity}",
+      "\{csv_field(r.value)},\{csv_field(r.footprint)},\{r.quantity},\{csv_field(ds)}",
     )
   }
   buf.join("\n") + "\n"

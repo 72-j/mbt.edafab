@@ -439,3 +439,8 @@ MoonBit 工程：EDA 计划编译器与审计器（plan/audit/netdiff/scaffold �
     可读构造双开)。
     附: **python 锚 fmt 失配再咬**(run_bom_args 换装两次未中——
     sed 现形纪律反复入账); x/fs is_file catch 折行(fmt 随笔)。
+
+    ⑧ **csv_field 只转义必要面**——含逗号/引号值才引号包（单值裸形
+    =CSV 正形——罐断言「单件组带引号」错面——REGEN 多件组引号包
+    实证对照）; 拆段 fail 消息（分段 contains+fail 带全文）=白盒
+    罐勘面正形（零 fs 授亲依赖）。
