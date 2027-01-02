@@ -9,6 +9,8 @@ pub(all) struct TuiVerdict {
   errors : Int32 // wishlib 三门红脸数
   infos : Int32 // info 级(待转写/追登记)
   orals : Int32 // 口语行计数(用户+agent——待转写面)
+  shou_accept : Int32 // 收@N 受理计数(w5 verdict 判词面——d5 接驳)
+  shou_abandon : Int32 // 收@N 不收计数
   w5_sealed : Bool // w5 封卷读数
   w5_violations : Int32 // w5 违例数(Backward/SealWithoutShou/…)
   w5_volumes : Int32 // 卷代数
@@ -25,6 +27,8 @@ pub fn assess(text : String) -> TuiVerdict {
         errors: 1,
         infos: 0,
         orals: 0,
+        shou_accept: 0,
+        shou_abandon: 0,
         w5_sealed: false,
         w5_violations: 0,
         w5_volumes: 0,
@@ -35,6 +39,18 @@ pub fn assess(text : String) -> TuiVerdict {
   // w5 封卷门: 宿主切节喂块序列
   let blocks = split_blocks(text)
   let rep = @w5.check(blocks)
+  // 收@N 判词计数(d5 接驳——w5 scan verdict 面: 受理/不收二值机器
+  // 不猜, 判词词入标题=人唯笔——「受理」前缀=Accept/「不收」=Abandon)
+  let marks = @w5.scan(blocks)
+  let mut acc = 0
+  let mut aba = 0
+  for m in marks {
+    match m.verdict {
+      Some(@w5.Accept) => acc = acc + 1
+      Some(@w5.Abandon) => aba = aba + 1
+      _ => ()
+    }
+  }
   let errs = v.errors.length()
   let verb = if errs > 0 { "FAIL" } else { "PASS" }
   let w5_line = if rep.is_sealed { "已封卷" } else { "未封卷" }
@@ -43,6 +59,8 @@ pub fn assess(text : String) -> TuiVerdict {
     errors: errs,
     infos: v.infos.length(),
     orals: v.oral_user + v.oral_agent,
+    shou_accept: acc,
+    shou_abandon: aba,
     w5_sealed: rep.is_sealed,
     w5_violations: rep.violations.length(),
     w5_volumes: rep.volumes,

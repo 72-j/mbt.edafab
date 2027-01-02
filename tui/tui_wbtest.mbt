@@ -359,3 +359,26 @@ test "t4: doc_tail 末窗/scroll/缺席" {
   let miss = doc_tail("/tmp/edafab-absent-x.csv", 2, 0)
   assert_eq(miss[0], "(缺席)")
 }
+
+///|
+/// t5 收@N 判词读数罐: 受理/不收计数(判词词入标题=人唯笔——w5
+/// parse_verdict 面对账)。
+test "t5: 收@N 判词读数——受理/不收/未收" {
+  let text = "## 缘起@0 —— 口语\n\n想。\n\n## 收@1 受理 —— 交付收割\n\n清单。\n\n## 收@2 不收 —— 拒因\n\n内容。\n"
+  let doc = match @wishlib.parse_wish(text) {
+    Ok(d) => d
+    Err(m) => fail("\{m}")
+  }
+  let v = assess(text)
+  assert_eq(v.shou_accept, 1)
+  assert_eq(v.shou_abandon, 1)
+  ignore(doc)
+}
+
+///|
+test "t5: 未收卷=零收计数" {
+  let text = "## 缘起@0 —— 口语\n\n想。\n\n## 生@1 —— 创立\n\n| W-01 | Board | Size | 62 | 结构化 | 卷 |\n"
+  let v = assess(text)
+  assert_eq(v.shou_accept, 0)
+  assert_eq(v.shou_abandon, 0)
+}

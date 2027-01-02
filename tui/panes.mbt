@@ -138,10 +138,9 @@ fn panel(title : String, w : Int32, h : Int32, nodes : Array[Node]) -> Node {
 /// TextInput border 同款渲染面; "> " 前缀+光标符)。
 fn composer_view(model : TuiModel, w : Int32) -> Node {
   text(
-    style=@rabbita_tui.Style::default().border(kind=Rounded).size(
-      width=w,
-      height=3,
-    ),
+    style=@rabbita_tui.Style::default()
+      .border(kind=Rounded)
+      .size(width=w, height=3),
     "> \{model.input_line}_",
   )
 }
@@ -271,7 +270,7 @@ pub fn status_bar(model : TuiModel, w : Int32) -> Node {
   let seal = if v.w5_sealed { "已封卷" } else { "未封卷" }
   let mark = if v.errors > 0 { "[FAIL]" } else { "[PASS]" }
   @widgets.status_line(
-    left="\{mark} \{v.line} · \{cur} · \{seal}",
+    left="\{mark} \{v.line} · \{cur} · \{seal} · 收: 受理 \{v.shou_accept}/不收 \{v.shou_abandon}",
     right=model.status,
     width=w,
   )
