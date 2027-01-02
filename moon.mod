@@ -32,4 +32,6 @@ import {
   "thy1016/sparql@0.1.3",
   "bobzhang/mbtpdf@0.2.0",
   "moonbit-community/NyaCSV@0.3.4",
+  "moonbit-community/rabbita_tui@0.1.4",
+  "thy1016/wuxing@0.0.1",
 }

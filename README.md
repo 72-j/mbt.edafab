@@ -101,6 +101,7 @@ driver/gate.sh
 
 ```
 main(薄启动器) → command(八命令分派)
+tui(生命卷编辑器, native——wish --status 状态图内嵌+长@N 表单追加+实时三门+w5 封卷门; moon run --target native tui)
                   ├─ planlib   计划编译器纯件: CSV 解析/脚型表/语义三查/期望推导/scaffold
                   ├─ auditlib  审计纯件: Protel2 解析/四查/netdiff/JSON 发射
                   └─ wishlib   愿望账本纯件: 五前缀行协议解析/三门/覆盖查/草案器/回灌

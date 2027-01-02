@@ -338,3 +338,31 @@ MoonBit 工程：EDA 计划编译器与审计器（plan/audit/netdiff/scaffold �
     ② **白盒罐内联样本须过解析 Err 面**——两列表行喂 parse_wish
     必红(「愿望行非六列, 得 2」——罐验的是被测面不是喂料形);
     跨层罐(解析层+发射层)的样本=解析层合同全形(六列)。
+
+30. **t2 生命卷编辑器役坑账五笔**(2027-01-02, 编译器/罐/门逐处自供):
+    ① **native 包在 wasm 根仓的 plan 面**——包钉 supported_targets=
+    "native" 后 `moon check <包>`(默认 wasm)硬报 "does not support
+    target backend"; 全仓 moon test=静默 skip(M1-2 特性——此处=
+    期望行为)——**native 包日常 check/test 全走 --target native
+    显式**(T-GATE 门面正形); moonx wasm 主件零撕裂实钉。
+    ② **黑盒 exe driver 对 rabbita cell 链 PanicError**——键击罐
+    走黑盒 _test.mbt=exe 静默 exit 1(Active test at executable
+    exit); 库方键击罐先例全白盒形(init_cli_wbtest/探针 wbtest)——
+    **cell 链罐正形=白盒**(黑盒 exe driver 无此链先例); 纯函数链
+    (precheck/写盘)黑盒照绿。
+    ③ **覆盖写日志骗读**——罐插桩 /tmp 日志每 write 覆盖(x/fs
+    write_string_to_file 无 append 参——[4038] 实钉)——逐段日志
+    只留最后成功写, 崩点判断被"日志缺"骗; 正形=每段换文件名或
+    read-改-写; 惯用=分段文件名 probe-T1.log/probe-T2.log。
+    ④ **exe 静默 exit 1=数组越界族**——field_labels[n+1] 在分支
+    构造前求值(n=4 时越界——构造移进分支); text("") 空串渲染
+    崩(rabbita render 面——空格占位正形); 两凶皆"Active test at
+    executable exit"静默形——**罐 exe 崩=无 traceback, 逐段二分
+    是唯一刀**(段段写盘留痕)。
+    ⑤ **executable 包黑盒罐面将废**——官方告警 "Main packages
+    will stop generating blackbox tests"(moon test 实报)——黑盒
+    罐迁白盒(同包 wbtest); 白盒罐吃主面 import(AGENTS 钉面——
+    for "test" 授亲只黑盒)。
+    附: **T-GATE cd 层数镜像坑**——A-GATE 少一层/T-GATE 多一层
+    (dirname=tui/driver 上两层即仓根)——pwd -P 忠实回显假根
+    (/home/thy), cd 逐层数不照抄邻行(坑账 27③ 再证)。

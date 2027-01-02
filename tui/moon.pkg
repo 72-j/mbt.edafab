@@ -1,0 +1,17 @@
+// tui: 生命卷编辑器(native 终端壳, t 系 t2)——与 command/ 平级前端。
+// 读零 I/O(直接函数调用 wishlib——纯函数叶子同模块 import), 写独占
+// (全仓第一个真源写入权面——发射器+写讫对账两半, REGEN≡DISK 反向
+// 自校验)。native-only(rabbita_tui 钉 native——moonx wasm 分发零撕裂,
+// T-GATE 门分家 tui/driver/gate.sh)。门内禁一键受理——`: ` 口语行
+// 亲笔面只引导不代写。
+import {
+  "moonbit-community/rabbita_tui",
+  "moonbit-community/rabbita_tui/widgets",
+  "thy1016/wuxing/w5",
+  "thy1016/edafab/wishlib",
+  "moonbitlang/x/fs",
+}
+
+supported_targets = "native"
+
+pkgtype(kind: "executable")
