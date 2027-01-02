@@ -31,8 +31,18 @@ pub fn browse_view(model : TuiModel) -> Node {
   let right_w = total_w * 3 / 10
   let left_w = total_w - right_w
   let tbl_h = model.term.height - 8
+  // 表域恒 tbl_h 行(宿主硬截/填——widget height 参=软限实证 61 截图:
+  // 行多溢出撕裂 border/行少域缩=composer 浮——硬域=composer 钉底)
+  let shown : Array[Array[String]] = []
+  for i in 0..<tbl_h {
+    if i < rows.length() {
+      shown.push(rows[i])
+    } else {
+      shown.push(["", "", "", "", "", ""])
+    }
+  }
   let tbl = if rows.length() > 0 {
-    @widgets.table(columns=cols, rows~, size={
+    @widgets.table(columns=cols, rows=shown, size={
       width: left_w - 2,
       height: tbl_h,
     })

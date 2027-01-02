@@ -418,9 +418,7 @@ pub fn default_wish_path() -> String? raise {
   for d in dirs {
     let p = "boards/\{d}/wish-A.md"
     // is_file 对缺径 raise——catch 归 false(扫面语义)
-    let exists = @fs.is_file(p) catch {
-      _ => false
-    }
+    let exists = @fs.is_file(p) catch { _ => false }
     if exists {
       hits.push(d.to_string())
     }
