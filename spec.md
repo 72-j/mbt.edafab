@@ -40,6 +40,7 @@
 | `edafab scaffold <工程名>` | 四页命名形(01-power/02-mcu/03-ifaces/04-headers)+版本尾 -A | `EDAFAB-SCAFFOLD: PASS project=… rev=A pages=4` |
 | `edafab wish <wish.md> [--pinplan] [--board]` | 愿望账本三门(登记=唯一 id+相号连续/冲突=同键异值/追溯=悬空锚)+覆盖查(属性→值对账板规) | `EDAFAB-WISH: PASS 相=2 愿=15 待转写=0 errors=0` |
 | `edafab wish-draft --pinout <csv> [--netlist <protel2>]` | 草案器建议器(DS 腿=pinout type 词表→类目映射聚合; netlist 腿=网名模式表[电源词表/XTAL/RESET/WAKEUP/USB]聚合, $ 自动网跳过; 出处=证据坐标; 草案三律=禁随机/种子/双跑 2/2; gpio 不抽) | `EDAFAB-WISH-DRAFT: rows=11 待拍=11 seed=… deterministic=2/2` |
+| `edafab wish <wish.md> --status` | 状态图面(同命令分面): WishDoc+原 text → 人读状态图(stdout)——缘起@0 原话抽取+逐节相账[节内愿望行数=解析层同判据重扫]+当前相=末节相+口语行计数; 零三门(status=生命卷状态面, 三门=登记面职责分立); 纯派生视图丢失可重生 | `EDAFAB-WISH-STATUS: PASS 节=2 愿=15 当前=生@1 口语=0/0` |
 | `edafab wish-fill --board <toml> --wish <md>` | 回灌面(裁定四拍): TOML [wish] 真源 vs MD 批次重放对账(REGEN 门=重放≡TOML), delta 节生成(新行+同 id 留痕修正) | `EDAFAB-WISH-FILL: PASS 模式=no-op 真源=15 新=0 修正=0 漂移=0` |
 | `edafab devices <netlist.protel2> [--placement <live.csv>]` | devices-ingest(d 系 d2): netlist 头节方括号记录→devices.toml 元器件真源 v1(白捡富面=FOOTPRINT/PARTTYPE 双列; 未知键忽略恒可读); --placement 联接腿=designator,page 双列(live 真实现态, 四列行 x,y 不吞)+位号集守恒门(缺件/重复位号=红脸); 空值键缺省; 空气行/*行=方言容差跳(金样本 79 行实证) | `EDAFAB-DEVICES: PASS devices=54 placement=54 pages=4` |
 | `seam run/trace/audit`(候码) | 协议装载/stub 回放/轨迹审计 | `SEAM-PROTOCOL/SEAM-RUN/SEAM-TRACE: …` |

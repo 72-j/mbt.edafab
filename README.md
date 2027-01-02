@@ -47,6 +47,7 @@ moon run . -- wish boards/A/wish-A.md --pinplan boards/A/pinplan.csv --board boa
 
 # 7. 愿望回灌（TOML [wish] 真源→MD 生@N delta 节；REGEN 门=批次重放≡TOML）
 moon run . -- wish-fill --board boards/A/board.toml --wish boards/A/wish-A.md
+moon run . -- wish boards/A/wish-A.md --status
 ```
 
 ## CLI API 调用

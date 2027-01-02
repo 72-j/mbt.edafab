@@ -26,6 +26,17 @@ sed '0,/| W-06 |/s//| W-05 |/' boards/A/wish-A.md > /tmp/edafab-wish-dup.md
 if moon run . -- wish /tmp/edafab-wish-dup.md 2>/dev/null >/dev/null; then
   echo "EDAFAB-GATE: FAIL (wish 红脸未红)"; exit 1
 fi
+# wish --status: 状态图 REGEN≡DISK+解析红脸(坏形行——status 面复用解析 Err 面)
+moon run . -- wish boards/A/wish-A.md --status 2>/tmp/edafab-ws-stderr.txt > /tmp/edafab-wish-status.txt
+grep -q "^EDAFAB-WISH-STATUS: PASS 节=2 愿=15 当前=生@1 口语=0/0" /tmp/edafab-ws-stderr.txt
+cmp -s /tmp/edafab-wish-status.txt workflow/examples.wish-status.txt
+printf '## 生@1 —— 坏形
+
+| W-01 | 只有两列 |
+' > /tmp/edafab-wish-bad.md
+if moon run . -- wish /tmp/edafab-wish-bad.md --status 2>/dev/null >/dev/null; then
+  echo "EDAFAB-GATE: FAIL (wish --status 解析红脸未红)"; exit 1
+fi
 # wish-draft: DS 腿草案 REGEN≡DISK(建议器: 红脸=read 面, 语义红脸候 --ai 让位留痕)
 moon run . -- wish-draft --pinout chips/hpm5361-lqfp64/pinout-hpm5361-lqfp64.csv --netlist boards/A/netlist.protel2 2>/tmp/edafab-wd-stderr.txt > /tmp/edafab-wish-draft.md
 grep -q "^EDAFAB-WISH-DRAFT: rows=" /tmp/edafab-wd-stderr.txt

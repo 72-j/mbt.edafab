@@ -329,3 +329,12 @@ MoonBit 工程：EDA 计划编译器与审计器（plan/audit/netdiff/scaffold �
     ③ **黑盒罐被测包调用须 @包名. 前缀**——[0025]
     test_unqualified_package(deny-warn 面红); sem_test/plan_test
     先例 @plan. 前缀同款——被测包在黑盒罐=外部包形, 非同包裸名。
+
+29. **wish --status 役坑账两笔**(2027-01-02, 编译器/罐实弹自供):
+    ① **包内小刀幸存者先 grep 名册**——自造 w_trim_both 报 [4021]
+    unbound(wishlib 真名=w_trim); W-N 词形判据(w_is_wid)/拆列
+    (w_split_row)包内现成——重扫判据与解析层同词表=一致性由同
+    刀保证(先找幸存者律的包内版: 写前 `grep -n "^fn " <包>`)。
+    ② **白盒罐内联样本须过解析 Err 面**——两列表行喂 parse_wish
+    必红(「愿望行非六列, 得 2」——罐验的是被测面不是喂料形);
+    跨层罐(解析层+发射层)的样本=解析层合同全形(六列)。

@@ -46,7 +46,7 @@ fn print_usage() -> Unit {
     "  scaffold <工程名>                    .eprj3 骨架计划(四页命名形), JSON->stdout",
   )
   eprintln(
-    "  wish <wish.md> [--pinplan <csv>] [--board <toml>]  愿望账本三门, JSON->stdout",
+    "  wish <wish.md> [--pinplan <csv>] [--board <toml>] [--status]  三门 JSON / --status 状态图->stdout",
   )
   eprintln(
     "  wish-draft --pinout <chips-csv>      愿望草案器(建议器: 规则行+证据坐标), md->stdout",
@@ -300,10 +300,14 @@ fn run_wish_args(args : Array[String]) -> Int32 {
   let mut wish_path = ""
   let mut pinplan_path = ""
   let mut board_path = ""
+  let mut status_on = false
   let mut i = 1
   while i < args.length() {
     let a = args[i]
-    if a == "--pinplan" {
+    if a == "--status" {
+      status_on = true
+      i = i + 1
+    } else if a == "--pinplan" {
       if i + 1 >= args.length() {
         eprintln("wish: --pinplan 缺路径")
         return 2
@@ -342,6 +346,15 @@ fn run_wish_args(args : Array[String]) -> Int32 {
       eprintln("wish: 解析红: \{msg}")
       return 1
     }
+  }
+  // --status 分流(状态面: 解析讫即止——三门=登记面/JSON=三门产物,
+  // 职责分立零三门调用; 状态图 stdout 人读+判词 stderr 管道宪法不破)
+  if status_on {
+    println(@wishlib.emit_wish_status(text, doc))
+    eprintln(
+      "EDAFAB-WISH-STATUS: PASS 节=\{doc.sections.length()} 愿=\{doc.rows.length()} 当前=\{@wishlib.status_current_phase(doc)} 口语=\{doc.oral_user}/\{doc.oral_agent}",
+    )
+    return 0
   }
   let mut pinplan_text : String? = None
   if pinplan_path.length() != 0 {
