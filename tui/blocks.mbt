@@ -133,3 +133,189 @@ pub fn append_wish_row(
 pub fn verify_roundtrip(new_text : String) -> Result[@wishlib.WishDoc, String] {
   @wishlib.parse_wish(new_text)
 }
+
+///|
+/// composer 输入行分派判词(纯函数)——前缀咬四读数: `长@N 内容`=w5
+/// 块标(亲笔口语追加)/`: 内容`=口语行(对末节)/`::`=agents 冒充拒收
+/// (治理律)/else=提示。块标咬=w5.parse_mark 现成(t1 勘定卷——
+/// protocol-first, 零新解析器)。
+pub(all) enum InputVerdict {
+  OralBlock(String, Int32, String)
+  OralPlain(String)
+  AgentReject
+  Empty
+  Hint(String)
+}
+
+///|
+/// 分派: 输入行→判词。
+pub fn dispatch_input(line : String) -> InputVerdict {
+  let t = trim_cr_space(line)
+  if t.length() == 0 {
+    return Empty
+  }
+  if t.has_prefix("::") {
+    return AgentReject
+  }
+  match @w5.parse_mark(t) {
+    Some(m) =>
+      match m.phase {
+        Some(p) => {
+          let cjk = p.cjk()
+          if cjk == "长" {
+            match m.tick {
+              Some(tk) =>
+                if m.content.length() == 0 {
+                  Hint("块标缺内容(长@N 内容 形)")
+                } else {
+                  OralBlock(cjk, tk, m.content)
+                }
+              None => Hint("块标缺刻度(长@N 内容 形)")
+            }
+          } else {
+            Hint("TUI v1 只开 长相 追加(\{cjk} 相走 wish 门/CLI 面)")
+          }
+        }
+        None => Hint("词表外相标")
+      }
+    None =>
+      if t.has_prefix(": ") {
+        OralPlain(t[2:t.length()].to_owned())
+      } else if t.has_prefix("：") {
+        OralPlain(t[2:t.length()].to_owned())
+      } else {
+        Hint(
+          "以 长@N 内容 或 : 内容 起句 · e=向导 q=退出 Tab=切视图",
+        )
+      }
+  }
+}
+
+///|
+/// 节头刻度解析(## 长@N —— 标签 形): @ 后数字到空白。
+fn parse_section_tick(header : String) -> Int32 {
+  let n = header.length()
+  let mut at = -1
+  for i in 0..<n {
+    if header[i].to_int() == 64 {
+      at = i
+      break
+    }
+  }
+  if at < 0 {
+    return -1
+  }
+  let mut v = 0
+  let mut j = at + 1
+  while j < n && header[j].to_int() >= 48 && header[j].to_int() <= 57 {
+    v = v * 10 + (header[j].to_int() - 48)
+    j = j + 1
+  }
+  v
+}
+
+///|
+/// 口语行追加发射器(只增): `: content` 亲笔行进 长@N 节。
+/// tick 对账: 末节刻度=tick→行插节尾; =tick-1→文末新节(最新在底
+/// ——源文面板末窗正形); else=Err(刻度乱序, Backward 违例同源)。
+/// 无长节时 tick 必须=1(新卷代首节)。
+pub fn append_oral_line(
+  text : String,
+  _phase : String,
+  tick : Int32,
+  content : String,
+) -> Result[String, String] {
+  let lines : Array[String] = []
+  for l in text.split("\n") {
+    lines.push(l.to_owned())
+  }
+  let oral = ": \{content}"
+  let header = "## 长@\{tick} —— 功能追加"
+  let mut last_idx = -1
+  let mut last_tick = 0
+  for i, l in lines {
+    let t = trim_cr_space(l)
+    if t.has_prefix("## 长@") {
+      last_idx = i
+      last_tick = parse_section_tick(t)
+    }
+  }
+  if last_idx < 0 {
+    if tick != 1 {
+      return Err("长相无节——首节须 长@1(得 长@\{tick})")
+    }
+    lines.push("")
+    lines.push(header)
+    lines.push("")
+    lines.push(oral)
+    return Ok(lines.join("\n") + "\n")
+  }
+  if tick == last_tick {
+    // 续节——行插该节尾(末表行/末非空行后, 下一节头前)
+    let mut insert_at = last_idx + 1
+    for i in (last_idx + 1)..<lines.length() {
+      let t = trim_cr_space(lines[i])
+      if t.has_prefix("## ") {
+        break
+      }
+      if t.length() > 0 {
+        insert_at = i + 1
+      }
+    }
+    lines.insert(insert_at, oral)
+    Ok(lines.join("\n") + "\n")
+  } else if tick == last_tick + 1 {
+    lines.push("")
+    lines.push(header)
+    lines.push("")
+    lines.push(oral)
+    Ok(lines.join("\n") + "\n")
+  } else {
+    Err(
+      "刻度乱序: 末节 长@\{last_tick}, 输入 长@\{tick}(Backward 违例面)",
+    )
+  }
+}
+
+///|
+/// 口语行对末节追加(OralPlain 面——`: content` 无块标): 末相节尾插。
+/// 末节=doc.sections 末; 零节=Err(先缘起@0/生@1 建卷)。
+pub fn append_plain_last(
+  text : String,
+  doc : @wishlib.WishDoc,
+  content : String,
+) -> Result[String, String] {
+  if doc.sections.length() == 0 {
+    return Err("零节卷——先以 长@1 建节")
+  }
+  let last = doc.sections[doc.sections.length() - 1]
+  let tag = "\{last.phase}@\{last.num}"
+  let lines : Array[String] = []
+  for l in text.split("\n") {
+    lines.push(l.to_owned())
+  }
+  // 末节头定位(## tag 前缀——phase@num 前缀咬)
+  let head = "## \{tag}"
+  let mut last_idx = -1
+  for i, l in lines {
+    if trim_cr_space(l).has_prefix(head) {
+      last_idx = i
+    }
+  }
+  if last_idx < 0 {
+    return Err("节头未中: \{tag}")
+  }
+  let oral = ": \{content}"
+  let mut insert_at = last_idx + 1
+  for i in (last_idx + 1)..<lines.length() {
+    let t = trim_cr_space(lines[i])
+    if t.has_prefix("## ") {
+      break
+    }
+    if t.length() > 0 {
+      insert_at = i + 1
+    }
+  }
+  lines.insert(insert_at, oral)
+  Ok(lines.join("\n") + "\n")
+}

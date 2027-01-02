@@ -97,7 +97,7 @@ description: >-
 | `EDAFAB-SCAFFOLD: PASS pages=4` | 四页命名形骨架计划 | 新板起点 |
 | `A-GATE: PASS wasm罐=N/N native罐=N/N` | adapter/easyeda 双目标罐门（门面 adapter/easyeda/driver/gate.sh） | FAIL→读罐计数行→复跑 `adapter/easyeda/driver/gate.sh` 分步显形 |
 | `EDAFAB-WISH-STATUS: PASS 节=N 愿=N 当前=生@N 口语=U/A` | wish --status 生命卷状态图（人读派生视图 stdout） | 面板只读轮询用；三门面走 `wish <md>` 不带 --status |
-| `T-GATE: PASS 罐=N/N 快照烟测=Browse 全链` | tui 生命卷编辑器门（门面 tui/driver/gate.sh, native-only） | FAIL→读罐计数/烟测行→复跑 `tui/driver/gate.sh` 分步显形 |
+| `T-GATE: PASS 罐=N/N 快照烟测=Browse 全链+composer` | tui 实时共编辑终端门（门面 tui/driver/gate.sh, native-only） | FAIL→读罐计数/烟测行→复跑 `tui/driver/gate.sh` 分步显形；用户操作键位=e 向导/q 退/Tab 切视图/Enter 提交 composer |
 | `EDAFAB-DEVICES: PASS devices=N placement=N pages=N` | devices.toml 元器件真源 v1（头节记录+placement 联接守恒门） | FAIL→读 EDAFAB-DEVICES-ERR 行→查 netlist 头节/live CSV 位号集 |
 
 ## wish 卷形制速查

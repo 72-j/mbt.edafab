@@ -76,3 +76,185 @@ test "tui: 写盘对账罐——发射+写讫读回等" {
   let back = @fs.read_file_to_string(tmp) catch { _ => fail("读回红") }
   assert_eq(back, new_text)
 }
+
+///|
+/// t3.1 分派四读数: 块标/口语行/:: 拒收/空行+词表内外相提示。
+test "t3: composer 分派四读数" {
+  match dispatch_input("长@2 加 CAN 接口") {
+    OralBlock(cjk, tick, content) => {
+      assert_eq(cjk, "长")
+      assert_eq(tick, 2)
+      assert_eq(content, "加 CAN 接口")
+    }
+    _ => fail("应 OralBlock")
+  }
+  match dispatch_input(": 有点发热") {
+    OralPlain(c) => assert_eq(c, "有点发热")
+    _ => fail("应 OralPlain")
+  }
+  match dispatch_input(":: 我来转写") {
+    AgentReject => ()
+    _ => fail("应 AgentReject")
+  }
+  match dispatch_input("") {
+    Empty => ()
+    _ => fail("应 Empty")
+  }
+  match dispatch_input("生@3 试试") {
+    Hint(msg) => assert_true(msg.contains("只开 长相"))
+    _ => fail("应 Hint(词表内他相)")
+  }
+  match dispatch_input("缘起@9 试试") {
+    Hint(_) => ()
+    _ => fail("应 Hint(词表外)")
+  }
+}
+
+///|
+/// t3.1 发射器四读数: 新节/首节非 1 Err/续节/新节 tick+1/乱序 Err。
+test "t3: append_oral_line 续节/新节/乱序/首节对账" {
+  let base = "## 生@1 —— 创立\n\n| W-01 | Board | Size | 62 | 结构化 | 卷 |\n"
+  match append_oral_line(base, "长", 1, "加 CAN 接口") {
+    Ok(t) => {
+      assert_true(t.contains("## 长@1 —— 功能追加"))
+      assert_true(t.contains(": 加 CAN 接口"))
+    }
+    Err(m) => fail("应讫: \{m}")
+  }
+  match append_oral_line(base, "长", 3, "x") {
+    Err(m) => assert_true(m.contains("首节须 长@1"))
+    Ok(_) => fail("应红")
+  }
+  let with_long = match append_oral_line(base, "长", 1, "第一笔") {
+    Ok(t) => t
+    Err(m) => fail("\{m}")
+  }
+  match append_oral_line(with_long, "长", 1, "第二笔") {
+    Ok(t) => assert_true(t.contains(": 第二笔"))
+    Err(m) => fail("应续: \{m}")
+  }
+  match append_oral_line(with_long, "长", 2, "下一节") {
+    Ok(t) => assert_true(t.contains("## 长@2 —— 功能追加"))
+    Err(m) => fail("应新节: \{m}")
+  }
+  match append_oral_line(with_long, "长", 3, "x") {
+    Err(m) => assert_true(m.contains("刻度乱序"))
+    Ok(_) => fail("应红")
+  }
+}
+
+///|
+/// t3.1 键击全链——纯 update 链(零 cell 零渲染——状态机直调罐正形;
+/// 帧渲染面=T-GATE 快照烟测盖; cell×深链崩=t2 实钉面绕行)。
+/// 盘面真身+status 断言。
+test "t3: composer 键击全链——口语块写盘讫" {
+  let tmp = "/tmp/edafab-tui-t3.md"
+  let base = "## 生@1 —— 创立\n\n| W-01 | Board | Size | 62 | 结构化 | 卷 |\n"
+  match write_text(tmp, base) {
+    Err(m) => fail("底座写红: \{m}")
+    Ok(_) => ()
+  }
+  let doc = match @wishlib.parse_wish(base) {
+    Ok(d) => d
+    Err(m) => fail("\{m}")
+  }
+  let model = probe_model(tmp, base, doc, assess(base))
+  let keys : Array[Key] = [
+    Char("长"),
+    Char("@"),
+    Char("1"),
+    Char(" "),
+    Char("加"),
+    Char(" "),
+    Char("C"),
+    Char("A"),
+    Char("N"),
+    Char(" "),
+    Char("接"),
+    Char("口"),
+    Enter,
+  ]
+  let emit = Emit::new(_ => ())
+  let mut m = model
+  for k in keys {
+    let (_, m2) = tui_update(emit, TuiMsg::KeyPressed(k), m)
+    m = m2
+  }
+  if !m.status.contains("口语块讫") {
+    fail("status=[\{m.status}] input=[\{m.input_line}] disk-check-next")
+  }
+  let disk = @fs.read_file_to_string(tmp) catch { _ => fail("盘面读红") }
+  assert_true(disk.contains("## 长@1 —— 功能追加"))
+  assert_true(disk.contains(": 加 CAN 接口"))
+  assert_eq(m.doc.rows.length(), 1)
+  assert_true(m.verdict.orals == 1)
+}
+
+///|
+/// t3.1 :: 冒充拒收——纯 update 链(治理律红脸 status 断言)。
+test "t3: :: 冒充拒收红脸帧" {
+  let tmp = "/tmp/edafab-tui-t3.md"
+  let base = "## 生@1 —— 创立\n\n| W-01 | Board | Size | 62 | 结构化 | 卷 |\n"
+  let doc = match @wishlib.parse_wish(base) {
+    Ok(d) => d
+    Err(m) => fail("\{m}")
+  }
+  let model = probe_model(tmp, base, doc, assess(base))
+  let keys : Array[Key] = [
+    Char(":"),
+    Char(":"),
+    Char(" "),
+    Char("我"),
+    Char("来"),
+    Enter,
+  ]
+  let emit = Emit::new(_ => ())
+  let mut m = model
+  for k in keys {
+    let (_, m2) = tui_update(emit, TuiMsg::KeyPressed(k), m)
+    m = m2
+  }
+  if !m.status.contains("agents 禁冒充") {
+    fail("status=[\{m.status}] input=[\{m.input_line}]")
+  }
+}
+
+///|
+/// t3.3 tick reload 罐: 盘面外改(agents 行)→reload→编辑态保。
+test "t3: tick reload——agents 行显形+draft 保" {
+  let tmp = "/tmp/edafab-tui-t3.md"
+  let base = "## 生@1 —— 创立\n\n| W-01 | Board | Size | 62 | 结构化 | 卷 |\n"
+  let doc = match @wishlib.parse_wish(base) {
+    Ok(d) => d
+    Err(m) => fail("\{m}")
+  }
+  let model = probe_model(tmp, base, doc, assess(base))
+  let mid = {
+    ..model,
+    mode: AppendStep(2),
+    draft: ["Crystal（晶振）", "Frequency"],
+    input_line: "半行",
+  }
+  let agent_text = base + ": agents 补充一行\n"
+  @fs.write_string_to_file(tmp, agent_text) catch {
+    _ => fail("agents 写红")
+  }
+  match reload_if_changed(mid) {
+    Some(m2) => {
+      assert_true(m2.text.contains("agents 补充一行"))
+      assert_eq(m2.draft.length(), 2)
+      assert_eq(m2.input_line, "半行")
+      let is_step = match m2.mode {
+        AppendStep(_) => true
+        _ => false
+      }
+      assert_true(is_step)
+    }
+    None => fail("盘面变了应 reload")
+  }
+  let m2 = match reload_if_changed(mid) {
+    Some(x) => x
+    None => mid
+  }
+  assert_true(reload_if_changed(m2) is None)
+}

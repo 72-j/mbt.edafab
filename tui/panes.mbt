@@ -31,7 +31,7 @@ pub fn browse_view(model : TuiModel) -> Node {
     rows.push([r.id, r.category, r.attr, r.value, r.kind, r.source])
   }
   let tbl = if rows.length() > 0 {
-    @widgets.table(columns=cols, rows~, size={ width: 88, height: 16, })
+    @widgets.table(columns=cols, rows~, size={ width: 88, height: 10, })
   } else {
     text("(零愿望行)")
   }
@@ -44,6 +44,7 @@ pub fn browse_view(model : TuiModel) -> Node {
     tbl,
     text("\{verdict_mark} \{v.line}"),
     text("w5: \{seal_mark} 卷代=\{v.w5_volumes} 违例=\{v.w5_violations}"),
+    composer_view(model),
     @widgets.status_line(
       left="e 追加 长@N · q 退出",
       right=model.status,
@@ -91,4 +92,39 @@ pub fn confirm_view(model : TuiModel) -> Node {
   )
   lines.push(@widgets.status_line(left="", right=model.status, width=60))
   vstack(gap=0, lines)
+}
+
+///|
+/// composer 输入行渲染(Browse 帧底——"> " 前缀+光标符)。
+fn composer_view(model : TuiModel) -> Node {
+  text("> \{model.input_line}_")
+}
+
+///|
+/// Source 源文面板(t3.2): 全文末 17 行窗(追加流最新在底——行号锚
+/// 供对账; 滚动候 v2)。
+pub fn source_view(model : TuiModel) -> Node {
+  let lines : Array[String] = []
+  for l in model.text.split("\n") {
+    lines.push(l.to_owned())
+  }
+  let total = lines.length()
+  let win = 17
+  let start = if total > win { total - win } else { 0 }
+  let body : Array[Node] = [
+    text(
+      "== 源文(末 \{if total < win { total } else { win }} 行 / 全 \{total} 行) · Tab 切表视图 ==",
+    ),
+  ]
+  for i in start..<total {
+    body.push(text("\{i + 1} | \{lines[i]}"))
+  }
+  body.push(
+    @widgets.status_line(
+      left="e 向导 · q 退出 · Tab 切表",
+      right=model.status,
+      width=88,
+    ),
+  )
+  vstack(gap=0, body)
 }

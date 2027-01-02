@@ -366,3 +366,30 @@ MoonBit 工程：EDA 计划编译器与审计器（plan/audit/netdiff/scaffold �
     附: **T-GATE cd 层数镜像坑**——A-GATE 少一层/T-GATE 多一层
     (dirname=tui/driver 上两层即仓根)——pwd -P 忠实回显假根
     (/home/thy), cd 逐层数不照抄邻行(坑账 27③ 再证)。
+
+31. **t3 实时共编辑终端役坑账六笔**(2027-01-02, 编译器/罐/门逐处自供):
+    ① **enum 变体标名载荷惯犯三咬**——OralBlock(phase_cjk : String,
+    …) 标名形 [3002] "Expected upper case identifier"——位形
+    OralBlock(String, Int32, String) 正形(坑账 26② 三咬同族——
+    enum 载荷**永远位形**)。
+    ② **python 锚对 fmt 后文件失配连环**——折行/单行 using 块/
+    Int→Int32 归一三效应叠加, 五次 replace 不中(Browse 臂重排
+    空转三罐红)——**定谳动作升级: python 前必 `sed -n` 现形锚**,
+    双 Define 叠加(ViewMode 双块)=重复插入病——replace 后 grep
+    计数自验。
+    ③ **cell×深链罐崩 vs 纯 update 链罐绿**——cell+step×11 崩/
+    update 直调×11 绿(键击罐)——**Elm 罐正形=状态机直调**
+    (tui_update 直调循环), 渲染面归烟测(T-GATE 快照)——cell 全链
+    罐=run_headless 候勘(rabbita 面 Tier-2)。
+    ④ **match 臂内联多臂逗号咬**——`match x { A => true, _ => false }`
+    [3002]/[4108]——臂分隔=换行(非逗号)——内联多臂=拆局部
+    let。
+    ⑤ **x/fs write_string_to_file 无 append 参**——[4038] 实钉
+    (append~ label 不存在)——覆盖写=日志插桩骗读根源(坑账 30③
+    根因 API 面)。
+    ⑥ **cat > 覆盖罐文件事故**——重落罐文件时 `cat >` 把 t2 四罐
+    覆盖(幸 git HEAD 保全, checkout 恢复)——**罐文件操作纪律=
+    追加用 >> 或先 cat 现形; 覆盖写=先 git diff 对账**。
+    附: **Browse 帧超高底截**——vstack 内容行数>Frame 高=底行静默
+    截(无警告)——烟测锚=底部行(composer/status_line)——帧高预算
+    =固定头行+表域+底行逐项数。

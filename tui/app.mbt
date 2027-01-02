@@ -5,6 +5,7 @@
 ///|
 using @rabbita_tui {
   cell,
+  delay,
   text,
   vstack,
   type Cmd,
@@ -20,6 +21,13 @@ using @rabbita_tui {
 using @widgets {type TextInput}
 
 ///|
+/// 视图模式(Table=愿望表 / Source=md 源文末窗)——Tab 切。
+pub(all) enum ViewMode {
+  VTable
+  VSource
+}
+
+///|
 /// TUI 全局态(编辑器全局——Mode/TextInput/draft 住本 struct)。
 pub(all) struct TuiModel {
   path : String
@@ -30,6 +38,8 @@ pub(all) struct TuiModel {
   draft : Array[String] // 五列收集(类目/属性/值/形/出处)
   verdict : TuiVerdict
   status : String // 状态行(红脸/讫行)
+  input_line : String // composer 输入行(Browse 常驻——t3.1)
+  view_mode : ViewMode // Table/Source 切(Tab——t3.2)
 }
 
 ///|
@@ -37,13 +47,14 @@ pub(all) struct TuiModel {
 #derive(Eq, Debug)
 enum TuiMsg {
   KeyPressed(Key)
+  Tick
 }
 
 ///|
 /// update: Browse(e 进追加/q 退)/AppendStep(编辑+Enter 步进+Esc) /
 /// AppendConfirm(Enter 拍板+Esc)——Cmd::quit 照 init-cli Ctrl("c")。
 fn tui_update(
-  _emit : Emit[TuiMsg],
+  emit : Emit[TuiMsg],
   msg : TuiMsg,
   model : TuiModel,
 ) -> (Cmd, TuiModel) {
@@ -52,15 +63,34 @@ fn tui_update(
       match model.mode {
         Browse =>
           match key {
-            Char("e") => {
-              let field = TextInput(placeholder=field_labels[0])
+            Enter => (Cmd::none(), composer_enter(model))
+            Escape =>
+              (Cmd::none(), { ..model, input_line: "", status: "", })
+            Backspace =>
               (
                 Cmd::none(),
-                { ..model, mode: AppendStep(0), field, status: "", },
+                { ..model, input_line: drop_last_char(model.input_line) },
               )
-            }
-            Char("q") => (Cmd::quit(), model)
+            Tab =>
+              (Cmd::none(), { ..model, view_mode: toggle_view(model.view_mode) })
             Ctrl("c") => (Cmd::quit(), model)
+            Char(c) =>
+              if model.input_line.length() == 0 && c == "e" {
+                let field = TextInput(placeholder=field_labels[0])
+                (
+                  Cmd::none(),
+                  { ..model, mode: AppendStep(0), field, status: "", },
+                )
+              } else {
+                if model.input_line.length() == 0 && c == "q" {
+                  (Cmd::quit(), model)
+                } else {
+                  (
+                    Cmd::none(),
+                    { ..model, input_line: model.input_line + c },
+                  )
+                }
+              }
             _ => (Cmd::none(), model)
           }
         AppendStep(_) =>
@@ -76,6 +106,13 @@ fn tui_update(
             _ => (Cmd::none(), model)
           }
       }
+    TuiMsg::Tick =>
+      // t3.3: 内容比较判变 reload(编辑态保)——agents 行过门(内联
+      // 三门+w5 违例红帧)——tick 链 re-arm(init-cli GenerateTick 同款)
+      match reload_if_changed(model) {
+        Some(m2) => (delay(emit(TuiMsg::Tick), 2000), m2)
+        None => (delay(emit(TuiMsg::Tick), 2000), model)
+      }
   }
 }
 
@@ -83,7 +120,11 @@ fn tui_update(
 /// view: 模式分帧(浏览/步进/拍板)。
 fn tui_view(model : TuiModel) -> Node {
   match model.mode {
-    Browse => browse_view(model)
+    Browse =>
+      match model.view_mode {
+        VTable => browse_view(model)
+        VSource => source_view(model)
+      }
     AppendStep(_) => step_view(model)
     AppendConfirm => confirm_view(model)
   }
@@ -93,6 +134,26 @@ fn tui_view(model : TuiModel) -> Node {
 /// subscriptions: 键订阅 v1 唯一面。
 fn tui_subscriptions(_model : TuiModel) -> Sub[TuiMsg] {
   Sub::batch([Sub::keys(key => TuiMsg::KeyPressed(key))])
+}
+
+///|
+/// composer 删尾(String 切片按 UTF-16 unit——CJK BMP 单 unit ✓,
+/// emoji 双 unit 破=v1 候证注)。
+fn drop_last_char(s : String) -> String {
+  let n = s.length()
+  if n == 0 {
+    return s
+  }
+  s[0:n - 1].to_owned()
+}
+
+///|
+/// 视图切换。
+fn toggle_view(v : ViewMode) -> ViewMode {
+  match v {
+    VTable => VSource
+    VSource => VTable
+  }
 }
 
 ///|
@@ -139,6 +200,8 @@ pub fn probe_model(
     draft: [],
     verdict,
     status: "",
+    input_line: "",
+    view_mode: VTable,
   }
 }
 

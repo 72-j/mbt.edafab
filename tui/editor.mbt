@@ -137,3 +137,85 @@ pub fn load_wish(
   }
   Ok((text, doc, assess(text)))
 }
+
+///|
+/// reload 纯函数面(盘面文本→重载 Model——draft/input_line/mode 保,
+/// 编辑态不动; 解析红=None 如实显形)。t3.3 tick 与写前乐观锁共用。
+pub fn reload_model(model : TuiModel, disk_text : String) -> TuiModel? {
+  match @wishlib.parse_wish(disk_text) {
+    Ok(d) =>
+      Some({ ..model, text: disk_text, doc: d, verdict: assess(disk_text), })
+    Err(_) => None
+  }
+}
+
+///|
+/// 盘面变更判+重载(tick 面——内容比较判变, x/fs 无 stat/mtime 面零新
+/// API 依赖; 8KB/2s 零负担)。IOError(盘暂缺)=None 保态续链。
+pub fn reload_if_changed(model : TuiModel) -> TuiModel? {
+  let disk = @fs.read_file_to_string(model.path) catch { _ => return None }
+  if disk == model.text {
+    return None
+  }
+  reload_model(model, disk)
+}
+
+///|
+/// composer 分派臂(Browse 模式 Enter)——前缀咬判词→写盘链。
+/// :: 拒收=agents 禁冒充(治理律 UI 化); 写盘链=乐观锁(写前盘面对账
+/// ——变了=重载拒写)+发射+对账+读回三半+重载。
+pub fn composer_enter(model : TuiModel) -> TuiModel {
+  match dispatch_input(model.input_line) {
+    Empty => { ..model, status: "", }
+    AgentReject =>
+      {
+        ..model,
+        status: "红脸: :: 前缀=agent 代笔层(治理律——agents 禁冒充)",
+      }
+    Hint(msg) => { ..model, status: msg, }
+    OralPlain(content) =>
+      match append_plain_last(model.text, model.doc, content) {
+        Err(msg) => { ..model, status: msg, }
+        Ok(new_text) => commit_reload(model, new_text, "口语行讫")
+      }
+    OralBlock(phase, tick, content) =>
+      match append_oral_line(model.text, phase, tick, content) {
+        Err(msg) => { ..model, status: msg, }
+        Ok(new_text) => commit_reload(model, new_text, "口语块讫")
+      }
+  }
+}
+
+///|
+/// 写盘链公共面(confirm_commit 同款抽): 乐观锁(盘面 vs 工作本——变了
+/// =重载拒写)→对账→写盘→重载(编辑态保)。
+pub fn commit_reload(
+  model : TuiModel,
+  new_text : String,
+  done : String,
+) -> TuiModel {
+  let disk = @fs.read_file_to_string(model.path) catch { _ => model.text }
+  if disk != model.text {
+    match reload_model(model, disk) {
+      Some(m2) =>
+        {
+          ..m2,
+          status: "盘面已更新(agents 写入)——已重载, 请重敲",
+        }
+      None => { ..model, status: "盘面已更新且解析红——重敲", }
+    }
+  } else {
+    match verify_roundtrip(new_text) {
+      Err(msg) => { ..model, status: "对账红(拒写): \{msg}", }
+      Ok(_new_doc) =>
+        match write_text(model.path, new_text) {
+          Err(msg) => { ..model, status: msg, }
+          Ok(_) =>
+            match reload_model(model, new_text) {
+              Some(m2) => { ..m2, status: "\{done}(写讫对账绿)", }
+              None => { ..model, status: "\{done} 但重载红", }
+            }
+        }
+    }
+  }
+}

@@ -34,9 +34,17 @@ grep -q "\[PASS\] 三门 PASS 愿=15" /tmp/tgate-snap.txt || {
   echo "T-GATE: FAIL (快照烟测判词行未中)"
   exit 1
 }
+grep -q "> " /tmp/tgate-snap.txt || {
+  echo "T-GATE: FAIL (composer 输入行未显形)"
+  exit 1
+}
+grep -q "e 追加 长@N" /tmp/tgate-snap.txt || {
+  echo "T-GATE: FAIL (composer 提示行锚未中)"
+  exit 1
+}
 grep -q "W-01" /tmp/tgate-snap.txt || {
   echo "T-GATE: FAIL (快照烟测愿望表起点未中)"
   exit 1
 }
 
-echo "T-GATE: PASS 罐=$TP/$TT 快照烟测=Browse 全链"
+echo "T-GATE: PASS 罐=$TP/$TT 快照烟测=Browse 全链+composer"
