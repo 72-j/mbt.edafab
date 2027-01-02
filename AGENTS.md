@@ -271,3 +271,28 @@ MoonBit 工程：EDA 计划编译器与审计器（plan/audit/netdiff/scaffold �
     ③ **补丁锚 fmt 漂移连环**——fmt 折行/别名归一/Int32 归一三效应
     叠加, 同一 old_string 三次失配; 定谳动作=动刀前 sed 现形, 不凭
     上一次读的面; 残句插入(eprintln 拼进新行)自查=写后 grep。
+
+26. **a 系封装役坑账八笔**(a1~a4 欠账+a5 新坑, 2026-12-30~2027-01-02,
+    编译器逐处自供; a1-a4 随役漏灌本役补):
+    ① **裸 "json" import 名不在册**([E4192])——全径
+    "moonbitlang/core/json" 正形(asrvosk 同款先例; Json 本体=builtin
+    型, `@json.Json` 反而 undefined)。
+    ② **enum 标名载荷解析错 [3002]**——`Ok(env : Json)` 报 "expected
+    upper case identifier for type name"; 位形载荷 `OkEnv(Json)`/
+    `FailEnv(Json)` 正形——顺带修 Result 双 Ok 混名(`Ok(Ok(_))`
+    Constr Type Mismatch+级联 Object unbound 全是它)。
+    ③ **trait 方法调用无隐式提升 [4015]**——`comp.call_path()`
+    unbound; qualified 静态分派 `SourceClass::call_path(comp)` 正形
+    (moongard 可见性律同源; a4 classes_wbtest 开放集实证)。
+    ④ **method 保留字 [0035]**——API 方法名撞 `method` 即红; 避名
+    api_method(M-RS3 惯犯再咬, 保留字族汇总再扩)。
+    ⑤ **priv struct 漏标 [0004] missing_priv**——包内协作者 struct
+    (SizesAcc 累积器)默认 pub 面暴露; `priv struct` 正形。
+    ⑥ **unused self**——常量 impl 方法×6 全 `_self` 避名。
+    ⑦ **区间歧义括号**——`(at+1)..<m` 括号消歧; Array[String] 元素
+    已是 String(push 后无 to_owned)。
+    ⑧ **顶层 fn 无 priv 形 [3005]** "No 'private' visibility for
+    function"——不写 pub 即包内私有; priv 仅 struct/field(a5 役
+    head_for_evidence 案; 与坑账 10/11 同族的可见性面)。
+    附: **fmt Int→Int32 归一**——手写 `Int` 参数 fmt 后显 `Int32`,
+    Edit 锚以 fmt 后面为准(动刀前 sed 现形, 坑账 25③ 同族)。

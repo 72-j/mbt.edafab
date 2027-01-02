@@ -1,9 +1,19 @@
-// adapter/easyeda: 嘉立创(EasyEDA Pro)CLI 信封封装——a 系首期纯面
+// adapter/easyeda: 嘉立创(EasyEDA Pro)CLI 信封封装——a 系 a1~a5 面
 // (const §6 役序编排纪律; 架构拍板=ming_moongard adapter/<impl> 子包
-// 形制)。仅 std "moonbitlang/core/json" 面(asrvosk 同款 import 名)(moonbitlang/core 内置——非外部依赖, 叶子纪
-// 律不破); spawn 缝=native-only 分件 v2 候(a5, 前置 p5e 步 1)。
+// 形制)。a1~a4 纯面仅 std "moonbitlang/core/json"(moonbitlang/core
+// 内置——非外部依赖); a5 spawn 缝=invoke 真身面加 async/shell
+// (2027-01-02 p5e 步 1 勘定读数: 三点全通双后端皆绿, native-only
+// 预判撤销; async/shell 钉 native+wasm——本包 supported_targets
+// 显形同笔, js 不在册诚实显形)。
 // 事实源: easyeda-cli skill(d1 勘定卷 ctx.md)——信封先验顶层 ok;
 // 载荷键名/错误面形状=Tier-2 候定, Json 叶留位(让位留痕, 勿杜撰)。
 import {
   "moonbitlang/core/json",
+  "moonbitlang/async/shell",
 }
+
+import {
+  "moonbitlang/async",
+} for "test"
+
+supported_targets = "native+wasm"
